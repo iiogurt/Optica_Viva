@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.91.0] - 2026-11-30
+
 ### Added
 - **New laboratory: Dust on the sensor** (`#/dust`). Why specks on the cover glass hide at f/2.8 and show at f/16:
   - **The model:** Fresnel shadows of opaque specks (Babinet's principle; the Poisson–Arago spot on the axis), averaged over 700 directions of the cone of light from the lens and over five wavelengths. The tables are cached, so the aperture slider only re-averages.
@@ -1290,7 +1292,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.90.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.91.0...HEAD
+[1.91.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.90.0...v1.91.0
 [1.90.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.89.0...v1.90.0
 [1.89.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.88.0...v1.89.0
 [1.88.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.87.0...v1.88.0
