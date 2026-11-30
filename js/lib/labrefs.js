@@ -112,6 +112,10 @@ export const LAB_REFS = {
     "H. M. Merklinger, <i>The INs and OUTs of FOCUS</i> (1992): an object-field view of depth of field.",
     "Zeiss, \"Depth of Field and Bokeh\", Camera Lens News 35 (2010): the d/1730 criterion."
   ],
+  "dust": [
+    "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999), ch. 8: Fresnel diffraction and Babinet's principle.",
+    "J. W. Goodman, <i>Introduction to Fourier Optics</i>, 4th ed., W. H. Freeman (2017): Fresnel diffraction."
+  ],
   "earthobs": [
     "G. C. Holst, <i>Electro-Optical Imaging System Performance</i>, 5th ed., SPIE Press (2008): MTF, Q and sampling.",
     "R. D. Fiete, \"Image quality and λFN/p for remote sensing systems\", Optical Engineering 38, 1229 (1999).",

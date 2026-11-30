@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Dust on the sensor** (`#/dust`). Why specks on the cover glass hide at f/2.8 and show at f/16:
+  - **The model:** Fresnel shadows of opaque specks (Babinet's principle; the Poisson–Arago spot on the axis), averaged over 700 directions of the cone of light from the lens and over five wavelengths. The tables are cached, so the aperture slider only re-averages.
+  - **What it shows:** a patch of clear sky with four specks, their profiles against the geometric ones, and the darkness against f-number. The light missing from each spot equals the speck's area. Diffraction fills the black core of a speck wider than the cone and changes the depth by several per cent near r ≈ ρc.
+  - **Dust on the front lens** takes away only its share of the pupil.
+
+  Worker task `dust`. Checks: the Poisson–Arago spot; the cone radius and centre loss; the deficit against the speck's area; the diffracted core; and the front-lens share. The catalogue's *Dust & scratches on optics* entry links to it.
+
 ## [1.90.0] - 2026-11-30
 
 ### Added
