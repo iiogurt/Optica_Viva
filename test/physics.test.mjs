@@ -1009,3 +1009,9 @@ test('binary phase grating of a reflecting sensor cell: η₀ = cos²(φ/2), η�
   const e = cellOrders((u) => (u < 0.5 ? Math.PI / 2 : 0), 128).eta;
   assert.ok(Math.abs(e(0, 0) - 0.5) < 1e-12 && Math.abs(e(1, 0) - 2 / Math.PI ** 2) < 1e-4);
 });
+
+test('Bracewell nuller: a uniform stellar disc leaks ½(1 − 2J₁(k)/k) ≈ (πBθ*/λ)²/4', async () => {
+  const { leakage, array, bracewellLeak } = await import('../js/lib/nulling.js');
+  const th = 6.957e8 / (10 * 3.0856775814913673e16), v = leakage(array('bracewell', 10), 10e-6, th);
+  assert.ok(Math.abs(v / bracewellLeak(10, 10e-6, th) - 1) < 1e-9 && Math.abs(v / 1.2526e-5 - 1) < 2e-3, `${v}`);
+});
