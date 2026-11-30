@@ -284,7 +284,7 @@ export const GROUPS = [
       [N_('Charge-transfer inefficiency (CTI)'), 'detectors', 's', N_('Radiation-damaged CCDs trap charge during readout, leaving trails and biasing photometry and shapes.'), r`Q_n=Q_0(1-\varepsilon)^n`],
       [N_('Inter-pixel capacitance (IPC)'), 'detectors', 's', N_('Capacitive coupling spreads signal to neighbours and hides noise from photon-transfer gain measurements.'), r`\sigma^2\to[(1-4\alpha)^2+4\alpha^2]\,\sigma^2`],
       [N_('Cosmic rays & persistence'), 'detectors', 's', N_('Particle hits and latent charge in IR arrays; rejected by up-the-ramp sampling.'), r`\hat f=\frac{\sum(t_i-\bar t)(S_i-\bar S)}{\sum(t_i-\bar t)^2}`],
-      [N_('Zodiacal light'), null, 's', N_('Sunlight scattered by interplanetary dust sets the background for space telescopes.'), r`B_\text{zodi}(\lambda,\epsilon)`],
+      [N_('Zodiacal light'), 'nightsky', 's', N_('Sunlight scattered by interplanetary dust sets the background for space telescopes.'), r`B_\text{zodi}(\lambda,\epsilon)`],
       [N_('Gravitational lensing'), 'lensing', 's', N_('Mass bends light into arcs, rings and multiple images.'), r`\boldsymbol\beta=\boldsymbol\theta-\boldsymbol\alpha(\boldsymbol\theta)`],
       [N_('Einstein radius & mass'), 'lensing', 's', N_('Ring size measures the enclosed mass.'), r`\theta_E=\sqrt{\frac{4GM}{c^2}\frac{D_{ls}}{D_lD_s}}`],
       [N_('Black-hole shadow'), 'blackhole', 's', N_('Light passing a black hole closer than 3√3 GM/c² falls in, so the hole shows a dark disk against the glowing gas around it.'), r`\theta_\text{sh}=2\sqrt{27}\,\frac{GM}{c^2D}`],
