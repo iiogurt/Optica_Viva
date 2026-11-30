@@ -85,6 +85,15 @@ export const LAB_REFS = {
     "Adobe, \"Adobe Camera Model\" lens profile specification (2010): distortion, lateral colour and vignetting models.",
     "E. Hecht, <i>Optics</i>, 5th ed., Pearson (2017), §6.3: aberrations."
   ],
+  "csf": [
+    "P. G. J. Barten, <i>Contrast Sensitivity of the Human Eye and Its Effects on Image Quality</i>, SPIE Press, Bellingham (1999).",
+    "F. W. Campbell &amp; J. G. Robson, “Application of Fourier analysis to the visibility of gratings”, <em>Journal of Physiology</em> 197, 551–566 (1968).",
+    "J. L. Mannos &amp; D. J. Sakrison, “The effects of a visual fidelity criterion on the encoding of images”, <em>IEEE Transactions on Information Theory</em> 20, 525–536 (1974).",
+    "F. Ratliff, <i>Mach Bands: Quantitative Studies on Neural Networks in the Retina</i>, Holden-Day, San Francisco (1965).",
+    "F. A. A. Kingdom, “Mach bands explained by response normalization”, <em>Frontiers in Human Neuroscience</em> 8, 843 (2014).",
+    "G. C. Higgins &amp; L. A. Jones, “The nature and evaluation of the sharpness of photographic images”, <em>Journal of the SMPTE</em> 58 (1952).",
+    "Colour Developers, colour-science (Python), module colour.contrast.barten1999: reference values used in the tests."
+  ],
   "detectors": [
     "B. J. Rauscher et al., “Detectors for the James Webb Space Telescope Near-Infrared Spectrograph. I. Readout mode, noise model, and calibration considerations”, <em>PASP</em> 119, 768 (2007).",
     "A. C. Moore, Z. Ninkov &amp; W. J. Forrest, “Quantum efficiency overestimation and deterministic cross talk resulting from interpixel capacitance”, <em>Opt. Eng.</em> 45, 076402 (2006).",

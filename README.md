@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Eighty interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Eighty-one interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -475,6 +475,16 @@ Colorimetry from **CIE tables** (1931 observer, D-series, A, FL, HP and the CIE 
 <img src="docs/screenshots/purkinje.webp" alt="The ColorChecker as the cones alone would see it and with the rods taking part at 0.3 cd/m², the eye's spectral sensitivity, the red-to-blue brightness ratio against luminance and the mesopic effect of six light sources" width="70%">
 
 **Rods taking over from cones**: the CIE 1951 scotopic and 1931 photopic sensitivities, CIE 191:2010 mesopic photometry (MES2, solved by bisection), the peak sensitivity moving from 555 to 507 nm, and the ColorChecker as light fades: the red patch, 1.9 times as bright as the blue one in daylight vision, 0.74 times as bright with the eye adapted to 0.1 cd/m². Colours are adapted to each light's white. S/P ratios computed from the spectra of daylight, moonlight, an incandescent lamp, sodium lamps and a white LED, and what they mean for street lighting.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
+**Contrast sensitivity & Mach bands** · `#/csf`<br>
+<img src="docs/screenshots/csf.webp" alt="A Campbell–Robson chart with the model's threshold drawn over it, Barten's contrast sensitivity at five luminances, and the controls for luminance, field size, viewing distance and the chart's width" width="70%">
+
+**How faint a pattern the eye can see**: Barten's (1999) physical model of contrast sensitivity (optics, photon and neural noise, lateral inhibition, a pupil that follows the light), reproducing the colour-science library's reference values to 10⁻¹². A Campbell–Robson chart is scaled to your viewing distance and its measured width on the screen, with the model's threshold and the limit of an 8-bit screen drawn over it, alongside the Mannos–Sakrison curve. Mach bands come from a centre–surround receptive field, together with the acutance of the edge.
 
 </td>
 </tr>
@@ -1296,6 +1306,7 @@ Optica_Viva/
 │   │   ├── portrait.js        Portrait mission: perspective, focal length, depth of field, background blur, light, and the photograph the plan gives
 │   │   ├── random.js          Seeded random numbers for every simulation (mulberry32, Box–Muller, Poisson)
 │   │   ├── ifu.js             Integral-field spectroscopy: galaxy cube, seeing, image slicer, detector, extraction, Hα moments
+│   │   ├── csf.js             Contrast sensitivity (Barten 1999), the Campbell–Robson chart, Mach bands from a centre–surround field, acutance
 │   │   ├── purkinje.js        The Purkinje shift: CIE scotopic V′(λ), S/P ratios, CIE 191 mesopic photometry (MES2), the ColorChecker in fading light
 │   │   ├── raytrace.js        Exact ray tracer (spheres + even aspheres), paraxial analysis, ray aiming, OPD
 │   │   ├── relillum.js        Relative illumination traced through a prescription: bundle area, image height, rims
@@ -1531,6 +1542,7 @@ The numerical core was checked against published or analytically known values. E
 | Thermal focus shift: dn/dT of 14 SCHOTT glasses, air, Cassegrain | Relative dn/dT over +20…+40 °C at 1060 nm, e and g lines for N-BK7, F2, N-FK51A, N-PK52A, N-SF6, N-SF11, N-SK16, N-BAK4, N-LAK22, N-LASF9, N-BAF10, N-KZFS4, P-SK57, N-SF5; n_air − 1 = 2.771 × 10⁻⁴ at 15 °C, dn_air/dT = −0.93 × 10⁻⁶/K; air-to-vacuum shift f(n_air − 1)n/(n − 1); focus moves (m² + 1) × the secondary; homologous expansion keeps focus | SCHOTT TIE-19 (2023) Table 1: all 42 values within 0.06 × 10⁻⁶/K; Edlén (1953); exact |
 | Microlensing: point lens, binary lens and finite sources | A(1) = 3/√5 = 1.342; uniform disk on the lens √(1 + 4/ρ²); signed magnifications of the five images sum to 1; equal masses give 3, 1 and 2 caustics at s = 0.6, 1, 2.5, boundaries 1/√2 and 2; planetary caustic at s − 1/s; contour integration against the exact single lens and a brute-force disk average near a caustic | Paczyński (1986); Witt & Mao (1994, 1995); Erdl & Schneider (1993); Han (2006): match (10⁻⁹–2 × 10⁻³; caustic crossing 0.6 %) |
 | Airglow & zodiacal light: dark-sky zenith | 21.89 mag/arcsec² at solar minimum, 21.56 at maximum; van Rhijn factor 6.01 at the horizon; 60 S10 = 23.34, 220 S10 = 21.93 mag/arcsec² | Dark sky 21.9 (Leinert et al. 1998); Paranal V 21.6 at sunspot maximum (Patat 2003); 1/√(1 − (R/(R+h))²) |
+| Contrast sensitivity: Barten 1999 | the model and its helpers (optical MTF, pupil, σ, trolands, angular extent) equal the colour-science reference values to 10⁻¹²; at 100 cd/m² and 10°: peak 682 at 3.23 c/deg (0.147 %), full-contrast limit 48.5 c/deg; acutance of a linear ramp ΔD/a² | Barten (1999); colour-science `barten1999` tests |
 | Purkinje shift: S/P ratios and mesopic photometry | D65 2.46, illuminant A 1.41, high-pressure sodium 0.56, low-pressure sodium 0.22; V′ peak 507.2 nm, V peak 555.0 nm; MES2 by bisection equal to the CIE fixed-point iteration, L_mes = L_p for S/P = 1; ColorChecker red : blue 1.89 in daylight vision, 0.736 adapted to 0.1 cd/m²; the largest MES2 solution equals the CIE iteration over 671 inputs (one with three solutions) | CIE 191:2010; CIE 1951 V′(λ) |
 | Green flash: refraction traced through a standard atmosphere (10 °C, 1010 hPa) | 33.8′ at the horizon, 24.0′ at 1°, 5.29′ at 10° against Bennett's 34.5′, 24.3′, 5.39′ (within 3.5 %); (n − 1) tan z within 1 % at 45°; Bouguer's invariant kept to 2 × 10⁻⁷; air mass along the traced ray within 2 % of the spherical air mass; green image 15.4″ above red at the horizon, green last light 13.5″ (≈ 1 s) | Bennett (1982); Edlén (1966) |
 | Mirages: gradient at which a level ray curves like the Earth; ship hidden at 20 km from 3 m in standard air | 0.129 K/m at 15 °C; 11.4 m | κ = 1/R_E exactly; ray tracer within 0.15 m of (L − √(2R′z₀))²/(2R′), R′ = R_E/(1 − k) |
@@ -1590,6 +1602,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Microlensing | Straight-line motion, one planet, no orbital motion, no parallax and no blended light; photon noise only; Δχ² against the single lens of the same parameters (no refit), so it overestimates detections | No terrestrial-parallax or space-parallax masses, no binary sources, no free-floating planets |
 | Airglow & zodiacal light | V band; uniform airglow layer without waves or night-to-night changes; zodiacal light without seasonal or colour changes; atmospheric scattering of sky light ignored | No starlight, Milky Way, Moon or light pollution |
 | Mirages | Horizontally uniform, steady air; one wavelength; dry air; smooth model profiles | No shimmer, no tilted or moving layers (the green flash has its own laboratory) |
+| Contrast sensitivity & Mach bands | Barten's model with his standard constants, a square field, foveal achromatic static gratings; illustrative centre–surround field for Mach bands | The screen's luminance, gamma and pixel size are taken from the controls, not measured; no temporal or chromatic CSF |
 | Purkinje shift | CIE 191:2010 MES2 with the CIE's a and b (largest solution); adaptation to the scene's average luminance; Bradford adaptation to the light's white; chroma scaled by m as a display device | No colour-appearance model, no mesopic hue shifts, no foveal (rod-free) vision |
 | Green flash | Spherically stratified dry air, a standard lapse rate with a surface layer and an optional inversion; three traced wavelengths interpolated in n − 1; blackbody Sun with limb darkening; exposure scaled to the brightest point | No turbulence or diffraction, no twilight sky, the Sun's motion at the equinox |
 | Stacking | Gaussian approximation to the Poisson noise of each pixel; perfect calibration and alignment; one broad band | No colour, flat-field errors or satellite trails |

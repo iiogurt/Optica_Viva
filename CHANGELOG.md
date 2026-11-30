@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Contrast sensitivity & Mach bands** (`#/csf`). How faint a pattern the eye can see, by stripe width:
+  - **Barten's model:** his 1999 physical model (optical MTF, photon and neural noise, lateral inhibition, and a pupil and blur that follow the light), checked against the colour-science library's reference values to 10⁻¹².
+  - **A Campbell–Robson chart:** scaled to the reader's viewing distance and the chart's measured width, with the model's threshold and the limit of an 8-bit screen drawn over it.
+  - **Sensitivity curves** at five luminances, beside the Mannos–Sakrison curve that the catalogue quotes.
+  - **Mach bands** from a centre–surround receptive field, and the acutance of the edge.
+
+  Checks: the colour-science values; the peak's rise with luminance; the chart's contrast on every row; and the bands' positions and disappearance without inhibition. The catalogue's *Contrast sensitivity function* and *Mach bands & acutance* entries link to it.
+
 ## [1.86.0] - 2026-11-30
 
 ### Added

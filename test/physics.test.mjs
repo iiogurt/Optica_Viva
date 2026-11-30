@@ -1026,3 +1026,8 @@ test('S/P ratios from spectra: D65 2.47, illuminant A 1.41 (CIE 1951 V′, 1699 
   const { spRatio, SOURCES } = await import('../js/lib/purkinje.js');
   assert.ok(Math.abs(spRatio(SOURCES.day.spd) - 2.47) < 0.03 && Math.abs(spRatio(SOURCES.lamp.spd) - 1.41) < 0.02);
 });
+
+test('Barten contrast sensitivity at 4 c/deg (σ 0.01°, 65 td, 60° field): 352.76, as colour-science', async () => {
+  const { barten } = await import('../js/lib/csf.js');
+  assert.ok(Math.abs(barten(4, { sigma: 0.01, E: 65, X0: 60, Xmax: 12, p: 1.2e6 }) / 352.76134212672702 - 1) < 1e-12);
+});
