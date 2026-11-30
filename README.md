@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Eighty-two interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Eighty-three interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -273,6 +273,16 @@ Two frames are **ray-cast from their real entrance-pupil positions** and stitche
 <img src="docs/screenshots/eye.webp" alt="Le Grand schematic eye with chromatic focus shift and the chromatic difference of refraction against measured data" width="70%">
 
 **Le Grand's schematic eye** (59.94 D) with water-like media: its **chromatic difference of refraction** matches the measured "chromatic eye" of Thibos et al. within 10 % without fitting. **Pupil size vs retinal image quality** (FFT MTF with typical higher-order aberrations and Stiles–Crawford apodisation) reproduces the classic optimum near 3 mm and the match to the foveal cone Nyquist frequency. The page also derives the **circle of confusion** from visual acuity.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
+**Aspheres & the sine condition** · `#/aplanat`<br>
+<img src="docs/screenshots/aplanat.webp" alt="Rays through a plano-hyperbolic singlet, its perfect on-axis spot and its comatic spot 2° off the axis, with the lens choice and the readouts of spherical aberration, OSC and traced coma" width="70%">
+
+**A perfect point on the axis is not enough**: four f/2.5 singlets traced exactly. A plano-convex sphere is shown both ways round: curved side first it has 11 times less coma than flat side first. A flat-first hyperbola (k = −n²) has no spherical aberration (below 10⁻⁹ mm), yet it offends Abbe's sine condition by 5.6 % and has 196 µm of sagittal coma 2° off the axis: almost the coma of the sphere facing the same way, because the conic does not touch coma. A lens bent for no coma, with one conic for no spherical aberration and solved for this page, is aplanatic. Conrady's OSC is checked against traced coma, alongside zonal charts, spot diagrams and the aplanatic points of a sphere.
 
 </td>
 </tr>
@@ -1318,6 +1328,7 @@ Optica_Viva/
 │   │   ├── random.js          Seeded random numbers for every simulation (mulberry32, Box–Muller, Poisson)
 │   │   ├── ifu.js             Integral-field spectroscopy: galaxy cube, seeing, image slicer, detector, extraction, Hα moments
 │   │   ├── csf.js             Contrast sensitivity (Barten 1999), the Campbell–Robson chart, Mach bands from a centre–surround field, acutance
+│   │   ├── aplanat.js         Aspheres and the sine condition: three conic singlets, zonal spherical aberration, Conrady's OSC, traced coma, the aplanatic points of a sphere
 │   │   ├── purkinje.js        The Purkinje shift: CIE scotopic V′(λ), S/P ratios, CIE 191 mesopic photometry (MES2), the ColorChecker in fading light
 │   │   ├── raytrace.js        Exact ray tracer (spheres + even aspheres), paraxial analysis, ray aiming, OPD
 │   │   ├── relillum.js        Relative illumination traced through a prescription: bundle area, image height, rims
@@ -1553,6 +1564,7 @@ The numerical core was checked against published or analytically known values. E
 | Thermal focus shift: dn/dT of 14 SCHOTT glasses, air, Cassegrain | Relative dn/dT over +20…+40 °C at 1060 nm, e and g lines for N-BK7, F2, N-FK51A, N-PK52A, N-SF6, N-SF11, N-SK16, N-BAK4, N-LAK22, N-LASF9, N-BAF10, N-KZFS4, P-SK57, N-SF5; n_air − 1 = 2.771 × 10⁻⁴ at 15 °C, dn_air/dT = −0.93 × 10⁻⁶/K; air-to-vacuum shift f(n_air − 1)n/(n − 1); focus moves (m² + 1) × the secondary; homologous expansion keeps focus | SCHOTT TIE-19 (2023) Table 1: all 42 values within 0.06 × 10⁻⁶/K; Edlén (1953); exact |
 | Microlensing: point lens, binary lens and finite sources | A(1) = 3/√5 = 1.342; uniform disk on the lens √(1 + 4/ρ²); signed magnifications of the five images sum to 1; equal masses give 3, 1 and 2 caustics at s = 0.6, 1, 2.5, boundaries 1/√2 and 2; planetary caustic at s − 1/s; contour integration against the exact single lens and a brute-force disk average near a caustic | Paczyński (1986); Witt & Mao (1994, 1995); Erdl & Schneider (1993); Han (2006): match (10⁻⁹–2 × 10⁻³; caustic crossing 0.6 %) |
 | Airglow & zodiacal light: dark-sky zenith | 21.89 mag/arcsec² at solar minimum, 21.56 at maximum; van Rhijn factor 6.01 at the horizon; 60 S10 = 23.34, 220 S10 = 21.93 mag/arcsec² | Dark sky 21.9 (Leinert et al. 1998); Paranal V 21.6 at sunspot maximum (Patat 2003); 1/√(1 − (R/(R+h))²) |
+| Aspheres & sine condition: f = 100 mm, f/2.5 singlets | plano-hyperbolic (k = −n²): spherical aberration < 10⁻⁹ mm, OSC 0.0561 at the rim = traced sagittal coma ÷ image height to 2·10⁻⁴; bent one-conic aplanat: LA within ±15 µm, OSC < 10⁻⁴, shape factor 0.805 (thin-lens coma-free 0.828); flat-first sphere's coma within 15 % of the hyperbola's; plano-convex: LA −4.53 mm (−18.6 mm flat side first); aplanatic points of a sphere: image at −nR to 10⁻⁹, n sin u / sin u′ = n² | Abbe (1873); Conrady (1929) |
 | Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
 | Contrast sensitivity: Barten 1999 | the model and its helpers (optical MTF, pupil, σ, trolands, angular extent) equal the colour-science reference values to 10⁻¹²; at 100 cd/m² and 10°: peak 682 at 3.23 c/deg (0.147 %), full-contrast limit 48.5 c/deg; acutance of a linear ramp ΔD/a² | Barten (1999); colour-science `barten1999` tests |
 | Purkinje shift: S/P ratios and mesopic photometry | D65 2.46, illuminant A 1.41, high-pressure sodium 0.56, low-pressure sodium 0.22; V′ peak 507.2 nm, V peak 555.0 nm; MES2 by bisection equal to the CIE fixed-point iteration, L_mes = L_p for S/P = 1; ColorChecker red : blue 1.89 in daylight vision, 0.736 adapted to 0.1 cd/m²; the largest MES2 solution equals the CIE iteration over 671 inputs (one with three solutions) | CIE 191:2010; CIE 1951 V′(λ) |
@@ -1614,6 +1626,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Microlensing | Straight-line motion, one planet, no orbital motion, no parallax and no blended light; photon noise only; Δχ² against the single lens of the same parameters (no refit), so it overestimates detections | No terrestrial-parallax or space-parallax masses, no binary sources, no free-floating planets |
 | Airglow & zodiacal light | V band; uniform airglow layer without waves or night-to-night changes; zodiacal light without seasonal or colour changes; atmospheric scattering of sky light ignored | No starlight, Milky Way, Moon or light pollution |
 | Mirages | Horizontally uniform, steady air; one wavelength; dry air; smooth model profiles | No shimmer, no tilted or moving layers (the green flash has its own laboratory) |
+| Aspheres & the sine condition | One wavelength, exact geometrical rays, Airy disc for scale only; the aplanat is solved for the page | No diffraction in the spot diagrams, no manufacturing tolerances |
 | Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |
 | Contrast sensitivity & Mach bands | Barten's model with his standard constants, a square field, foveal achromatic static gratings; illustrative centre–surround field for Mach bands | The screen's luminance, gamma and pixel size are taken from the controls, not measured; no temporal or chromatic CSF |
 | Purkinje shift | CIE 191:2010 MES2 with the CIE's a and b (largest solution); adaptation to the scene's average luminance; Bradford adaptation to the light's white; chroma scaled by m as a display device | No colour-appearance model, no mesopic hue shifts, no foveal (rod-free) vision |

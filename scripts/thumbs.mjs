@@ -18,7 +18,7 @@ const PICK = {
   gallery: '.gallery img, .block img',
 };
 // lab → which picture (0 = the first) when a later one shows the laboratory better
-const NTH = { lgs: 1, ifu: 2, zoom: 1, thermal: 1, detectors: 4, zernike: 3, gear: 1, trails: 3, hdrdisplay: 2 };
+const NTH = { aplanat: 1, lgs: 1, ifu: 2, zoom: 1, thermal: 1, detectors: 4, zernike: 3, gear: 1, trails: 3, hdrdisplay: 2 };
 const ALL = 'figure.stage canvas:not(.stage-over)';
 // lab → extra milliseconds to wait, for pictures that build up over several passes
 const SETTLE = { greenflash: 8000, sensorflare: 5000, zoneplate: 4000, lgs: 6000, gaussbeam: 4000, pinhole: 9000, atmospheric: 9000, speckle: 4000, ifu: 6000 };
