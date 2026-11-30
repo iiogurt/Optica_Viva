@@ -1047,3 +1047,8 @@ test('lens hood: a cylinder of length 30 and radius 23 over a 20 mm front glass 
   const v = litShare({ a: 20 }, { R0: 23, tb: 0, L: () => 30 }, (25 * Math.PI) / 180, 0, discPoints(20, 40000));
   assert.ok(Math.abs(v - cylinderLit(20, 23, 30, (25 * Math.PI) / 180)) < 4e-3, `${v}`);
 });
+
+test('Poisson–Arago spot behind an opaque 30 µm disc at 1 mm (Fresnel, Babinet): the unobstructed intensity on the axis', async () => {
+  const { fresnelShadow } = await import('../js/lib/dust.js');
+  assert.ok(Math.abs(fresnelShadow(30e-6, 1e-3, 550e-9, [0], 2000)[0] - 1) < 2e-3);
+});
