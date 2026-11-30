@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: The Purkinje shift** (`#/purkinje`). As light fades, rods take over from cones. The page shows:
+  - the CIE 1951 scotopic V′(λ) (from the CVRL database) against the photopic V(λ);
+  - CIE 191:2010 mesopic photometry (MES2), solved for the largest adaptation coefficient m (the one the CIE iteration finds; with the CIE's a and b there can be several);
+  - the peak sensitivity moving from 555 to 507 nm;
+  - the ColorChecker under six lights, as the cones alone would see it and with the rods taking part. Colours are adapted to the light's white. The red patch is 1.9 times as bright as the blue one in daylight vision and 0.74 times as bright with the eye adapted to 0.1 cd/m².
+  - S/P ratios computed from the spectra (D65 2.46, illuminant A 1.41, sodium 0.56 and 0.22), and the mesopic effect of each light for street lighting.
+
+  Checks: the peaks of V and V′; the S/P ratios; bisection against the CIE fixed-point iteration; the limits; and S/P = 1. The catalogue's *Purkinje shift* entry links to it.
+
 ## [1.85.0] - 2026-11-30
 
 ### Added

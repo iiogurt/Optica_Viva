@@ -402,6 +402,12 @@ export const LAB_REFS = {
     "M. D. Perrin et al., \"Updated point spread function simulations for JWST with WebbPSF\", Proc. SPIE 9143 (2014).",
     "J. E. Krist, R. N. Hook &amp; F. Stoehr, \"20 years of Hubble Space Telescope optical modeling using Tiny Tim\", Proc. SPIE 8127 (2011)."
   ],
+  "purkinje": [
+    "J. E. Purkinje, <i>Neue Beiträge zur Kenntniss des Sehens in subjectiver Hinsicht</i> (Beobachtungen und Versuche zur Physiologie der Sinne, vol. 2), G. Reimer, Berlin (1825).",
+    "CIE 191:2010, <i>Recommended System for Mesopic Photometry Based on Visual Performance</i>, Commission Internationale de l'Éclairage, Vienna (2010).",
+    "C. Gao et al., “Improved computation of the adaptation coefficient in the CIE system of mesopic photometry”, <em>Optics Express</em> 25, 18365–18377 (2017).",
+    "CIE 1951 scotopic luminous efficiency function, from the Colour &amp; Vision Research Laboratory database (cvrl.org)."
+  ],
   "raytracer": [
     "W. J. Smith, <i>Modern Optical Engineering</i>, 4th ed., McGraw-Hill (2008): Cooke triplet and Double-Gauss forms.",
     "R. Kingslake, <i>A History of the Photographic Lens</i>, Academic Press (1989): Petzval, Tessar, telephoto and retrofocus.",

@@ -1021,3 +1021,8 @@ test('astronomical refraction at the horizon (ray traced, 10 °C, 1010 hPa) agre
   const R = (0 - trace(air({ Ta: 10, P0: 1010 }), 1, 0).t) / ARCMIN;
   assert.ok(Math.abs(R / bennett(0) - 1) < 0.03 && DEG > 0, `${R}′`);
 });
+
+test('S/P ratios from spectra: D65 2.47, illuminant A 1.41 (CIE 1951 V′, 1699 lm/W)', async () => {
+  const { spRatio, SOURCES } = await import('../js/lib/purkinje.js');
+  assert.ok(Math.abs(spRatio(SOURCES.day.spd) - 2.47) < 0.03 && Math.abs(spRatio(SOURCES.lamp.spd) - 1.41) < 0.02);
+});

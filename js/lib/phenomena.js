@@ -352,7 +352,7 @@ export const GROUPS = [
       [N_('Colour matching functions'), 'colour', 'pvs', N_('Three CIE functions turn any spectrum into tristimulus values that predict colour matches for the standard observer.'), r`X=\int S(\lambda)\,\bar x(\lambda)\,d\lambda`],
       [N_('Metamerism'), 'colour', 'pv', N_('Different spectra can match under one illuminant or for one camera and differ under another.'), r`\int S_1\bar{\mathbf x}\,d\lambda=\int S_2\bar{\mathbf x}\,d\lambda,\ S_1\ne S_2`],
       [N_('Colour difference (ΔE₀₀)'), 'colour', 'pv', N_('CIEDE2000 measures perceived colour differences; ΔE₀₀ ≈ 1 is just noticeable side by side.'), r`\Delta E_{00}=\sqrt{\left(\tfrac{\Delta L'}{S_L}\right)^2+\left(\tfrac{\Delta C'}{S_C}\right)^2+\left(\tfrac{\Delta H'}{S_H}\right)^2+R_T\tfrac{\Delta C'\Delta H'}{S_CS_H}}`],
-      [N_('Purkinje shift'), null, 'pv', N_('In dim light rods take over and peak sensitivity moves from 555 nm to 507 nm: reds darken, blues brighten.'), r`\lambda_\text{max}:\ 555\to507\,\text{nm}`],
+      [N_('Purkinje shift'), 'purkinje', 'pv', N_('In dim light rods take over and peak sensitivity moves from 555 nm to 507 nm: reds darken, blues brighten.'), r`\lambda_\text{max}:\ 555\to507\,\text{nm}`],
       [N_('Mach bands & acutance'), null, 'pv', N_('Lateral inhibition in the retina exaggerates edges; perceived sharpness follows edge gradient more than resolution.'), r`A\propto\frac{\overline{(dD/dx)^2}}{\Delta D}`],
     ],
   },
