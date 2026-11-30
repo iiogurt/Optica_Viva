@@ -1041,3 +1041,9 @@ test('aplanatic points of a sphere (n = 1.5, R = 10): every ray appears to come 
   const { aplanaticSphere } = await import('../js/lib/aplanat.js');
   for (const q of aplanaticSphere(10, 1.5, [0.1, 0.4, 0.7])) assert.ok(Math.abs(q.z + 15) < 1e-9 && Math.abs((1.5 * Math.sin(q.u)) / Math.sin(q.up) - 2.25) < 1e-9);
 });
+
+test('lens hood: a cylinder of length 30 and radius 23 over a 20 mm front glass leaves the circle-overlap share lit at 25°', async () => {
+  const { litShare, cylinderLit, discPoints } = await import('../js/lib/hood.js');
+  const v = litShare({ a: 20 }, { R0: 23, tb: 0, L: () => 30 }, (25 * Math.PI) / 180, 0, discPoints(20, 40000));
+  assert.ok(Math.abs(v - cylinderLit(20, 23, 30, (25 * Math.PI) / 180)) < 4e-3, `${v}`);
+});
