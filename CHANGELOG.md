@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.90.0] - 2026-11-30
+
 ### Added
 - **New laboratory: Lens hoods** (`#/hood`). Straight rays from a bright source, tested against the hood's wall (cylindrical or flared), show:
   - which part of the front glass the source lights, for every direction, as a polar map with the frame outlined;
@@ -1280,7 +1282,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.89.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.90.0...HEAD
+[1.90.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.89.0...v1.90.0
 [1.89.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.88.0...v1.89.0
 [1.88.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.87.0...v1.88.0
 [1.87.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.86.0...v1.87.0
