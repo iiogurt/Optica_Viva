@@ -291,6 +291,5 @@ export const READING = {
   polarisation: [BW, HECHT],
   'sensors-sampling-and-noise': ['J. R. Janesick, <em>Photon Transfer: DN → λ</em>, SPIE Press (2007).', 'G. C. Holst, <em>Electro-Optical Imaging System Performance</em>, 5th ed., SPIE Press (2008).'],
   'time-and-motion': ['G. C. Holst, <em>Electro-Optical Imaging System Performance</em>, 5th ed., SPIE Press (2008).'],
-  'space-telescopes-and-astronomy': ['D. J. Schroeder, <em>Astronomical Optics</em>, 2nd ed., Academic Press (2000).', 'Ch. Leinert <em>et al.</em>, “The 1997 reference of diffuse night sky brightness”, <em>Astron. Astrophys. Suppl. Ser.</em> 127, 1 (1998).'],
   'lens-design-and-manufacturing': [KJ, SMITH],
 };
