@@ -175,8 +175,8 @@ export const GROUPS = [
       [N_('Polarisation aberrations'), null, 's', N_('Coatings and fold mirrors introduce retardance that distorts the PSF for each polarisation.'), r`\mathbf J(\rho,\theta)\ \text{(Jones pupil)}`],
       [N_('Fresnel equations'), 'polarisation', 'pvs', N_('Reflection coefficients for s and p polarisation; their difference makes reflected glare polarised and gives Brewster\'s angle.'), r`r_s=\frac{n_1\cos\theta_i-n_2\cos\theta_t}{n_1\cos\theta_i+n_2\cos\theta_t}`],
       [N_('Stokes parameters & Mueller matrices'), 'polarisation', 'ps', N_('Four measurable intensities describe any partially polarised beam; each optical element is a 4 × 4 matrix acting on them.'), r`\mathbf S'=\mathbf M\mathbf S,\ \ \mathrm{DoLP}=\frac{\sqrt{Q^2+U^2}}{I}`],
-      [N_('Waveplates & retardance'), null, 'ps', N_('A birefringent plate delays one polarisation; a quarter-wave plate turns linear into circular polarisation.'), r`\Gamma=\frac{2\pi}{\lambda}\,\Delta n\,t`],
-      [N_('Circular polarisers (cameras)'), null, 'pv', N_('A linear polariser followed by a quarter-wave plate removes glare but sends circular light on to autofocus and metering sensors.'), r`\mathbf M_\text{CPL}=\mathbf M_{\lambda/4}(45^\circ)\,\mathbf M_\text{pol}(0^\circ)`],
+      [N_('Waveplates & retardance'), 'waveplates', 'ps', N_('A birefringent plate delays one polarisation; a quarter-wave plate turns linear into circular polarisation.'), r`\Gamma=\frac{2\pi}{\lambda}\,\Delta n\,t`],
+      [N_('Circular polarisers (cameras)'), 'waveplates', 'pv', N_('A linear polariser followed by a quarter-wave plate removes glare but sends circular light on to autofocus and metering sensors.'), r`\mathbf M_\text{CPL}=\mathbf M_{\lambda/4}(45^\circ)\,\mathbf M_\text{pol}(0^\circ)`],
     ],
   },
   {

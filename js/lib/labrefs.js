@@ -573,6 +573,12 @@ export const LAB_REFS = {
     "SMPTE and ARRI/ROE technical notes on LED volumes: pixel pitch, moiré distance and genlock (2020–2023).",
     "J. W. Goodman, <em>Introduction to Fourier Optics</em>, 3rd ed. (2005): defocus and diffraction transfer functions."
   ],
+  "waveplates": [
+    "G. Ghosh, “Dispersion-equation coefficients for the refractive index and birefringence of calcite and quartz crystals”, <em>Optics Communications</em> 163, 95–102 (1999).",
+    "M. J. Dodge, “Refractive properties of magnesium fluoride”, <em>Applied Optics</em> 23, 1980–1985 (1984).",
+    "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999), ch. 15: optics of crystals.",
+    "R. C. Jones, “A new calculus for the treatment of optical systems. I.”, <em>Journal of the Optical Society of America</em> 31, 488–493 (1941)."
+  ],
   "waves": [
     "K. S. Yee, \"Numerical solution of initial boundary value problems involving Maxwell's equations in isotropic media\", IEEE Trans. Antennas Propag. 14, 302 (1966).",
     "A. Taflove &amp; S. C. Hagness, <i>Computational Electrodynamics: The Finite-Difference Time-Domain Method</i>, 3rd ed., Artech House (2005).",

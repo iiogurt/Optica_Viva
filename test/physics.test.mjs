@@ -1031,3 +1031,8 @@ test('Barten contrast sensitivity at 4 c/deg (σ 0.01°, 65 td, 60° field): 352
   const { barten } = await import('../js/lib/csf.js');
   assert.ok(Math.abs(barten(4, { sigma: 0.01, E: 65, X0: 60, Xmax: 12, p: 1.2e6 }) / 352.76134212672702 - 1) < 1e-12);
 });
+
+test('quartz birefringence 0.0091 at 589 nm (Ghosh 1999): a zero-order quarter-wave plate for 550 nm is 15 µm thick', async () => {
+  const { dn, singlePlate } = await import('../js/lib/waveplate.js');
+  assert.ok(Math.abs(dn('quartz', 589.3) - 0.0091) < 2e-4 && Math.abs(singlePlate('quartz', 550, 0)[0].d - 15.0) < 0.1);
+});
