@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.84.0] - 2026-11-30
+
 ### Added
 - **New laboratory: Nulling interferometry** (`#/nulling`). Telescopes combined in antiphase cancel a star and pass the light of its planet. The page draws transmission maps on the sky for a Bracewell pair (sin²), a line of four with weights 1 : −3 : 3 : −1 (sin⁶) and the phase-chopped X-array (an antisymmetric map, as planned for LIFE). It computes:
   - the starlight leaking from the star's disc, exact for the pair and with slopes θ² and θ⁶;
@@ -1198,7 +1200,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.83.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.84.0...HEAD
+[1.84.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.83.0...v1.84.0
 [1.83.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.82.0...v1.83.0
 [1.82.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.81.0...v1.82.0
 [1.81.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.80.0...v1.81.0
