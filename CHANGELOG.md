@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: The green flash** (`#/greenflash`). The last light of the setting Sun, computed as follows:
+  - **Rays:** traced from the eye to space through a spherical, layered atmosphere (arc-length Runge–Kutta, which keeps Bouguer's invariant), at 430, 550 and 680 nm, with the other colours interpolated in n − 1.
+  - **Extinction:** Rayleigh, aerosol and ozone, integrated along each ray.
+  - **Picture:** the Sun as a limb-darkened blackbody in 16 wavelengths, as seen through a telescope.
+  - **The last seconds:** the colour and brightness of what is left, second by second, with a player at quarter speed.
+  - **Results:** the green image sits about 15″ above the red one; blue is scattered away; the last light is green for about a second in a standard atmosphere, and none is left in thick haze. A warm sea (inferior mirage) or a warm layer above the eye (mock mirage) changes the refraction, and the inversion stretches the flash.
+
+  Checks:
+  - refraction against Bennett's formula and (n − 1) tan z;
+  - Bouguer's invariant;
+  - convergence of the step size and of the colour interpolation;
+  - air masses along the traced rays;
+  - the light of a disc without air.
+
+  The catalogue's *Green flash* entry links to it.
+
 ## [1.84.0] - 2026-11-30
 
 ### Added

@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Seventy-eight interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Seventy-nine interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -384,6 +384,16 @@ A lake scene **rendered per pixel in Stokes vectors**. Skylight from a single-sc
 <img src="docs/screenshots/mirage.webp" alt="A car on a hot road seen twice, once upside down above a band of reflected sky; the rays from the eye curving back up off the road; where each height appears; the temperature of the air" width="70%">
 
 Light traced **exactly through air whose temperature changes with height**: the inferior mirage over a hot road (the car seen twice, the sky reflected as a "puddle"), looming over a cold sea that lifts a ship's hull back above the horizon, and the **Fata Morgana** of a warm layer that stretches a ship into stacked towers. The index of air follows the gas law with hydrostatic pressure, the Earth's curvature enters through the flat-Earth transformation, and the transfer curve shows where every height of the car or ship appears.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
+**The green flash** · `#/greenflash`<br>
+<img src="docs/screenshots/greenflash.webp" alt="The last green sliver of the setting Sun on a sea horizon, with controls for the Sun's elevation, the eye height, the latitude, the air near the sea and the haze" width="70%">
+
+**The last light of the setting Sun**: rays traced from the eye to space through a spherical, layered atmosphere (Bouguer's invariant kept to 2 × 10⁻⁷; rays that turn back down are stopped, since they can never reach space), at three colours with the others interpolated, and dimmed by Rayleigh, aerosol and ozone extinction along every ray. The Sun's green image sits about 15″ above the red one, blue is scattered away, and the last light stays green for about a second. A warm sea or a warm layer above the eye changes the refraction itself. Play the last seconds in slow motion, follow the colour of the remaining light, and compare the refraction with Bennett's formula.
 
 </td>
 </tr>
@@ -1178,6 +1188,7 @@ Optica_Viva/
 │   │   ├── adc.js             Edlén air index, atmospheric refraction/dispersion, two-doublet ADC
 │   │   ├── caustics.js        Pool caustics: waves, vector Snell refraction, floor light; apparent depth
 │   │   ├── sky.js             Sky colours: Rayleigh, haze and ozone, single scattering in a round atmosphere, air mass
+│   │   ├── greenflash.js      The green flash: rays through a spherical layered atmosphere, dispersion, extinction along each ray, the sunset picture and its last light
 │   │   ├── mirage.js          Mirages: index of air, temperature profiles, exact rays in stratified air, transfer curves
 │   │   ├── atmo.js            Atmospheric optics: ice-crystal halo ray tracing, Lorenz–Mie scattering, rainbow geometry
 │   │   ├── autofocus.js       Phase and contrast autofocus on a defocused scene strip
@@ -1509,6 +1520,7 @@ The numerical core was checked against published or analytically known values. E
 | Thermal focus shift: dn/dT of 14 SCHOTT glasses, air, Cassegrain | Relative dn/dT over +20…+40 °C at 1060 nm, e and g lines for N-BK7, F2, N-FK51A, N-PK52A, N-SF6, N-SF11, N-SK16, N-BAK4, N-LAK22, N-LASF9, N-BAF10, N-KZFS4, P-SK57, N-SF5; n_air − 1 = 2.771 × 10⁻⁴ at 15 °C, dn_air/dT = −0.93 × 10⁻⁶/K; air-to-vacuum shift f(n_air − 1)n/(n − 1); focus moves (m² + 1) × the secondary; homologous expansion keeps focus | SCHOTT TIE-19 (2023) Table 1: all 42 values within 0.06 × 10⁻⁶/K; Edlén (1953); exact |
 | Microlensing: point lens, binary lens and finite sources | A(1) = 3/√5 = 1.342; uniform disk on the lens √(1 + 4/ρ²); signed magnifications of the five images sum to 1; equal masses give 3, 1 and 2 caustics at s = 0.6, 1, 2.5, boundaries 1/√2 and 2; planetary caustic at s − 1/s; contour integration against the exact single lens and a brute-force disk average near a caustic | Paczyński (1986); Witt & Mao (1994, 1995); Erdl & Schneider (1993); Han (2006): match (10⁻⁹–2 × 10⁻³; caustic crossing 0.6 %) |
 | Airglow & zodiacal light: dark-sky zenith | 21.89 mag/arcsec² at solar minimum, 21.56 at maximum; van Rhijn factor 6.01 at the horizon; 60 S10 = 23.34, 220 S10 = 21.93 mag/arcsec² | Dark sky 21.9 (Leinert et al. 1998); Paranal V 21.6 at sunspot maximum (Patat 2003); 1/√(1 − (R/(R+h))²) |
+| Green flash: refraction traced through a standard atmosphere (10 °C, 1010 hPa) | 33.8′ at the horizon, 24.0′ at 1°, 5.29′ at 10° against Bennett's 34.5′, 24.3′, 5.39′ (within 3.5 %); (n − 1) tan z within 1 % at 45°; Bouguer's invariant kept to 2 × 10⁻⁷; air mass along the traced ray within 2 % of the spherical air mass; green image 15.4″ above red at the horizon, green last light 13.5″ (≈ 1 s) | Bennett (1982); Edlén (1966) |
 | Mirages: gradient at which a level ray curves like the Earth; ship hidden at 20 km from 3 m in standard air | 0.129 K/m at 15 °C; 11.4 m | κ = 1/R_E exactly; ray tracer within 0.15 m of (L − √(2R′z₀))²/(2R′), R′ = R_E/(1 − k) |
 | Black hole: capture threshold, weak-field deflection at b = 100M | 3√3 M; 0.04122 rad | 3√3 M; 4/b + 15π/4b² + 128/3b³ = 0.04122 |
 | Shadow of M87* (6.5 × 10⁹ M☉, 16.8 Mpc) | 39.7 µas | EHT ring 42 ± 3 µas (the ring lies just outside the shadow) |
@@ -1565,7 +1577,8 @@ Every page states its model's assumptions. The main simplifications are:
 | Thermal focus shift | Uniform temperature (no gradients), thin lenses in contact, on-axis paraxial telescope; typical expansion coefficients for mount materials; crystals with a single dn/dT | No mount stresses, no glass-to-metal bonding, no focusing mechanisms or refocusing |
 | Microlensing | Straight-line motion, one planet, no orbital motion, no parallax and no blended light; photon noise only; Δχ² against the single lens of the same parameters (no refit), so it overestimates detections | No terrestrial-parallax or space-parallax masses, no binary sources, no free-floating planets |
 | Airglow & zodiacal light | V band; uniform airglow layer without waves or night-to-night changes; zodiacal light without seasonal or colour changes; atmospheric scattering of sky light ignored | No starlight, Milky Way, Moon or light pollution |
-| Mirages | Horizontally uniform, steady air; one wavelength; dry air; smooth model profiles | No shimmer, no green flash, no tilted or moving layers |
+| Mirages | Horizontally uniform, steady air; one wavelength; dry air; smooth model profiles | No shimmer, no tilted or moving layers (the green flash has its own laboratory) |
+| Green flash | Spherically stratified dry air, a standard lapse rate with a surface layer and an optional inversion; three traced wavelengths interpolated in n − 1; blackbody Sun with limb darkening; exposure scaled to the brightest point | No turbulence or diffraction, no twilight sky, the Sun's motion at the equinox |
 | Stacking | Gaussian approximation to the Poisson noise of each pixel; perfect calibration and alignment; one broad band | No colour, flat-field errors or satellite trails |
 | Field-dependent PSF | Third-order (Seidel) aberrations for the PSFs; exact real rays (28 Zernike terms, full circular pupil) for the field maps of Hubble and a centred, unfolded three-mirror anastigmat; secondary misalignment only; monochromatic scalar FFT PSFs, centred (no distortion or pointing); detector flat or on the medial surface | No PSFs from the traced wavefronts, off-axis or folded three-mirror designs, segment or polishing errors |
 | Starshade | Scalar Fresnel diffraction; azimuthally averaged transmission for the profiles and the wide map, the exact binary outline (edge integral) over the aperture; three kinds of petal error and a random edge ripple with a power-law spectrum, to first order in their size; point star | No model of edges with radius ≈ λ (the glint is reflection in geometrical optics for radii ≫ λ plus knife-edge diffraction), no minimum petal-tip or gap widths in the optimisation, no spectrum taken from a real design's error budget, no petal thickness or vector effects |

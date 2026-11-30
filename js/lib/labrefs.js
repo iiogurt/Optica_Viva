@@ -160,6 +160,12 @@ export const LAB_REFS = {
     "C. W. Allen, <i>Astrophysical Quantities</i>, 3rd ed., Athlone Press (1976).",
     "S. Kay, J. D. Hedley &amp; S. Lavender, \"Sun glint correction of high and low spatial resolution images of aquatic scenes: a review\", Remote Sens. 1, 697 (2009)."
   ],
+  "greenflash": [
+    "A. T. Young, “Green flashes” (explanations, simulations and bibliography), San Diego State University, aty.sdsu.edu (online).",
+    "G. G. Bennett, “The calculation of astronomical refraction in marine navigation”, <em>Journal of Navigation</em> 35, 255–259 (1982).",
+    "B. Edlén, “The refractive index of air”, <em>Metrologia</em> 2, 71 (1966).",
+    "D. J. K. O'Connell, <i>The Green Flash and Other Low Sun Phenomena</i>, Specola Vaticana, Castel Gandolfo (1958)."
+  ],
   "halation": [
     "C. E. K. Mees &amp; T. H. James (eds.), <i>The Theory of the Photographic Process</i>, 3rd ed., Macmillan (1966), ch. 21: halation.",
     "Kodak, \"Motion picture film: remjet backing\", technical data for Vision3 colour negative films.",
