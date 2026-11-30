@@ -124,6 +124,7 @@ export const GLOSSARY = [
   { term: 'IR-cut filter', match: ['ir-cut filters?'], lab: 'sensorflare', def: 'The glass filter in front of a camera sensor that stops infrared light, which the sensor would otherwise record.' },
   { term: 'Interference filter', match: ['interference filters?', 'dichroic filters?'], lab: 'sensorflare', def: 'A filter made of many thin coatings that reflects the colours it does not pass instead of absorbing them.' },
   { term: 'Nulling interferometer', match: ['nulling interferometers?'], lab: 'nulling', def: 'Several telescopes whose light is combined so that the light of a star cancels while light from beside it, such as a planet\'s, gets through.' },
+  { term: 'Green flash', match: ['green flash(?:es)?'], lab: 'greenflash', def: 'A brief green colour of the last (or first) sliver of the Sun at the horizon, caused by the air bending green light slightly more than red.' },
   { term: 'Beam waist', match: ['beam waists?', 'waists?'], lab: 'gaussbeam', def: 'The narrowest place of a laser beam, where its wavefronts are flat; on both sides the beam slowly widens.' },
   { term: 'Rayleigh range', match: ['rayleigh ranges?'], lab: 'gaussbeam', def: 'How far from its waist a laser beam stays narrow: there its width has grown by √2 (its area has doubled).' },
   { term: 'Gouy phase', match: ['gouy phases?'], lab: 'gaussbeam', def: 'The extra half-period by which a wave slips as it passes through a focus, compared with a plane wave.' },

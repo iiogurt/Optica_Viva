@@ -1015,3 +1015,9 @@ test('Bracewell nuller: a uniform stellar disc leaks ½(1 − 2J₁(k)/k) ≈ (�
   const th = 6.957e8 / (10 * 3.0856775814913673e16), v = leakage(array('bracewell', 10), 10e-6, th);
   assert.ok(Math.abs(v / bracewellLeak(10, 10e-6, th) - 1) < 1e-9 && Math.abs(v / 1.2526e-5 - 1) < 2e-3, `${v}`);
 });
+
+test('astronomical refraction at the horizon (ray traced, 10 °C, 1010 hPa) agrees with Bennett (1982) to 3 %', async () => {
+  const { air, trace, bennett, DEG, ARCMIN } = await import('../js/lib/greenflash.js');
+  const R = (0 - trace(air({ Ta: 10, P0: 1010 }), 1, 0).t) / ARCMIN;
+  assert.ok(Math.abs(R / bennett(0) - 1) < 0.03 && DEG > 0, `${R}′`);
+});
