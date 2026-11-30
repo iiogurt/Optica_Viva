@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.88.0] - 2026-11-30
+
 ### Added
 - **New laboratory: Waveplates & circular polarisers** (`#/waveplates`). Quarter-wave plates from measured dispersion:
   - **Crystals:** quartz (Ghosh 1999) and MgF₂ (Dodge 1984).
@@ -1251,7 +1253,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.87.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.88.0...HEAD
+[1.88.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.87.0...v1.88.0
 [1.87.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.86.0...v1.87.0
 [1.86.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.85.0...v1.86.0
 [1.85.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.84.0...v1.85.0
