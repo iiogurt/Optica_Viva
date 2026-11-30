@@ -208,6 +208,10 @@ export const LAB_REFS = {
     "ITU-R Recommendation BT.1886, \"Reference electro-optical transfer function for flat panel displays\" (2011).",
     "P. G. J. Barten, <i>Contrast Sensitivity of the Human Eye and Its Effects on Image Quality</i>, SPIE Press (1999)."
   ],
+  "hood": [
+    "S. F. Ray, <i>Applied Photographic Optics</i>, 3rd ed., Focal Press (2002).",
+    "W. J. Smith, <i>Modern Optical Engineering</i>, 4th ed., McGraw-Hill (2008)."
+  ],
   "ifu": [
     "I. S. Bowen, \"The image-slicer, a device for reducing loss of light at slit of stellar spectrograph\", <i>ApJ</i> 88, 113 (1938).",
     "R. Content, \"A new design for integral field spectroscopy with 8-m telescopes\", <i>Proc. SPIE</i> 2871, 1295 (1997).",

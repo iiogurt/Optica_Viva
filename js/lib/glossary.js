@@ -137,6 +137,7 @@ export const GLOSSARY = [
   { term: 'Asphere', match: ['aspheres?', 'aspheric(?: surfaces?| lens(?:es)?)?'], lab: 'aplanat', def: 'A lens surface shaped differently from part of a sphere, used to bring all rays of a point to one focus.' },
   { term: 'Sine condition', match: ['sine condition'], lab: 'aplanat', def: 'Abbe\'s rule that every ring of a lens must magnify equally; without it, points beside the axis grow comet tails (coma).' },
   { term: 'Aplanatic', match: ['aplanatic', 'aplanats?'], lab: 'aplanat', def: 'Free of both spherical aberration and coma.' },
+  { term: 'Lens hood', match: ['lens hoods?', 'petal hoods?'], lab: 'hood', def: 'A tube or shade in front of a lens that keeps light from outside the picture off the front glass.' },
   { term: 'Beam waist', match: ['beam waists?', 'waists?'], lab: 'gaussbeam', def: 'The narrowest place of a laser beam, where its wavefronts are flat; on both sides the beam slowly widens.' },
   { term: 'Rayleigh range', match: ['rayleigh ranges?'], lab: 'gaussbeam', def: 'How far from its waist a laser beam stays narrow: there its width has grown by √2 (its area has doubled).' },
   { term: 'Gouy phase', match: ['gouy phases?'], lab: 'gaussbeam', def: 'The extra half-period by which a wave slips as it passes through a focus, compared with a plane wave.' },

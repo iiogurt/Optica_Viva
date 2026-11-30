@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Lens hoods** (`#/hood`). Straight rays from a bright source, tested against the hood's wall (cylindrical or flared), show:
+  - which part of the front glass the source lights, for every direction, as a polar map with the frame outlined;
+  - the longest round hood that clears the corners, L = (R₀ − a)/(tan θ_diag − tan β);
+  - a petal hood cut back to the picture's limits by azimuth, from rays of the frame's border through the pupil's rim;
+  - cross-sections and the petals' profile.
+
+  Checks: wall intersections; the lit share against the closed form for a cylinder; the rule against the traced limit; and a petal hood that clears every frame point and shades better than the round hood that fits. The catalogue's *Lens hoods* entry links to it.
+
 ### Changed
 - Catalogue: the *Zodiacal light* entry links to the natural-night-sky laboratory (`#/nightsky`), which computes it from Leinert's table across the whole sky.
 
