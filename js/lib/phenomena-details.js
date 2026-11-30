@@ -294,5 +294,4 @@ export const READING = {
   'time-and-motion': ['G. C. Holst, <em>Electro-Optical Imaging System Performance</em>, 5th ed., SPIE Press (2008).'],
   'space-telescopes-and-astronomy': ['D. J. Schroeder, <em>Astronomical Optics</em>, 2nd ed., Academic Press (2000).', 'Ch. Leinert <em>et al.</em>, “The 1997 reference of diffuse night sky brightness”, <em>Astron. Astrophys. Suppl. Ser.</em> 127, 1 (1998).'],
   'lens-design-and-manufacturing': [KJ, SMITH],
-  'rendering-and-perception': ['G. Wyszecki &amp; W. S. Stiles, <em>Color Science</em>, 2nd ed., Wiley (1982).', 'D. A. Atchison &amp; G. Smith, <em>Optics of the Human Eye</em>, Butterworth-Heinemann (2000).'],
 };
