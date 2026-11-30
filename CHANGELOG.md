@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.85.0] - 2026-11-30
+
 ### Added
 - **New laboratory: The green flash** (`#/greenflash`). The last light of the setting Sun, computed as follows:
   - **Rays:** traced from the eye to space through a spherical, layered atmosphere (arc-length Runge–Kutta, which keeps Bouguer's invariant), at 430, 550 and 680 nm, with the other colours interpolated in n − 1.
@@ -1217,7 +1219,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.84.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.85.0...HEAD
+[1.85.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.84.0...v1.85.0
 [1.84.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.83.0...v1.84.0
 [1.83.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.82.0...v1.83.0
 [1.82.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.81.0...v1.82.0
