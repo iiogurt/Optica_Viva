@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Nulling interferometry** (`#/nulling`). Telescopes combined in antiphase cancel a star and pass the light of its planet. The page draws transmission maps on the sky for a Bracewell pair (sin²), a line of four with weights 1 : −3 : 3 : −1 (sin⁶) and the phase-chopped X-array (an antisymmetric map, as planned for LIFE). It computes:
+  - the starlight leaking from the star's disc, exact for the pair and with slopes θ² and θ⁶;
+  - the instrument's own leak from random pistons and amplitude errors, averaged over seeded draws and checked against the closed form (φ² + ε²)·Σ|w|²/(Σ|w|)²;
+  - a delay line that nulls only at its design wavelength;
+  - the planet's thermal contrast from its equilibrium temperature (an Earth beside the Sun: 255 K, 8.4 × 10⁻⁸ at 10 µm);
+  - the planet's signal as the array turns.
+
+  Checks: the disc average against ½(1 − 2J₁(k)/k); sin² and sin⁶; antisymmetry; the Monte-Carlo leak against (δφ² + δa²)/4; and the delay-line leak. The catalogue's *Nulling interferometry* entry links to it.
+
 ## [1.83.0] - 2026-11-27
 
 ### Added

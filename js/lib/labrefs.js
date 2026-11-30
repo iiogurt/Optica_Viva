@@ -351,6 +351,12 @@ export const LAB_REFS = {
     "ISO 12232:2019 and ISO 2720:1974, exposure index and meter calibration (K = 12.5).",
     "B. Rauscher et al., \"New and better detectors for the JWST near-infrared spectrograph\", PASP 126, 739 (2014)."
   ],
+  "nulling": [
+    "R. N. Bracewell, “Detecting nonsolar planets by spinning infrared interferometer”, <em>Nature</em> 274, 780–781 (1978).",
+    "J. R. P. Angel &amp; N. J. Woolf, “An imaging nulling interferometer to study extrasolar planets”, <em>The Astrophysical Journal</em> 475, 373–379 (1997).",
+    "O. P. Lay, “Systematic errors in nulling interferometers”, <em>Applied Optics</em> 43, 6100 (2004).",
+    "S. P. Quanz et al., “Large Interferometer For Exoplanets (LIFE). I. Improved exoplanet detection yield estimates for a large mid-infrared space-interferometer mission”, <em>Astronomy &amp; Astrophysics</em> 664, A21 (2022)."
+  ],
   "panorama": [
     "R. Kingslake, <em>Optical System Design</em>, Academic Press (1983), ch. 2: pupils, principal and nodal points.",
     "R. Littlefield, “Theory of the no-parallax point in panorama photography”, version 1.0 (2006): why the entrance pupil, not the nodal point, is the centre of perspective.",
