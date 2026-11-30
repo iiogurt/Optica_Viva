@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.87.0] - 2026-11-30
+
 ### Added
 - **New laboratory: Contrast sensitivity & Mach bands** (`#/csf`). How faint a pattern the eye can see, by stripe width:
   - **Barten's model:** his 1999 physical model (optical MTF, photon and neural noise, lateral inhibition, and a pupil and blur that follow the light), checked against the colour-science library's reference values to 10⁻¹².
@@ -1240,7 +1242,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.86.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.87.0...HEAD
+[1.87.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.86.0...v1.87.0
 [1.86.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.85.0...v1.86.0
 [1.85.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.84.0...v1.85.0
 [1.84.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.83.0...v1.84.0
