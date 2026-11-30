@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.86.0] - 2026-11-30
+
 ### Added
 - **New laboratory: The Purkinje shift** (`#/purkinje`). As light fades, rods take over from cones. The page shows:
   - the CIE 1951 scotopic V′(λ) (from the CVRL database) against the photopic V(λ);
@@ -1229,7 +1231,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.85.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.86.0...HEAD
+[1.86.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.85.0...v1.86.0
 [1.85.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.84.0...v1.85.0
 [1.84.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.83.0...v1.84.0
 [1.83.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.82.0...v1.83.0
