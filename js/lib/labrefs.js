@@ -6,6 +6,12 @@ export const LAB_REFS = {
     "A. V. Filippenko, “The importance of atmospheric differential refraction in spectrophotometry”, <em>PASP</em> 94, 715 (1982).",
     "C. G. Wynne &amp; S. P. Worswick, “Atmospheric dispersion correctors at the Cassegrain focus”, <em>MNRAS</em> 220, 657 (1986)."
   ],
+  "aplanat": [
+    "E. Abbe, “Beiträge zur Theorie des Mikroskops und der mikroskopischen Wahrnehmung”, <em>Archiv für mikroskopische Anatomie</em> 9, 413–468 (1873).",
+    "A. E. Conrady, <i>Applied Optics and Optical Design</i>, Part One, Oxford University Press (1929); Dover reprint (1957).",
+    "G. D. Wassermann &amp; E. Wolf, “On the theory of aplanatic aspheric systems”, <em>Proceedings of the Physical Society B</em> 62, 2–8 (1949).",
+    "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999), ch. 4: the sine condition and aplanatic points."
+  ],
   "atmospheric": [
     "W. Tape, <i>Atmospheric Halos</i>, Antarctic Research Series 64, American Geophysical Union (1994).",
     "R. Greenler, <i>Rainbows, Halos, and Glories</i>, Cambridge University Press (1980).",

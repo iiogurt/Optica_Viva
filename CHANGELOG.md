@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Aspheres & the sine condition** (`#/aplanat`). Four f = 100 mm, f/2.5 singlets, traced exactly:
+  - **A plano-convex sphere both ways round:** curved side first it has 11 times less coma than flat side first.
+  - **A flat-first hyperbola (k = −n²):** no spherical aberration, but it offends Abbe's sine condition by 5.6 % and has 196 µm of sagittal coma 2° off the axis. That is almost the coma of the sphere facing the same way: a conic at the stop removes spherical aberration, not coma.
+  - **A lens bent for no coma, with one conic surface,** solved for this page: within ±15 µm and an OSC of 10⁻⁴.
+
+  The page shows:
+  - Conrady's offence against the sine condition, against traced sagittal coma (exact without spherical aberration);
+  - zonal charts, ray fans and spot diagrams at the best focus;
+  - the aplanatic points of a glass sphere.
+
+  Checks: focal lengths; zero spherical aberration of the hyperbola; the flat-first sphere's coma against the hyperbola's; OSC against traced coma (to 1.5 % at 5°); the aplanat's residuals and shape factor; and the sphere's image at nR with n sin u / sin u′ = n². The catalogue's *Aspheric surfaces* and *Abbe sine condition & aplanatism* entries link to it.
+
 ## [1.88.0] - 2026-11-30
 
 ### Added

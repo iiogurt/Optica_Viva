@@ -1036,3 +1036,8 @@ test('quartz birefringence 0.0091 at 589 nm (Ghosh 1999): a zero-order quarter-w
   const { dn, singlePlate } = await import('../js/lib/waveplate.js');
   assert.ok(Math.abs(dn('quartz', 589.3) - 0.0091) < 2e-4 && Math.abs(singlePlate('quartz', 550, 0)[0].d - 15.0) < 0.1);
 });
+
+test('aplanatic points of a sphere (n = 1.5, R = 10): every ray appears to come from −nR = −15, n sin u / sin u′ = n²', async () => {
+  const { aplanaticSphere } = await import('../js/lib/aplanat.js');
+  for (const q of aplanaticSphere(10, 1.5, [0.1, 0.4, 0.7])) assert.ok(Math.abs(q.z + 15) < 1e-9 && Math.abs((1.5 * Math.sin(q.u)) / Math.sin(q.up) - 2.25) < 1e-9);
+});
