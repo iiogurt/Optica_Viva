@@ -56,6 +56,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Published physical data
 
+The CIE 1951 scotopic luminous efficiency function in `js/lib/purkinje.js` was taken from the Colour & Vision Research Laboratory database (cvrl.org, `scvle.csv`).
+
 Glass Sellmeier coefficients (SCHOTT AG data sheets; Malitson 1965), CIE colorimetric tables, and other constants cited on each laboratory page are factual reference data. Their sources are credited where they are used.
 
 The SCHOTT, OHARA and CDGM glass catalogue in `js/lib/glasscat.js` is generated from the [refractiveindex.info database](https://github.com/polyanskiy/refractiveindex.info-database), which places its data in the public domain (CC0 1.0); it reproduces the makers' published Zemax catalogues (SCHOTT 2017-01-20b, OHARA 2017-11-30, CDGM 2022-06).
