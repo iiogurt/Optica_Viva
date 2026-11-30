@@ -132,6 +132,8 @@ export const GLOSSARY = [
   { term: 'Lateral inhibition', match: ['lateral inhibition'], lab: 'csf', def: 'The way nerve cells in the retina subtract the signal of their neighbours, which suppresses slow changes and exaggerates edges.' },
   { term: 'Mach bands', match: ['mach bands?'], lab: 'csf', def: 'Light and dark stripes seen beside a soft edge that are not in the light itself, drawn by lateral inhibition.' },
   { term: 'Acutance', match: ['acutance'], lab: 'csf', def: 'A measure of how sharp an edge looks, from how steeply its brightness changes.' },
+  { term: 'Quarter-wave plate', match: ['quarter-wave plates?'], lab: 'waveplates', def: 'A thin slice of a crystal that delays one direction of vibration by a quarter of a wave against the other, turning linearly polarised light into circular light.' },
+  { term: 'Poincaré sphere', match: ['poincaré sphere'], lab: 'waveplates', def: 'A globe on which every state of polarisation is a point: linear states on the equator, circular ones at the poles.' },
   { term: 'Beam waist', match: ['beam waists?', 'waists?'], lab: 'gaussbeam', def: 'The narrowest place of a laser beam, where its wavefronts are flat; on both sides the beam slowly widens.' },
   { term: 'Rayleigh range', match: ['rayleigh ranges?'], lab: 'gaussbeam', def: 'How far from its waist a laser beam stays narrow: there its width has grown by √2 (its area has doubled).' },
   { term: 'Gouy phase', match: ['gouy phases?'], lab: 'gaussbeam', def: 'The extra half-period by which a wave slips as it passes through a focus, compared with a plane wave.' },

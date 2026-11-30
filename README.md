@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Eighty-one interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Eighty-two interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -354,6 +354,16 @@ Sellmeier dispersion, the Abbe diagram and the partial-dispersion normal line, w
 <img src="docs/screenshots/polarisation.webp" alt="Lake scene through a polarising filter, all-sky polarisation map and Fresnel reflectance curves" width="70%">
 
 A lake scene **rendered per pixel in Stokes vectors**. Skylight from a single-scattering **Rayleigh sky** (spectral radiance and E-vector), Fresnel reflection off rippled water in Mueller form, and light from the pebbles below (pure-water and CDOM absorption) all pass through a rotating **polarising filter** with a real extinction ratio. At **Brewster's angle** the glare vanishes and the bottom appears, and the sky darkens 90° from the sun. Also includes an all-sky map of the degree and angle of polarisation, Fresnel curves for water and glass, and a **polariser and wave-plate chain** (Malus's law, the three-polariser paradox, λ/4 and λ/2 plates). **Photoelasticity**: a disk in diametral compression (Hertz stress field) between circular or plane polarisers, with white-light Michel-Lévy colours, isochromatics and isoclinics, for plastics and optical glass. **Birefringent OLPF**: walk-off in quartz, lithium niobate and calcite, and the four-spot pattern on Bayer pixels.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
+**Waveplates & circular polarisers** · `#/waveplates`<br>
+<img src="docs/screenshots/waveplates.webp" alt="The Poincaré sphere with the polarisation after a zero-order quartz quarter-wave plate, colour by colour, and the controls for the plate, the design wavelength and the camera filter" width="70%">
+
+**Quarter-wave plates from measured dispersion**: retardance of quartz (Ghosh 1999) and MgF₂ (Dodge 1984) plates, zero-order, multi-order and an achromatic crossed pair (within 0.03 waves of a quarter from 420 to 680 nm). Each plate's output is drawn colour by colour on the Poincaré sphere with Jones calculus. The camera's circular polariser gets two tests: in front of a glass beam splitter, it keeps the reflected share even as it turns (unlike a linear or reversed filter); held against a mirror, it shows the colour of the light that leaks back.
 
 </td>
 </tr>
@@ -1233,6 +1243,7 @@ Optica_Viva/
 │   │   ├── zoom.js            Zoom lens: four thin groups, compensator cam, paraxial trace, pupil and focus error
 │   │   ├── pinhole.js         Pinhole camera: Fresnel pattern behind a hole, closed-form transfer function, sharpest pinhole, photograph
 │   │   ├── gaussbeam.js       Gaussian beams: q-parameter through a thin lens, Self's formula, Fresnel-integral check with a clear aperture
+│   │   ├── waveplate.js       Waveplates: quartz and MgF₂ dispersion, retardance, achromatic pairs, Jones calculus, the circular polariser's mirror and beam-splitter tests
 │   │   ├── zoneplate.js       Zone plates (exact axial sum over zones, focal profile) and Talbot carpets (diffraction orders, exact or paraxial)
 │   │   ├── lgs.js             Laser guide stars: cone-effect error from the structure function, phase-screen check, d₀
 │   │   ├── haze.js            Haze: Rayleigh from first principles, Ångström aerosol, Koschmieder airlight, spectral colours
@@ -1542,6 +1553,7 @@ The numerical core was checked against published or analytically known values. E
 | Thermal focus shift: dn/dT of 14 SCHOTT glasses, air, Cassegrain | Relative dn/dT over +20…+40 °C at 1060 nm, e and g lines for N-BK7, F2, N-FK51A, N-PK52A, N-SF6, N-SF11, N-SK16, N-BAK4, N-LAK22, N-LASF9, N-BAF10, N-KZFS4, P-SK57, N-SF5; n_air − 1 = 2.771 × 10⁻⁴ at 15 °C, dn_air/dT = −0.93 × 10⁻⁶/K; air-to-vacuum shift f(n_air − 1)n/(n − 1); focus moves (m² + 1) × the secondary; homologous expansion keeps focus | SCHOTT TIE-19 (2023) Table 1: all 42 values within 0.06 × 10⁻⁶/K; Edlén (1953); exact |
 | Microlensing: point lens, binary lens and finite sources | A(1) = 3/√5 = 1.342; uniform disk on the lens √(1 + 4/ρ²); signed magnifications of the five images sum to 1; equal masses give 3, 1 and 2 caustics at s = 0.6, 1, 2.5, boundaries 1/√2 and 2; planetary caustic at s − 1/s; contour integration against the exact single lens and a brute-force disk average near a caustic | Paczyński (1986); Witt & Mao (1994, 1995); Erdl & Schneider (1993); Han (2006): match (10⁻⁹–2 × 10⁻³; caustic crossing 0.6 %) |
 | Airglow & zodiacal light: dark-sky zenith | 21.89 mag/arcsec² at solar minimum, 21.56 at maximum; van Rhijn factor 6.01 at the horizon; 60 S10 = 23.34, 220 S10 = 21.93 mag/arcsec² | Dark sky 21.9 (Leinert et al. 1998); Paranal V 21.6 at sunspot maximum (Patat 2003); 1/√(1 − (R/(R+h))²) |
+| Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
 | Contrast sensitivity: Barten 1999 | the model and its helpers (optical MTF, pupil, σ, trolands, angular extent) equal the colour-science reference values to 10⁻¹²; at 100 cd/m² and 10°: peak 682 at 3.23 c/deg (0.147 %), full-contrast limit 48.5 c/deg; acutance of a linear ramp ΔD/a² | Barten (1999); colour-science `barten1999` tests |
 | Purkinje shift: S/P ratios and mesopic photometry | D65 2.46, illuminant A 1.41, high-pressure sodium 0.56, low-pressure sodium 0.22; V′ peak 507.2 nm, V peak 555.0 nm; MES2 by bisection equal to the CIE fixed-point iteration, L_mes = L_p for S/P = 1; ColorChecker red : blue 1.89 in daylight vision, 0.736 adapted to 0.1 cd/m²; the largest MES2 solution equals the CIE iteration over 671 inputs (one with three solutions) | CIE 191:2010; CIE 1951 V′(λ) |
 | Green flash: refraction traced through a standard atmosphere (10 °C, 1010 hPa) | 33.8′ at the horizon, 24.0′ at 1°, 5.29′ at 10° against Bennett's 34.5′, 24.3′, 5.39′ (within 3.5 %); (n − 1) tan z within 1 % at 45°; Bouguer's invariant kept to 2 × 10⁻⁷; air mass along the traced ray within 2 % of the spherical air mass; green image 15.4″ above red at the horizon, green last light 13.5″ (≈ 1 s) | Bennett (1982); Edlén (1966) |
@@ -1602,6 +1614,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Microlensing | Straight-line motion, one planet, no orbital motion, no parallax and no blended light; photon noise only; Δχ² against the single lens of the same parameters (no refit), so it overestimates detections | No terrestrial-parallax or space-parallax masses, no binary sources, no free-floating planets |
 | Airglow & zodiacal light | V band; uniform airglow layer without waves or night-to-night changes; zodiacal light without seasonal or colour changes; atmospheric scattering of sky light ignored | No starlight, Milky Way, Moon or light pollution |
 | Mirages | Horizontally uniform, steady air; one wavelength; dry air; smooth model profiles | No shimmer, no tilted or moving layers (the green flash has its own laboratory) |
+| Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |
 | Contrast sensitivity & Mach bands | Barten's model with his standard constants, a square field, foveal achromatic static gratings; illustrative centre–surround field for Mach bands | The screen's luminance, gamma and pixel size are taken from the controls, not measured; no temporal or chromatic CSF |
 | Purkinje shift | CIE 191:2010 MES2 with the CIE's a and b (largest solution); adaptation to the scene's average luminance; Bradford adaptation to the light's white; chroma scaled by m as a display device | No colour-appearance model, no mesopic hue shifts, no foveal (rod-free) vision |
 | Green flash | Spherically stratified dry air, a standard lapse rate with a surface layer and an optional inversion; three traced wavelengths interpolated in n − 1; blackbody Sun with limb darkening; exposure scaled to the brightest point | No turbulence or diffraction, no twilight sky, the Sun's motion at the equinox |

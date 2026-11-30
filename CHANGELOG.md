@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Waveplates & circular polarisers** (`#/waveplates`). Quarter-wave plates from measured dispersion:
+  - **Crystals:** quartz (Ghosh 1999) and MgF₂ (Dodge 1984).
+  - **Plates:** zero-order, multi-order, and an achromatic pair of crossed quartz and MgF₂ plates, exact at 460 and 650 nm and within 0.03 waves of a quarter from 420 to 680 nm.
+  - **The light after each plate,** colour by colour on the Poincaré sphere (Jones calculus), with the retardance across the spectrum.
+  - **The camera's circular polariser:** behind it, a glass beam splitter reflects (Rs + Rp)/2 whatever the rotation, while a linear or reversed filter swings it between Rp and Rs. Held against a mirror, it lets back cos²Γ, and the swatches show the colour of that leak.
+
+  Checks: crystal indices; plate thicknesses; |S₃| = 1; conservation of S₀; Malus's law; the mirror leak against cos²Γ; and the beam-splitter limits with Rp = Rs² at 45°. The catalogue's *Waveplates & retardance* and *Circular polarisers (cameras)* entries link to it.
+
 ## [1.87.0] - 2026-11-30
 
 ### Added
