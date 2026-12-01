@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.95.0] - 2026-12-01
+
 ### Added
 - **New laboratory: Electron-multiplying CCDs** (`#/emccd`). How single photons get above the read noise:
   - **The gain register:** mean gain G = (1 + p)^N and the excess-noise factor of Robbins & Hadwen, checked against the exact moments of the multiplication cascade and a Monte-Carlo register.
@@ -1331,7 +1333,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.94.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.95.0...HEAD
+[1.95.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.94.0...v1.95.0
 [1.94.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.93.0...v1.94.0
 [1.93.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.92.0...v1.93.0
 [1.92.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.91.0...v1.92.0
