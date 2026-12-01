@@ -567,6 +567,13 @@ export const LAB_REFS = {
     "H. M. Merklinger, <i>Focusing the View Camera</i> (1996): the hinge rule.",
     "L. Larmore, <i>Introduction to Photographic Principles</i>, Dover (1965), ch. 7."
   ],
+  "tir": [
+    "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999), §1.5.4: total reflection.",
+    "E. Hecht, <i>Optics</i>, 5th ed., Pearson (2017): total internal reflection, the Fresnel rhomb and frustrated TIR.",
+    "I. N. Court &amp; F. K. von Willisen, \"Frustrated total internal reflection and application of its principle to laser cavity design\", <i>Appl. Opt.</i> <b>3</b>, 719–726 (1964).",
+    "S. Zhu, A. W. Yu, D. Hawley &amp; R. Roy, \"Frustrated total internal reflection: a demonstration and review\", <i>Am. J. Phys.</i> <b>54</b>, 601–607 (1986).",
+    "SCHOTT AG, optical glass data sheets: N-BK7 and N-BAK4 (Sellmeier coefficients)."
+  ],
   "trails": [
     "C. Walker et al., \"Impact of satellite constellations on optical astronomy and recommendations toward mitigations\", NOIRLab / AAS report (2020).",
     "J. A. Tyson et al., \"Mitigation of LEO satellite brightness and trail effects on the Rubin Observatory LSST\", Astron. J. 160, 226 (2020).",
