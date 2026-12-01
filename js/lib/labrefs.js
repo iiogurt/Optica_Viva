@@ -40,6 +40,10 @@ export const LAB_REFS = {
     "Event Horizon Telescope Collaboration, \"First Sagittarius A* Event Horizon Telescope results. I.\", ApJL 930, L12 (2022).",
     "S. Chandrasekhar, <i>The Mathematical Theory of Black Holes</i>, Oxford University Press (1983)."
   ],
+  "bloom": [
+    "J. R. Janesick, <i>Scientific Charge-Coupled Devices</i>, SPIE Press (2001).",
+    "G. C. Holst &amp; T. S. Lomheim, <i>CMOS/CCD Sensors and Camera Systems</i>, 2nd ed., SPIE Press (2011)."
+  ],
   "bokeh": [
     "H. H. Nasse, \"Depth of Field and Bokeh\", Carl Zeiss Camera Lens Division (2010).",
     "J. Buhler &amp; D. Wexler, \"A phenomenological model for bokeh rendering\", SIGGRAPH Abstracts (2002).",

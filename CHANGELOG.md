@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Blooming & smear** (`#/bloom`). What a CCD does with more light than a pixel holds, and with light that arrives while its charge is moving:
+  - **The model:** charge-conserving blooming along the column; frame-transfer smear, (t_tr/N) times the column's light; interline leakage smear.
+  - **What it shows:** a star field with one very bright star for four sensors (frame-transfer CCD, CCD with anti-blooming, interline CCD, CMOS), the charge down that star's column, and the bloom length against exposure compared with the column charge over the full well.
+
+  Checks: charge conservation and the number of full pixels; the smear formula; the CCD frame total; and clipping for the other sensors. The catalogue's *Blooming & smear* entry links to it.
+
 ## [1.98.0] - 2026-12-01
 
 ### Added
