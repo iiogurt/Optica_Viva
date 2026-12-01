@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Scatter from surface roughness** (`#/scatter`). Why every polished surface puts a faint halo around a bright reflection:
+  - **The model:** a random surface with an exponential autocorrelation (the K-correlation PSD with C = 2), sampled four points to a wavelength on 512 × 512 points, turned into a thin phase screen for a mirror or a lens surface, and its far field computed by FFT. The angle of incidence is snapped to a frequency bin.
+  - **What it shows:** the surface and its scatter over every direction to the horizon on a log scale; the ring-averaged BSDF against the smooth-surface theory g²·PSD(f)/λ²; and the total integrated scatter against roughness, (4πσ cos θ/λ)² and 1 − exp(−(4πσ cos θ/λ)²). Readouts give the roughness in the band that scatters, the light left in the beam and the light the thin screen sends into evanescent directions.
+  - **Mirrors and lenses:** a lens surface (n = 1.5) scatters 1/16 of what a mirror of the same roughness does.
+
+  Worker task `scatter`. Checks: the band integral of the PSD; the realised variance; TIS = (gσ)² and the Debye–Waller factor exp(−(gσ)²) for the specular beam; the BSDF against g²·PSD/λ²; and the mirror-to-lens ratio of 16. The catalogue's *Surface-roughness scatter* entry links to it.
+
 ## [1.91.0] - 2026-11-30
 
 ### Added

@@ -154,7 +154,7 @@ export const GROUPS = [
       [N_('Veiling glare'), 'flare', 'pv', N_('Scattered light lifts shadows and lowers contrast.'), r`C'=\frac{C}{1+g/L_\text{mean}}`],
       [N_('Sensor (red-dot) flare'), 'sensorflare', 'p', N_('The sensor\'s periodic microstructure diffracts light back to the lens and onto the sensor again.'), r`p\sin\theta_m=m\lambda`],
       [N_('Filter ghosts'), 'flare', 'pv', N_('Flat filters in front of the lens create near-in-focus ghosts of bright sources.'), r`R_\text{filter}^2`],
-      [N_('Surface-roughness scatter'), null, 'ps', N_('Micro-roughness scatters a fraction of light set by RMS height.'), r`\mathrm{TIS}\approx\left(\frac{4\pi\sigma\cos\theta}{\lambda}\right)^2`],
+      [N_('Surface-roughness scatter'), 'scatter', 'ps', N_('Micro-roughness scatters a fraction of light set by RMS height.'), r`\mathrm{TIS}\approx\left(\frac{4\pi\sigma\cos\theta}{\lambda}\right)^2`],
       [N_('Baffles & stray-light suppression'), 'telescope', 's', N_('Vanes, black coatings and field stops block unintended paths.'), r`\mathrm{PST}(\theta)=\frac{E_\text{det}(\theta)}{E_\text{in}}`],
       [N_('Total internal reflection'), null, 'pvs', N_('Beyond the critical angle all light is reflected; prisms in binoculars and viewfinders use it without loss.'), r`\theta_c=\arcsin\frac{n_2}{n_1}`],
       [N_('Lens hoods'), 'hood', 'pv', N_('A hood shades the front element from bright sources outside the field that would otherwise cause flare and veiling glare.'), r`\theta_\text{hood}\gtrsim\tfrac12\,\mathrm{FOV}_\text{diag}`],
