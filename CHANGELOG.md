@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.97.0] - 2026-12-01
+
 ### Added
 - **New laboratory: Frame-rate conversion & 3:2 pulldown** (`#/pulldown`). Why panning shots judder:
   - **Cadences:** 24 frames per second on 60 Hz (3:2), 5:5 on 120 Hz, the projector's double flash, PAL's 2:2 with its 4 % speed-up, and native 60p, with the telecine fields of interlaced video and the NTSC rates.
@@ -1353,7 +1355,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.96.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.97.0...HEAD
+[1.97.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.96.0...v1.97.0
 [1.96.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.95.0...v1.96.0
 [1.95.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.94.0...v1.95.0
 [1.94.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.93.0...v1.94.0
