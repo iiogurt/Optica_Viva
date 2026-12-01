@@ -15,7 +15,7 @@ const D2R = Math.PI / 180;
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'video', 'space'] }));
-  root.append(idea(String.raw`<p>Light leaving glass bends away from the perpendicular. Beyond the critical angle (about 41° for ordinary glass) it cannot get out at all and all of it reflects: better than any silvered mirror. Binoculars fold their light with prisms that work this way. It only works for rays meeting the face beyond the critical angle, and a fast lens sends some rays in less steeply: with ordinary glass they leak out, and the edges of the bright circle you see in the eyepiece go grey. Glass with a higher index has a smaller critical angle and keeps them all. A gap of air thinner than a wavelength lets some light jump across: the reflection is "frustrated".</p>`, [
+  root.append(idea(String.raw`<p>Light leaving glass bends away from the perpendicular. Beyond the critical angle (about 41° for ordinary glass) it cannot get out at all and all of it reflects: better than any silvered mirror. Binoculars fold their light with prisms that work this way. It only works for rays meeting the face beyond the critical angle, and a fast lens sends some rays in less steeply: with ordinary glass they leak out, and the edges of the bright circle you see in the eyepiece go grey. Glass with a higher index has a smaller critical angle and keeps more of them. A gap of air thinner than a wavelength lets some light jump across: the reflection is "frustrated".</p>`, [
     'With <strong>f/4</strong>, compare the two pupils. Then go to <strong>f/6</strong>: does N-BK7 recover?',
     'Set the angle at the face to <strong>45°</strong> and shrink the air gap: at what gap does half the light cross?',
     'Find the angle where the two polarisations differ in phase by <strong>45°</strong>: why does a Fresnel rhomb use two such reflections?',
@@ -32,14 +32,14 @@ export default function mount(root, meta) {
   const pic = stage({ aspect: 2.2, label: 'A Porro prism from the side, and the exit pupils of binoculars with two glasses (550 nm)', draw: drawPic, minH: 220 });
   const refl = stage({ aspect: 1.5, label: '', name: 'Reflection inside the glass', draw: drawRefl, cls: 'plain', minH: 200 });
   const phase = stage({ aspect: 1.5, label: '', name: 'Phase on total reflection', draw: drawPhase, cls: 'plain', minH: 200 });
-  const ftir = stage({ aspect: 3.2, label: '', name: 'Light crossing an air gap (frustrated TIR)', draw: drawFtir, cls: 'plain', minH: 190 });
+  const ftir = stage({ aspect: 3.2, label: '', name: N_('Light crossing an air gap (frustrated TIR)'), draw: drawFtir, cls: 'plain', minH: 190 });
   const card = (s) => h('div.card', { style: { padding: '6px' } }, s.el);
   root.append(lab([pic.el, h('div.grid-2', {}, card(refl), card(phase)), card(ftir)], [h('div.card', {}, ctl.el), h('div.card', {}, ro), calc.el]));
 
   let P = null, pkey = '';
   function pupils(st) {
     const k = `${st.N}|${st.w}`;
-    if (k !== pkey) { pkey = k; P = GLASSES.map((g) => ({ g, n: index(g, LAM), ...porroPupil(index(g, LAM), st.N, st.w * D2R, 121) })); }
+    if (k !== pkey) { pkey = k; P = GLASSES.map((g) => ({ g, n: index(g, LAM), ...porroPupil(index(g, LAM), st.N, st.w * D2R, 81) })); }
     return P;
   }
 
@@ -136,7 +136,7 @@ export default function mount(root, meta) {
   function drawPhase(ctx, w, hh) {
     const st = ctl.state, n = index(st.glass, LAM), as = Array.from({ length: 361 }, (_, i) => i / 4), m = maxRetardance(n);
     plot(ctx, w, hh, {
-      title: N_('Phase on total reflection'), x: { min: 0, max: 90, label: N_('angle at the glass–air face (°)') }, y: { min: 0, max: 180, label: N_('phase advance (°)') },
+      title: N_('Phase on total reflection'), x: { min: 0, max: 90, label: N_('angle at the glass–air face (°)') }, y: { min: 0, max: 180, label: N_('phase change (°)') },
       series: [
         { data: as.map((a) => [a, tirPhases(n, a * D2R).ds / D2R]), color: '#6aa8ff', width: 2, label: N_('s') },
         { data: as.map((a) => [a, tirPhases(n, a * D2R).dp / D2R]), color: '#ffb547', width: 2, label: N_('p') },
@@ -171,13 +171,13 @@ export default function mount(root, meta) {
 \[\kappa = \frac{2\pi}{\lambda}\sqrt{n^2\sin^2\theta - 1}.\]
 <p>The amplitude falls by \(1/e\) in \(1/\kappa\) and the intensity in \(1/2\kappa\): at 45° in N-BK7 and 550 nm that is 224 nm and 112 nm. The evanescent wave carries no energy away on average, so both Fresnel coefficients have modulus one: the reflection is total, with no loss at all, where a metal mirror always absorbs part of the light.</p>
 <h3>The phase of total reflection</h3>
-<p>The reflected light is delayed differently for the two polarisations (Born &amp; Wolf §1.5.4):</p>
+<p>The reflected light's phase changes differently for the two polarisations (Born &amp; Wolf §1.5.4):</p>
 \[\tan\frac{\delta_s}{2} = \frac{\sqrt{n^2\sin^2\theta - 1}}{n\cos\theta},\qquad \tan\frac{\delta_p}{2} = \frac{n\sqrt{n^2\sin^2\theta - 1}}{\cos\theta}.\]
 <p>The difference \(\Delta = \delta_p - \delta_s\), with \(\tan(\Delta/2) = \cos\theta\sqrt{\sin^2\theta - 1/n^2}/\sin^2\theta\), peaks at \(\tan(\Delta_\text{max}/2) = (n^2 - 1)/2n\): ${fmt(maxRetardance(1.51).D / D2R, 3)}° for \(n = 1.51\). Fresnel's rhomb uses two reflections of 45° each (at 48.6° or 54.6° in glass of 1.51) to turn linear into circular polarisation with almost no dependence on wavelength.</p>
 <h3>Frustrated total internal reflection</h3>
 <p>Bring a second block of glass within a fraction of a wavelength and the evanescent wave reaches it and becomes a travelling wave again: light tunnels across the gap, the optical analogue of quantum tunnelling. For a gap \(d\) the page sums the multiple reflections in the gap (the Airy sum) with \(e^{2i\beta} = e^{-2\kappa d}\):</p>
 \[r = r_{12}\,\frac{1 - e^{-2\kappa d}}{1 - r_{12}^2 e^{-2\kappa d}},\qquad T = 1 - |r|^2,\]
-<p>so \(T\) falls as \(e^{-2\kappa d}\) for wide gaps. Below the critical angle the same formula is the ordinary thin air film. At 45° in N-BK7 half the light (averaged over the polarisations) crosses a gap of 163 nm, and a gap of a micrometre still lets through 0.04 %. Court and von Willisen used a variable gap as an adjustable output mirror for lasers.</p>
+<p>so \(T\) falls as \(e^{-2\kappa d}\) for wide gaps. Below the critical angle the same formula is the ordinary thin air film. At 45° in N-BK7 half the light (averaged over the polarisations) crosses a gap of 163 nm, and a gap of a micrometre still lets through 0.04 %. Court and von Willisen applied frustrated TIR to the design of laser cavities.</p>
 </div><div>
 <h3>Porro prisms</h3>
 <p>A pair of right-angle prisms turns the image the right way up in binoculars by four total reflections. The page follows each ray from the objective's pupil through the entrance face (refraction) and the four faces (vector reflection), and multiplies the four reflectances: 1 where the reflection is total, the Fresnel value where the ray meets a face less steeply than the critical angle. In the first prism light polarised along \(x\) is p-polarised at both faces, and in the second prism it is s-polarised, so the share kept is \(\tfrac12(R_{p1}R_{p2}R_{s3}R_{s4} + R_{s1}R_{s2}R_{p3}R_{p4})\).</p>
@@ -190,7 +190,7 @@ export default function mount(root, meta) {
     'E. Hecht, <i>Optics</i>, 5th ed., Pearson (2017): total internal reflection, the Fresnel rhomb and frustrated TIR.',
     'I. N. Court &amp; F. K. von Willisen, "Frustrated total internal reflection and application of its principle to laser cavity design", <i>Appl. Opt.</i> <b>3</b>, 719–726 (1964).',
     'S. Zhu, A. W. Yu, D. Hawley &amp; R. Roy, "Frustrated total internal reflection: a demonstration and review", <i>Am. J. Phys.</i> <b>54</b>, 601–607 (1986).',
-    'SCHOTT AG, optical glass data sheets: N-BK7 and N-BAK4 (Sellmeier coefficients).',
+    'SCHOTT AG, <i>Optical Glass – Data Sheets</i> (2023): N-BK7 and N-BAK4.',
   ]));
 
   return () => [pic, refl, phase, ftir].forEach((x) => x.destroy());

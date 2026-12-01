@@ -4577,7 +4577,6 @@ export default {
   "p (parallel)": "p (paralela)",
   "critical": "crítico",
   "Phase on total reflection": "Fase en la reflexión total",
-  "phase advance (°)": "avance de fase (°)",
   "difference p − s": "diferencia p − s",
   "Light crossing an air gap at {a}° (frustrated TIR)": "Luz que cruza una rendija de aire a {a}° (RTI frustrada)",
   "width of the air gap (nm)": "anchura de la rendija de aire (nm)",
@@ -4595,4 +4594,6 @@ export default {
   "Crossing the air gap (s, p)": "Cruzando la rendija de aire (s, p)",
   "A Porro prism from the side, and the exit pupils of binoculars with two glasses (550 nm)": "Un prisma de Porro de lado y las pupilas de salida de unos prismáticos con dos vidrios (550 nm)",
   "Light that cannot leave the glass: the critical angle, the phase of the reflected light, light tunnelling across an air gap thinner than a wavelength, and the exit pupils of Porro-prism binoculars in two glasses.": "Luz que no puede salir del vidrio: el ángulo crítico, la fase de la luz reflejada, la luz que atraviesa por efecto túnel una rendija de aire más fina que una longitud de onda, y las pupilas de salida de prismáticos de Porro con dos vidrios.",
+  "Light crossing an air gap (frustrated TIR)": "Luz que cruza una rendija de aire (RTI frustrada)",
+  "phase change (°)": "cambio de fase (°)",
 };

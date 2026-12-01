@@ -2,7 +2,7 @@
 // Fresnel rhomb, frustrated TIR against the thin-film code and the evanescent decay, and Porro prisms.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { critical, reflectance, tirPhases, retardance, maxRetardance, kappa, gapTransmission, porroRay, porroPupil, fastestN } from '../js/lib/tir.js';
+import { critical, amplitudes, reflectance, tirPhases, retardance, maxRetardance, kappa, gapTransmission, porroRay, porroPupil, fastestN } from '../js/lib/tir.js';
 import { fresnel, stackReflectance } from '../js/lib/thinfilm.js';
 import { index } from '../js/lib/glass.js';
 
@@ -21,6 +21,11 @@ test('TIR phases: the retardance formula, its maximum (n² − 1)/2n and Fresnel
   near(tirPhases(1.51, m.th).D, m.D, 1e-12, 'maximum where predicted');
   near(retardance(1.51, 48.6 * D) / D, 45, 0.05, '48.6°'); near(retardance(1.51, 54.6 * D) / D, 45, 0.05, '54.6°');
   near(tirPhases(1.51, 89.999 * D).ds / D, 180, 0.01, 'δs → 180° at grazing');
+  // the phases are the arguments of the complex amplitudes (arg r = −δ in this file's time convention)
+  for (const a of [45, 55, 70]) {
+    const { rs, rp } = amplitudes(1.51, a * D), p = tirPhases(1.51, a * D);
+    near(Math.atan2(rs[1], rs[0]), -p.ds, 1e-12, `arg r_s at ${a}°`); near(Math.atan2(rp[1], rp[0]), -p.dp, 1e-12, `arg r_p at ${a}°`);
+  }
 });
 
 test('frustrated TIR: below θc it equals the thin air film of the transfer-matrix code; beyond, T → 1 at d → 0 and falls as e^{−2κd}', () => {
@@ -38,6 +43,11 @@ test('Porro prisms: the axial ray meets all four faces at 45° and returns along
     const n = index(g, 550), Nf = fastestN(n);
     near(porroPupil(n, Nf * 1.01, 0, 81).mean, 1, 1e-12, `${g} just slower`);
     assert.ok(porroPupil(n, Nf * 0.9, 0, 81).mean < 1, `${g} faster loses light`);
+  }
+  for (const g of ['N-BK7', 'N-BAK4']) {
+    const n = index(g, 550), Nf = fastestN(n);
+    near(porroRay(n, Nf * 1.001, 0, 1, 0).T, 1, 1e-12, `${g} rim ray just inside`);
+    assert.ok(porroRay(n, Nf * 0.999, 0, 1, 0).T < 1, `${g} rim ray just outside`);
   }
   near(fastestN(index('N-BK7', 550)), 4.93, 0.01, 'N-BK7'); near(fastestN(index('N-BAK4', 550)), 3.30, 0.01, 'N-BAK4');
 });

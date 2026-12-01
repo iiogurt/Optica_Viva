@@ -19,7 +19,8 @@ export function cosOut(n, th) {
 }
 
 // Fresnel amplitude reflection coefficients glass (n) → air, convention r_p = (n₂cos θ₁ − n₁cos θ₂)/(…)
-// with n₁ = n, n₂ = 1 (so both are +1 at grazing incidence and r_s = r_p at normal incidence up to sign).
+// with n₁ = n, n₂ = 1 (both tend to −1 at grazing incidence, i.e. a phase change of 180°). Beyond the
+// critical angle arg r = −δ with δ from tirPhases (the sign of δ depends on the time convention).
 export function amplitudes(n, th) {
   const c1 = [Math.cos(th), 0], c2 = cosOut(n, th), N = [n, 0];
   const rs = cd(cs(cm(N, c1), c2), ca(cm(N, c1), c2));

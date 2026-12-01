@@ -572,7 +572,7 @@ export const LAB_REFS = {
     "E. Hecht, <i>Optics</i>, 5th ed., Pearson (2017): total internal reflection, the Fresnel rhomb and frustrated TIR.",
     "I. N. Court &amp; F. K. von Willisen, \"Frustrated total internal reflection and application of its principle to laser cavity design\", <i>Appl. Opt.</i> <b>3</b>, 719–726 (1964).",
     "S. Zhu, A. W. Yu, D. Hawley &amp; R. Roy, \"Frustrated total internal reflection: a demonstration and review\", <i>Am. J. Phys.</i> <b>54</b>, 601–607 (1986).",
-    "SCHOTT AG, optical glass data sheets: N-BK7 and N-BAK4 (Sellmeier coefficients)."
+    "SCHOTT AG, <i>Optical Glass – Data Sheets</i> (2023): N-BK7 and N-BAK4."
   ],
   "trails": [
     "C. Walker et al., \"Impact of satellite constellations on optical astronomy and recommendations toward mitigations\", NOIRLab / AAS report (2020).",

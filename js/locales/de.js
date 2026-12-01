@@ -4577,7 +4577,6 @@ export default {
   "p (parallel)": "p (parallel)",
   "critical": "Grenzwinkel",
   "Phase on total reflection": "Phase bei Totalreflexion",
-  "phase advance (°)": "Phasenvorlauf (°)",
   "difference p − s": "Differenz p − s",
   "Light crossing an air gap at {a}° (frustrated TIR)": "Licht durch einen Luftspalt bei {a}° (verhinderte Totalreflexion)",
   "width of the air gap (nm)": "Breite des Luftspalts (nm)",
@@ -4595,4 +4594,6 @@ export default {
   "Crossing the air gap (s, p)": "Durch den Luftspalt (s, p)",
   "A Porro prism from the side, and the exit pupils of binoculars with two glasses (550 nm)": "Ein Porroprisma von der Seite und die Austrittspupillen eines Fernglases mit zwei Gläsern (550 nm)",
   "Light that cannot leave the glass: the critical angle, the phase of the reflected light, light tunnelling across an air gap thinner than a wavelength, and the exit pupils of Porro-prism binoculars in two glasses.": "Licht, das das Glas nicht verlassen kann: der Grenzwinkel, die Phase des reflektierten Lichts, Licht, das durch einen Luftspalt dünner als eine Wellenlänge tunnelt, und die Austrittspupillen von Porro-Ferngläsern aus zwei Gläsern.",
+  "Light crossing an air gap (frustrated TIR)": "Licht durch einen Luftspalt (verhinderte Totalreflexion)",
+  "phase change (°)": "Phasenänderung (°)",
 };

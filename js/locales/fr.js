@@ -4577,7 +4577,6 @@ export default {
   "p (parallel)": "p (parallèle)",
   "critical": "critique",
   "Phase on total reflection": "Phase à la réflexion totale",
-  "phase advance (°)": "avance de phase (°)",
   "difference p − s": "différence p − s",
   "Light crossing an air gap at {a}° (frustrated TIR)": "Lumière traversant une lame d'air à {a}° (RTI frustrée)",
   "width of the air gap (nm)": "épaisseur de la lame d'air (nm)",
@@ -4595,4 +4594,6 @@ export default {
   "Crossing the air gap (s, p)": "Traversant la lame d'air (s, p)",
   "A Porro prism from the side, and the exit pupils of binoculars with two glasses (550 nm)": "Un prisme de Porro vu de côté, et les pupilles de sortie de jumelles avec deux verres (550 nm)",
   "Light that cannot leave the glass: the critical angle, the phase of the reflected light, light tunnelling across an air gap thinner than a wavelength, and the exit pupils of Porro-prism binoculars in two glasses.": "La lumière qui ne peut pas sortir du verre : l'angle critique, la phase de la lumière réfléchie, la lumière qui traverse par effet tunnel une lame d'air plus fine qu'une longueur d'onde, et les pupilles de sortie de jumelles à prismes de Porro en deux verres.",
+  "Light crossing an air gap (frustrated TIR)": "Lumière traversant une lame d'air (RTI frustrée)",
+  "phase change (°)": "changement de phase (°)",
 };
