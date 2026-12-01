@@ -16,6 +16,9 @@ test('blooming conserves charge and fills Q/FW pixels of the column', () => {
     assert.equal(bloomRows(Q, fwc), Math.ceil(Q / fwc));
     assert.ok(img.every((v) => v <= fwc + 1e-9), 'no pixel above the full well');
   }
+  // a bloom that reaches a second saturated run spills that run too
+  const two = new Float64Array(30); two[5] = 8000; two[8] = 3000; const lost2 = bloom(two, 1, 30, 1000);
+  near(two.reduce((a, b) => a + b, 0) + lost2, 11000, 1e-9, 'two runs: charge'); assert.ok(two.every((v) => v <= 1000 + 1e-9), 'two runs: nothing above the well');
   // charge that reaches the ends of the column is lost
   const img = new Float64Array(11); img[5] = 20000; near(bloom(img, 1, 11, 1000), 9000, 1e-9, 'overflow off the ends');
 });

@@ -11,6 +11,12 @@ export function bloom(img, w, h, fwc) {
   let lost = 0;
   for (let x = 0; x < w; x++) {
     let y = 0;
+    // a bloom can reach another saturated run further along the column; scan again until none is left
+    for (let pass = 0; pass < h; pass++) {
+      let any = false;
+      for (let k = 0; k < h; k++) if (img[k * w + x] > fwc + 1e-9) { any = true; break; }
+      if (!any) break;
+      y = 0;
     while (y < h) {
       if (img[y * w + x] <= fwc) { y++; continue; }
       // a run of saturated pixels and its excess
@@ -26,6 +32,7 @@ export function bloom(img, w, h, fwc) {
       }
       lost += E;
       y = Math.max(y1, dn);
+    }
     }
   }
   return lost;
@@ -75,6 +82,13 @@ export function frame(rate, w, h, { t = 1, fwc = 50000, kind = 'ccd', tr = 0.005
   if (kind === 'ccd') lost = bloom(img, w, h, fwc);
   else for (let i = 0; i < w * h; i++) if (img[i] > fwc) img[i] = fwc;
   return { img, lost };
+}
+
+// One column only (h values of electrons per second): the same models, for charts that need only the
+// bright star's column.
+export function columnFrame(rateCol, h, o) {
+  const r = Float64Array.from(rateCol);
+  return frame(r, 1, h, o);
 }
 
 // Length (rows) of the bloom from a star depositing Q electrons in one column-run: about Q/fwc rows.
