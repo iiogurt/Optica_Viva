@@ -156,7 +156,7 @@ export const GROUPS = [
       [N_('Filter ghosts'), 'flare', 'pv', N_('Flat filters in front of the lens create near-in-focus ghosts of bright sources.'), r`R_\text{filter}^2`],
       [N_('Surface-roughness scatter'), 'scatter', 'ps', N_('Micro-roughness scatters a fraction of light set by RMS height.'), r`\mathrm{TIS}\approx\left(\frac{4\pi\sigma\cos\theta}{\lambda}\right)^2`],
       [N_('Baffles & stray-light suppression'), 'telescope', 's', N_('Vanes, black coatings and field stops block unintended paths.'), r`\mathrm{PST}(\theta)=\frac{E_\text{det}(\theta)}{E_\text{in}}`],
-      [N_('Total internal reflection'), null, 'pvs', N_('Beyond the critical angle all light is reflected; prisms in binoculars and viewfinders use it without loss.'), r`\theta_c=\arcsin\frac{n_2}{n_1}`],
+      [N_('Total internal reflection'), 'tir', 'pvs', N_('Beyond the critical angle all light is reflected; prisms in binoculars and viewfinders use it without loss.'), r`\theta_c=\arcsin\frac{n_2}{n_1}`],
       [N_('Lens hoods'), 'hood', 'pv', N_('A hood shades the front element from bright sources outside the field that would otherwise cause flare and veiling glare.'), r`\theta_\text{hood}\gtrsim\tfrac12\,\mathrm{FOV}_\text{diag}`],
       [N_('Dust & scratches on optics'), 'dust', 'p', N_('Small defects scatter roughly their share of the pupil area; they only show against bright sources in or near the frame.'), r`P_\text{scat}\approx\frac{A_\text{defect}}{A_\text{pupil}}`],
       [N_('Halation'), 'halation', 'pv', N_('Light passing through the film reflects off the back of the base and re-exposes the emulsion, leaving a red glow and a ring around highlights.'), r`r_\text{ring}=2t\tan\theta_c,\ \ \sin\theta_c=1/n`],

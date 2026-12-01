@@ -287,7 +287,6 @@ const RAY = 'S. F. Ray, <em>Applied Photographic Optics</em>, 3rd ed., Focal Pre
 const GOODMAN = 'J. W. Goodman, <em>Introduction to Fourier Optics</em>, 4th ed., W. H. Freeman (2017).';
 export const READING = {
   'radiometry-and-illumination': [RAY, SMITH],
-  'stray-light': [SMITH, HECHT, RAY],
   polarisation: [BW, HECHT],
   'sensors-sampling-and-noise': ['J. R. Janesick, <em>Photon Transfer: DN → λ</em>, SPIE Press (2007).', 'G. C. Holst, <em>Electro-Optical Imaging System Performance</em>, 5th ed., SPIE Press (2008).'],
   'time-and-motion': ['G. C. Holst, <em>Electro-Optical Imaging System Performance</em>, 5th ed., SPIE Press (2008).'],

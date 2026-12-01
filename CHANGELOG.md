@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Total internal reflection** (`#/tir`). Light that cannot leave the glass:
+  - **Fresnel and phases:** complex Fresnel amplitudes from glass into air at every angle, the phase each polarisation picks up on total reflection, and the retardance with its maximum (Fresnel's rhomb).
+  - **Frustrated TIR:** the light crossing an air gap, from the Airy sum with an evanescent layer, and the depth of the evanescent wave.
+  - **Porro prisms:** rays traced from the objective's pupil through four 45° faces, for N-BK7 and N-BAK4. The exit pupil of N-BK7 prisms grows grey edges below f/4.93; N-BAK4 stays round to f/3.30. A side view shows the rays that leak out.
+
+  Checks: Fresnel reflectances against the thin-film code; the critical angle; the retardance formula, its maximum and the rhomb's 45° at 48.6° and 54.6°; the air gap against the transfer-matrix thin film below θc and its e^(−2κd) decay above; and the Porro clipping f-numbers. The catalogue's *Total internal reflection* entry links to it, which completes the stray-light group (its further-reading list is no longer needed).
+
 ## [1.92.0] - 2026-12-01
 
 ### Added

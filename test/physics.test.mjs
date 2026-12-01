@@ -1059,3 +1059,8 @@ test('surface scatter: a mirror with σ = 1 nm scatters (4π/633)² = 0.039 % at
   const r = scatterLab({ sigma: 0.002, ell: 3, lam: 0.633, maps: false, N: 256 });
   assert.ok(Math.abs(r.tis / tisSimple(r.g, r.sigmaRel) - 1) < 0.01, `${r.tis}`);
 });
+
+test('Fresnel rhomb: total internal reflection at 54.6° in glass of n = 1.51 shifts the phase of p against s by 45° (Born & Wolf §1.5.4)', async () => {
+  const { retardance } = await import('../js/lib/tir.js');
+  assert.ok(Math.abs(retardance(1.51, (54.6 * Math.PI) / 180) * (180 / Math.PI) - 45) < 0.05);
+});
