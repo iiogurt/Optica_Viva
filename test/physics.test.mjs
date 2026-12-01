@@ -1079,3 +1079,8 @@ test('EMCCD: the excess-noise factor of Robbins & Hadwen equals the exact Bernou
   for (let s = 0; s < N; s++) { v = v * (1 + p) ** 2 + m * p * (1 - p); m *= 1 + p; }
   assert.ok(Math.abs(1 + v / (G * G) - excess2(G, N)) < 1e-12 && Math.abs(excess2(G, N) - 1.975) < 1e-3);
 });
+
+test('exposure metering: reflected (K = 12.5) and incident (C = 250) meters agree on a 15.7 % matte grey; sunny 16 is the incident reading under 64,000 lx', async () => {
+  const { meterGrey, evFromE, ev100 } = await import('../js/lib/metering.js');
+  assert.ok(Math.abs(meterGrey() - 0.15708) < 1e-5 && Math.abs(evFromE(64000, 100) - ev100(16, 1 / 100)) < 1e-12);
+});

@@ -283,10 +283,8 @@ const BW = 'M. Born &amp; E. Wolf, <em>Principles of Optics</em>, 7th ed., Cambr
 const HECHT = 'E. Hecht, <em>Optics</em>, 5th ed., Pearson (2017).';
 const SMITH = 'W. J. Smith, <em>Modern Optical Engineering</em>, 4th ed., McGraw-Hill (2008).';
 const KJ = 'R. Kingslake &amp; R. B. Johnson, <em>Lens Design Fundamentals</em>, 2nd ed., Academic Press (2010).';
-const RAY = 'S. F. Ray, <em>Applied Photographic Optics</em>, 3rd ed., Focal Press (2002).';
 const GOODMAN = 'J. W. Goodman, <em>Introduction to Fourier Optics</em>, 4th ed., W. H. Freeman (2017).';
 export const READING = {
-  'radiometry-and-illumination': [RAY, SMITH],
   polarisation: [BW, HECHT],
   'sensors-sampling-and-noise': ['J. R. Janesick, <em>Photon Transfer: DN → λ</em>, SPIE Press (2007).', 'G. C. Holst, <em>Electro-Optical Imaging System Performance</em>, 5th ed., SPIE Press (2008).'],
   'time-and-motion': ['G. C. Holst, <em>Electro-Optical Imaging System Performance</em>, 5th ed., SPIE Press (2008).'],

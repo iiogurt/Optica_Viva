@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Eighty-nine interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Ninety interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -972,6 +972,16 @@ An **image slicer** cuts an 8″ field into 8, 16 or 32 strips and lays them end
 <tr>
 <td valign="top" colspan="2">
 
+**Exposure metering & sunny 16** · `#/metering`<br>
+<img src="docs/screenshots/metering.webp" alt="A snow scene exposed by an averaging meter so that the snow comes out grey, with a histogram of scene brightness against the exposure and bars showing how far each metering mode is from the incident reading" width="70%">
+
+**Why a light meter turns snow grey**: a reflected-light meter sets N²/t = LS/K and so renders whatever it sees as a medium grey; an incident meter sets N²/t = ES/C from the light falling on the subject. They agree on a matte grey of reflectance πK/C (15.7 % for K = 12.5, C = 250). On illustrative scenes an averaging meter underexposes snow by about two stops and overexposes a black cat, and a backlit face needs a spot reading. Sunny 16 (f/16 at 1/ISO) is the incident reading under 256C = 64,000 lx, about two thirds of a stop less exposure than Kodak's daylight table for bright sun (f/11 at 1/125 s at ISO 100).
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
 **Atmospheric dispersion & ADC** · `#/adc`<br>
 <img src="docs/screenshots/adc.webp" alt="A star smeared into a vertical spectrum by atmospheric dispersion and corrected by an ADC" width="70%">
 
@@ -1419,6 +1429,7 @@ Optica_Viva/
 │   │   ├── thumbs.js          Home-page card pictures: which laboratories have one, which are featured
 │   │   ├── satellite.js       Satellite mission: focal length, mirror, TDI stages, data rate
 │   │   ├── sensorflare.js     Sensor (red-dot) flare: microlens grating orders, the round trip to the IR-cut filter, each order's disc drawn exactly per wavelength
+│   │   ├── metering.js        Exposure metering: ISO 2720 meter equations, illustrative scenes, average/centre/spot/incident readings, rendering
 │   │   ├── sensors.js         Sensor and film formats
 │   │   ├── phenomena.js       Catalogue data (258 entries in 13 groups)
 │   │   ├── phenomena-details.js  Explanation and worked example for every catalogue entry; further reading per group
@@ -1635,6 +1646,7 @@ The numerical core was checked against published or analytically known values. E
 | Total internal reflection: n = 1.5 and 1.51, N-BK7 and N-BAK4 at 550 nm | Fresnel reflectances equal the thin-film code below θc to 10⁻¹², 1 beyond; θc = 41.81° for n = 1.5; Fresnel rhomb: Δ = 45° at 48.6° and 54.6° (n = 1.51), maximum tan(Δ/2) = (n² − 1)/2n; air gap below θc = transfer-matrix thin film to 10⁻¹², beyond it decays as e^{−2κd}; Porro clipping starts at f/4.93 (N-BK7) and f/3.30 (N-BAK4) | Born & Wolf §1.5.4; Hecht; Court & von Willisen 1964 |
 | Field flattener on the Hubble RC layout (±0.1°, d line) | Petzval sum with the flattener = (1 − k)·P to 10⁻¹²; traced Petzval surface (3z_s − z_t)/2 at the edge = h²P/2 within 1 %; a flat plate leaves the blur unchanged; traced distortion = Seidel S_V/(2n′u′) within 4 % at half field; focal-length change = thin-lens magnification f_F/(f_F + s) within 0.4 % | Petzval's theorem; Seidel sums (Welford) |
 | EMCCD: gain register and photon counting | F² = 2(G−1)G^{−(N+1)/N} + 1/G equals the exact stage-by-stage moments to 10⁻¹² (1.975 at G = 300, N = 512); Monte-Carlo register: mean and F² within 3 % and 6 %; Erlang output normalised with mean nG, tail exact; photon-counting SNR → √(MS e^{−T/G}) at low light; simulated linear stack unbiased with variance F²(S + c)/M | Robbins & Hadwen 2003; Basden, Haniff & Mackay 2003 |
+| Exposure metering (K = 12.5, C = 250) | Reflected and incident readings agree for a matte reflectance πK/C = 15.71 % at every illuminance; f/16 at 1/S equals the incident reading under 256C = 64,000 lx at every ISO; the rendering puts the meter grey at linear 0.18; a spot reading on a face of reflectance 0.3 is log₂(0.3/0.157) = 0.93 EV off the incident reading | ISO 2720:1974; Kodak E-4046 |
 | Lens hood: 50 mm f/2 on full frame, hood base 3.4 mm beyond the beam, 10° flare | longest round hood (R₀ − a)/(tan θ_diag − tan β) = 13.4 mm, from the traced limit to 1 %, corners clear just below it and cut above; lit share of a cylinder's front glass within 4·10⁻³ of the circle-overlap closed form; the 40 mm petal hood clears every frame point and shades better than the round hood that fits | geometry |
 | Aspheres & sine condition: f = 100 mm, f/2.5 singlets | plano-hyperbolic (k = −n²): spherical aberration < 10⁻⁹ mm, OSC 0.0561 at the rim = traced sagittal coma ÷ image height to 2·10⁻⁴; bent one-conic aplanat: LA within ±15 µm, OSC < 10⁻⁴, shape factor 0.805 (thin-lens coma-free 0.828); flat-first sphere's coma within 15 % of the hyperbola's; plano-convex: LA −4.53 mm (−18.6 mm flat side first); aplanatic points of a sphere: image at −nR to 10⁻⁹, n sin u / sin u′ = n² | Abbe (1873); Conrady (1929) |
 | Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
@@ -1703,6 +1715,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Total internal reflection | Plane interfaces, one wavelength (550 nm), Porro faces exactly at 45°, the s/p split of each prism along x and y | No coatings, absorption or housing vignetting; skew rays' polarisation rotation neglected; the side view traces one plane |
 | Field flatteners | Exact ray tracing of the Hubble mirrors as designed plus a hypothetical plano-concave flattener; three wavelengths; the flat sensor at the best green-light focus averaged over the field | No central obstruction, diffraction or pixels in the spots (the Airy circle is drawn for scale); one flattener element, uncoated |
 | Electron-multiplying CCDs | Erlang outputs for every number of input electrons; equal quantum efficiency for all cameras; no dark current; read noise neglected for outputs of one or more electrons in photon counting | No charge-transfer inefficiency, saturation or gain ageing; one register of 512 stages |
+| Exposure metering | Matte surfaces in illustrative scenes; meters averaging luminance linearly (Gaussian centre weighting, a 3 % spot); a JPEG-like rendering with the metered grey at sRGB 118 | No evaluative (multi-zone) metering, flare or vignetting; scene reflectances and lighting are chosen, not measured |
 | Lens hoods | Straight rays; the lens reduced to its front glass and entrance pupil; flare represented by the lit share of the front glass | No light scattered inside the hood, no ghost tracing through the lens (see the flare laboratory) |
 | Aspheres & the sine condition | One wavelength, exact geometrical rays, Airy disc for scale only; the aplanat is solved for the page | No diffraction in the spot diagrams, no manufacturing tolerances |
 | Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |

@@ -304,6 +304,13 @@ export const LAB_REFS = {
     "Zerene Systems, technical notes on focus stacking and the optimum aperture in macro photography (zerenesystems.com).",
     "J. W. Goodman, <em>Introduction to Fourier Optics</em>, 3rd ed., Roberts (2005), §6.3: the incoherent cut-off frequency 1/(λN)."
   ],
+  "metering": [
+    "ISO 2720:1974, General purpose photographic exposure meters (photoelectric type) — Guide to product specification.",
+    "ISO 12232:2019, Photography — Digital still cameras — Determination of exposure index, ISO speed ratings, standard output sensitivity, and recommended exposure index.",
+    "Kodak, <i>KODAK PROFESSIONAL EKTAR 100 Film</i>, Technical Data E-4046 (2025): daylight exposure table.",
+    "Sekonic, L-398A operating instructions (calibration constants K = 12.5, C = 250 and 340); Minolta, Auto Meter VF specifications (K = 14, C = 250 and 330).",
+    "S. F. Ray, <i>Applied Photographic Optics</i>, 3rd ed., Focal Press (2002): exposure and metering."
+  ],
   "microlensing": [
     "B. Paczyński, \"Gravitational microlensing by the galactic halo\", Astrophys. J. 304, 1 (1986).",
     "S. Mao &amp; B. Paczyński, \"Gravitational microlensing by double stars and planetary systems\", Astrophys. J. 374, L37 (1991).",
