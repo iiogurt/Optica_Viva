@@ -14,7 +14,7 @@ export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['space'] }));
   root.append(idea(String.raw`<p>In very faint light a camera pixel may catch less than one photon per picture. An ordinary CCD then drowns that single electron in the noise of its own read-out electronics. An electron-multiplying CCD first pushes the charge through hundreds of steps where each electron has a small chance of knocking loose another one, so one electron becomes hundreds or thousands, far above the read-out noise. The catch: the multiplication is random, which doubles the noise variance of the light itself. In the faintest light the camera can instead just ask, in each picture, "did this pixel get a photon or not?", which avoids that cost.</p>`, [
     'At <strong>0.3</strong> electrons per pixel per frame, compare the ordinary CCD with the EMCCD. Then raise the light to <strong>30</strong>: which wins now?',
-    'Set the gain to <strong>1</strong>: what is left of the EMCCD\'s advantage?',
+    'Lower the gain to <strong>10</strong>: what is left of the EMCCD\'s advantage?',
     'In photon counting, raise the light until the counted picture saturates: why does it stop getting brighter?',
   ]));
 
@@ -22,7 +22,7 @@ export default function mount(root, meta) {
     S: { type: 'range', label: 'Light: electrons per pixel per frame (brightest part)', min: 0.01, max: 30, log: true, value: 0.3, fmt: (v) => fmt(v, 2) },
     M: { type: 'range', label: 'Frames added', min: 1, max: 200, log: true, value: 20, fmt: (v) => String(Math.round(v)) },
     sr: { type: 'range', label: 'Read noise', min: 1, max: 60, log: true, value: 10, fmt: (v) => `${fmt(v, 2)} e⁻` },
-    G: { type: 'range', label: 'EM gain', min: 1, max: 1000, log: true, value: 300, fmt: (v) => String(Math.round(v)) },
+    G: { type: 'range', label: 'EM gain', min: 10, max: 1000, log: true, value: 300, fmt: (v) => String(Math.round(v)) },
     c: { type: 'range', label: 'Clock-induced charge', min: 0, max: 0.05, step: 0.001, value: 0.005, fmt: (v) => `${fmt(v, 2)} e⁻/frame` },
     k: { type: 'range', label: 'Photon-counting threshold', min: 2, max: 10, step: 0.5, value: 5, fmt: (v) => `${fmt(v, 2)} σ` },
   }, () => update());
@@ -67,10 +67,13 @@ export default function mount(root, meta) {
     const best = c > b && c > a ? t('photon counting') : b > a ? t('the EMCCD in linear mode') : t('the ordinary CCD');
     calc.say(t('With {S} electrons per pixel per frame and {M} frames, the ordinary CCD reaches a signal-to-noise ratio of <strong>{a}</strong>, the EMCCD <strong>{b}</strong> and photon counting <strong>{c}</strong>, against {id} for a perfect detector: <strong>{best}</strong> does best here.', { S: fmt(st.S, 2), M, a: fmt(a, 3), b: fmt(b, 3), c: fmt(c, 3), id: fmt(id, 3), best }));
     calc.set(String.raw`\begin{aligned}
-    G &= (1 + p)^{N} = ${texNum(st.G, 3)}\quad(N = ${NST},\ p = ${texNum(100 * probFor(st.G, NST), 3)}\ \%)\\
-    F^2 &= 2(G-1)G^{-(N+1)/N} + \tfrac1G = ${texNum(F2, 4)}\\
+    G &= (1 + p)^{N} = ${texNum(st.G, 3)}\\
+    &\quad(N = ${NST},\ p = ${texNum(100 * probFor(st.G, NST), 3)}\ \%)\\
+    F^2 &= 2(G-1)G^{-(N+1)/N} + \tfrac1G\\
+    &= ${texNum(F2, 4)}\\
     \mathrm{SNR}_\text{CCD} &= \frac{S\sqrt M}{\sqrt{S + \sigma_r^2}} = ${texNum(a, 3)}\\
-    \mathrm{SNR}_\text{EM} &= \frac{S\sqrt M}{\sqrt{F^2(S + c) + (\sigma_r/G)^2}} = ${texNum(b, 3)}
+    \mathrm{SNR}_\text{EM} &= \frac{S\sqrt M}{\sqrt{F^2(S + c) + (\sigma_r/G)^2}}\\
+    &= ${texNum(b, 3)}
     \end{aligned}`);
   }
 

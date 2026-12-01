@@ -63,7 +63,7 @@ export function countProb(m, G, T, sr) {
 // so σ_S = √(p(1 − p)/M) / (dp/dS) (the delta method), with c clock-induced charge per frame.
 export function snrPC(S, c, G, T, sr, M = 1) {
   const p = countProb(S + c, G, T, sr), h = Math.max(1e-6, S * 1e-4), dp = (countProb(S + c + h, G, T, sr) - countProb(Math.max(0, S + c - h), G, T, sr)) / (S + c - Math.max(0, S + c - h) + h);
-  if (p >= 1 || dp <= 0) return 0;
+  if (p > 1 - 1e-6 || dp <= 1e-12) return 0; // saturated: every frame counts, nothing left to measure
   return S / (Math.sqrt((p * (1 - p)) / M) / dp);
 }
 
