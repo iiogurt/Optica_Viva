@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.98.0] - 2026-12-01
+
 ### Added
 - **New laboratory: Pointing jitter** (`#/jitter`). How a space telescope's wobble during an exposure blurs its stars:
   - **The model:** random Gaussian jitter, a vibration and a drift, convolved with the Airy pattern by FFT, for 6.5 m, 2.4 m and 0.3 m mirrors at any wavelength.
@@ -1363,7 +1365,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.97.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.98.0...HEAD
+[1.98.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.97.0...v1.98.0
 [1.97.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.96.0...v1.97.0
 [1.96.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.95.0...v1.96.0
 [1.95.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.94.0...v1.95.0
