@@ -1084,3 +1084,9 @@ test('exposure metering: reflected (K = 12.5) and incident (C = 250) meters agre
   const { meterGrey, evFromE, ev100 } = await import('../js/lib/metering.js');
   assert.ok(Math.abs(meterGrey() - 0.15708) < 1e-5 && Math.abs(evFromE(64000, 100) - ev100(16, 1 / 100)) < 1e-12);
 });
+
+test('3:2 pulldown: 24 frames on 60 Hz alternate 3 and 2 refreshes; PAL 2:2 speeds film by 25/24 (+0.71 semitone)', async () => {
+  const { MODES, cadence, palPitch } = await import('../js/lib/pulldown.js');
+  assert.deepEqual(cadence(MODES.p32, 5), [0, 0, 0, 1, 1]);
+  assert.ok(Math.abs(palPitch - 12 * Math.log2(25 / 24)) < 1e-12 && Math.abs(palPitch - 0.7067) < 1e-4);
+});
