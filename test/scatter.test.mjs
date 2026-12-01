@@ -47,10 +47,10 @@ test('smooth surface: energy is conserved, TIS = (gσ_rel)², the reflection kee
   near(m.tis / l.tis, 16, 0.3, 'mirror / lens');
 });
 
-test('rougher surfaces: the Debye–Waller factor holds at gσ ≈ 1 and TIS follows 1 − exp(−(gσ)²), not (gσ)²', () => {
+test('rougher surfaces: the Debye–Waller factor holds at gσ ≈ 0.8 and TIS follows 1 − exp(−(gσ)²), not (gσ)²', () => {
   const r = scatterLab({ sigma: 0.04, ell: 3, lam: 0.633, maps: false }), gs = r.g * r.sigmaGrid;
   assert.ok(gs > 0.7 && gs < 1, `gσ = ${gs}`);
-  near(r.spec / Math.exp(-gs * gs), 1, 0.03, 'specular');
+  near(r.spec / Math.exp(-gs * gs), 1, 0.01, 'specular');
   assert.ok(tisSimple(r.g, r.sigmaRel) > r.tis * 1.15, 'the simple formula overestimates');
   near(r.tis + r.evan, tisScalar(r.g, r.sigmaGrid), 0.01, '1 − exp');
 });

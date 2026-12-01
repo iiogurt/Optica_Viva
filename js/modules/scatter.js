@@ -15,7 +15,7 @@ const SURFACES = 20; // surfaces in a typical camera lens, for the glare readout
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'space'] }));
   root.append(idea(String.raw`<p>No polished surface is perfectly smooth: it carries bumps only a few millionths of a millimetre high. Each regular pattern hidden in the bumps acts like a faint grating and sends a little light off to the side: fine patterns send it far, broad ones only slightly off course. Together they put a dim halo around the reflection of a bright light. How much light goes into the halo depends on how tall the bumps are compared with the wavelength: bumps twice as tall scatter four times as much. A mirror is about 16 times more sensitive than a lens surface, which is one reason telescope mirrors get the finest polish.</p>`, [
-    'Change the wavelength from red (<strong>633 nm</strong>) to ultraviolet (<strong>250 nm</strong>): how much more light do you expect in the halo?',
+    'Change the wavelength from red (<strong>633 nm</strong>) to ultraviolet (<strong>250 nm</strong>): does the halo grow by (633/250)² ≈ 6.4 times? (The bumps that scatter change a little with the wavelength.)',
     'Switch from the <strong>mirror</strong> to a <strong>lens surface</strong>: is the halo really about 16 times fainter?',
     'Raise the roughness towards <strong>100 nm</strong>: when does the reflection itself fade away?',
   ]));
@@ -69,9 +69,10 @@ export default function mount(root, meta) {
     if (!ok) return;
     calc.say(t('At {l} nm the surface\'s bumps with periods between {a} µm and {b} µm scatter light into the room; their roughness is <strong>{s} nm</strong>. The simple formula predicts <strong>{f} %</strong> of the light scattered, the simulation finds <strong>{m} %</strong>.', { l: Math.round(st.lam * 1000), a: fmt(p.lam / (1 + Math.sin(G.th)), 2), b: fmt(G.L, 3), s: fmt(sR * 1e3, 3), f: fmt(100 * simple, 3), m: fmt(100 * R.tis, 3) }));
     if (simple > 1) calc.say(t('The simple formula gives more than all the light: it holds only for surfaces much smoother than the wavelength. The simulation finds <strong>{m} %</strong> scattered and <strong>{s} %</strong> still in the reflection or beam.', { m: fmt(100 * R.tis, 3), s: fmt(100 * R.spec, 3) }));
-    const gTex = p.kind === 'lens' ? String.raw`g = \frac{2\pi(n\cos\theta_g-\cos\theta)}{\lambda}` : String.raw`g = \frac{4\pi\cos\theta}{\lambda}`;
+    const gTex = p.kind === 'lens' ? String.raw`g &= \frac{2\pi(n\cos\theta_g-\cos\theta)}{\lambda}` : String.raw`g &= \frac{4\pi\cos\theta}{\lambda}`;
     calc.set(String.raw`\begin{aligned}
-    ${gTex} &= ${texNum(g, 4)}\ \mu\text{m}^{-1}\\
+    ${gTex} \\
+      &= ${texNum(g, 4)}\ \mu\text{m}^{-1}\\
     \sigma_\text{rel} &= ${texNum(sR * 1e3, 3)}\ \text{nm}\\
     \mathrm{TIS} \approx (g\sigma_\text{rel})^2 &= ${texNum(100 * simple, 3)}\ \%\\
     1-e^{-(g\sigma_\text{rel})^2} &= ${texNum(100 * scal, 3)}\ \%\\
@@ -152,11 +153,11 @@ export default function mount(root, meta) {
 <h3>Every surface is a sum of gratings</h3>
 <p>Write the height of the surface \(z(x, y)\) as a sum of sinusoids. One sinusoid of spatial frequency \(f\) and amplitude \(a\) is a weak phase grating: it diffracts light into two orders at the grating equation \(\sin\theta_s = \sin\theta_i \pm \lambda f\), each carrying \((ga/2)^2\) of the light, with \(g = 4\pi\cos\theta_i/\lambda\) for reflection. The statistics of a random surface are summarised by its power spectral density \(\mathrm{PSD}(f_x, f_y)\), the mean square height per unit area of frequency space, with \(\sigma^2 = \iint \mathrm{PSD}\,df_x\,df_y\). To first order in \(g\sigma\) the scatter is therefore a picture of the PSD: the Rayleigh–Rice result</p>
 \[\mathrm{BRDF} = \frac{16\pi^2}{\lambda^4}\cos\theta_i\cos\theta_s\,Q\,\mathrm{PSD}\!\left(\frac{\sin\theta_s - \sin\theta_i}{\lambda}\right),\]
-<p>where \(Q\) is close to the mirror's reflectance. Integrating over the hemisphere gives the total integrated scatter \(\mathrm{TIS} = (4\pi\sigma_\text{rel}\cos\theta_i/\lambda)^2\), with \(\sigma_\text{rel}\) the roughness in the band of frequencies that reach propagating directions: periods shorter than \(\lambda/(1 + \sin\theta_i)\) produce only evanescent waves, and periods longer than the illuminated patch do not leave the reflected beam. That is why the same surface does not have one TIS: it depends on the wavelength and the instrument.</p>
+<p>where \(Q\) is close to the mirror's reflectance. Integrating over the directions near the beam (exactly, in the phase-screen form used here) gives the total integrated scatter \(\mathrm{TIS} = (4\pi\sigma_\text{rel}\cos\theta_i/\lambda)^2\), with \(\sigma_\text{rel}\) the roughness in the band of frequencies that reach propagating directions: periods shorter than \(\lambda/(1 + \sin\theta_i)\) produce only evanescent waves, and periods longer than the illuminated patch do not leave the reflected beam. That is why the same surface does not have one TIS: it depends on the wavelength and the instrument. On this page the patch is 128 wavelengths across, so both ends of the band move with the wavelength: going from 633 to 250 nm multiplies the scatter by 6.0, not quite \((633/250)^2 = 6.4\).</p>
 <h3>Rough surfaces</h3>
 <p>For Gaussian heights the light left in the specular beam is exactly \(e^{-(g\sigma)^2}\) in scalar theory (the Debye–Waller factor of X-ray physics), so \(\mathrm{TIS} = 1 - e^{-(g\sigma)^2}\), which reduces to \((g\sigma)^2\) for smooth surfaces. Beyond \(g\sigma \approx 1\) the reflection fades out and the scatter pattern no longer follows the PSD: it widens to the distribution of the surface's slopes, as from ground glass.</p>
 <h3>Mirrors and lenses, and grazing incidence</h3>
-<p>A bump of height \(z\) delays light reflected from it by \(2z\cos\theta\), but light transmitted through a glass–air surface by only \((n\cos\theta_g - \cos\theta)z\), about \(0.5z\) at normal incidence. Mirrors are therefore about 16 times more sensitive to roughness than lens surfaces. At grazing incidence the \(\cos\theta\) factor helps: X-ray telescopes, at wavelengths of a nanometre, reflect at about a degree or less from the surface.</p>
+<p>A bump of height \(z\) delays light reflected from it by \(2z\cos\theta\), but light transmitted through a glass–air surface by only \((n\cos\theta_g - \cos\theta)z\), about \(0.5z\) at normal incidence. Mirrors are therefore about 16 times more sensitive to roughness than lens surfaces. At grazing incidence the \(\cos\theta\) factor helps: X-ray telescopes must reflect at about a degree or less from the surface for X-rays to reflect at all, and at that angle the \(\cos\theta\) factor is what makes sub-nanometre roughness tolerable at wavelengths of a nanometre.</p>
 </div><div>
 <h3>The simulation</h3>
 <p>The page draws one random surface whose heights have the autocorrelation \(\sigma^2 e^{-r/\ell}\), the K-correlation (ABC) model with \(C = 2\):</p>
