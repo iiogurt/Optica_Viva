@@ -42,3 +42,11 @@ test('position error: even cadences repeat every frame, 3:2 alternates two diffe
   const f = positionError(MODES.p55, 600, 1 / 6, 2000).map((q) => q.err);
   near(Math.min(...f), -(5 * 600) / 120, 0.5, '5:5');
 });
+
+test('the retinal grid holds the whole image for every mode at the slider extremes', async () => {
+  const { retinaGrid } = await import('../js/lib/pulldown.js');
+  for (const v of [60, 480, 3840]) for (const s of [0, 0.5, 1]) {
+    const xs = retinaGrid(v, s);
+    for (const [m, M] of Object.entries(MODES)) { const I = retinal(M, v, { w0: 0.5, shutter: s, xs }); assert.ok(I[0] < 1e-9 && I.at(-1) < 1e-9, `${m} at v = ${v}, s = ${s}`); }
+  }
+});

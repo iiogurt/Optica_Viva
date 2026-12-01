@@ -448,7 +448,7 @@ export const LAB_REFS = {
     "J. E. Krist, R. N. Hook &amp; F. Stoehr, \"20 years of Hubble Space Telescope optical modeling using Tiny Tim\", Proc. SPIE 8127 (2011)."
   ],
   "pulldown": [
-    "C. Poynton, <i>Digital Video and HD: Algorithms and Interfaces</i>, 2nd ed., Morgan Kaufmann (2012): 2-3 pulldown and frame-rate conversion."
+    "C. Poynton, <i>Digital Video and HD: Algorithms and Interfaces</i>, 2nd ed., Morgan Kaufmann (2012)."
   ],
   "purkinje": [
     "J. E. Purkinje, <i>Neue Beiträge zur Kenntniss des Sehens in subjectiver Hinsicht</i> (Beobachtungen und Versuche zur Physiologie der Sinne, vol. 2), G. Reimer, Berlin (1825).",

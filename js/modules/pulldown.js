@@ -5,12 +5,11 @@ import { h, controls, stage, readouts, fmt, texNum } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { plot } from '../lib/plot.js';
 import { paint, encode } from '../lib/pixels.js';
-import { MODES, cadence, images, retinal, positionError, telecineFrames, NTSC, palSpeedup, palPitch } from '../lib/pulldown.js';
+import { MODES, cadence, images, retinal, positionError, retinaGrid, longestHold, NTSC, palSpeedup, palPitch } from '../lib/pulldown.js';
 import { t, N_ } from '../lib/i18n.js';
 
 const NAMES = { p32: N_('24p on 60 Hz (3:2)'), p55: N_('24p on 120 Hz (5:5)'), cine: N_('24p projected, double flash'), pal: N_('25p on 50 Hz (PAL)'), p60: N_('60p on 60 Hz') };
 const COLS = ['#ffb547', '#6aa8ff', '#7fd68f', '#ff6a5a', '#c18cff'];
-const XS = Array.from({ length: 321 }, (_, i) => -100 + i * 0.5);
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['video'] }));
@@ -44,12 +43,14 @@ export default function mount(root, meta) {
   let K = null, view = null, key = '';
   function update() {
     const st = ctl.state, M = MODES[st.mode], s = st.sh / 360;
+    const XS = retinaGrid(st.v, s);
     K = retinal(M, st.v, { w0: 0.001, shutter: s, xs: XS });
     // blur the scene with the retinal kernel along x (the eye tracks the pan, so the scene is still)
     const k = key = JSON.stringify(st); void k;
     view = new Float32Array(W * H);
-    const taps = []; K.forEach((w, j) => { if (w > 1e-6) taps.push([Math.round(XS[j] * 1), w * 0.5]); });
-    const norm = taps.reduce((a, b) => a + b[1], 0);
+    // integer-pixel taps (weights of grid points that round to the same pixel are added)
+    const tapMap = new Map(); K.forEach((w, j) => { if (w > 1e-9) { const o = Math.round(XS[j]); tapMap.set(o, (tapMap.get(o) || 0) + w); } });
+    const taps = [...tapMap.entries()], norm = taps.reduce((a, b) => a + b[1], 0);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let a = 0; for (const [o, w] of taps) { const xx = (((x + o) % W) + W) % W; a += w * scene[y * W + xx]; } view[y * W + x] = a / norm; }
     const im = images(M, st.v), cyc = cadence(M, M.cadence.reduce((a, b) => a + b, 0) * 2);
     const spread = Math.max(...im.map((q) => q.start)) - Math.min(...im.map((q) => q.end)) + (st.v * s) / M.F;
@@ -57,11 +58,11 @@ export default function mount(root, meta) {
       ['Refreshes per source frame', M.cadence.join(':')],
       ['Sequence of frames on the screen', cyc.map((f) => 'ABCDEFGH'[f % 8]).join(' ')],
       ['Width of a sharp post as seen', `${fmt(spread, 3)} px`],
-      ['Distinct images per cycle', String(im.length)],
+      ['Separate holds or flashes per cycle', String(im.length)],
       ['NTSC rates (film, fields)', `${fmt(NTSC.film, 5)}, ${fmt(NTSC.field, 5)} Hz`],
       ['PAL speed-up and pitch shift', `${fmt(100 * palSpeedup, 3)} %, +${fmt(palPitch, 3)} semitones`],
     ]));
-    calc.say(t('{name}: each frame is shown for {holds} refreshes of {r} Hz. Following a pan of {v} pixels per second, the eye sees each held frame slide by {d} px per refresh, so a sharp post spreads over <strong>{w} px</strong>{extra}.', { name: t(NAMES[st.mode]), holds: M.cadence.join(', '), r: M.R, v: Math.round(st.v), d: fmt(st.v / M.R, 3), w: fmt(spread, 3), extra: st.mode === 'p32' ? t(', and the two frames of each cycle are held for different times (judder)') : st.mode === 'cine' ? t(', in two separate images (the double flash)') : '' }));
+    calc.say(t('{name}: each frame is shown for {holds} refreshes of {r} Hz. Following a pan of {v} pixels per second, the eye sees each held frame slide by {d} px per refresh while it is lit, so a sharp post spreads over <strong>{w} px</strong>{extra}.', { name: t(NAMES[st.mode]), holds: M.cadence.join(', '), r: M.R, v: Math.round(st.v), d: fmt((st.v * M.duty) / M.R, 3), w: fmt(spread, 3), extra: st.mode === 'p32' ? t(', and the two frames of each cycle are held for different times (judder)') : st.mode === 'cine' ? t(', in two separate images (the double flash)') : '' }));
     calc.set(String.raw`\begin{aligned}
     \frac{R}{F} &= \frac{${M.R}}{${M.F}} = ${texNum(M.R / M.F, 3)}\ \text{refreshes per frame}\\
     \Delta x_\text{hold} &= \frac{v}{R} = ${texNum(st.v / M.R, 3)}\ \text{px per refresh}\\
@@ -87,26 +88,28 @@ export default function mount(root, meta) {
   }
 
   function drawProf(ctx, w, hh) {
-    const st = ctl.state, s = st.sh / 360;
-    const ser = Object.keys(MODES).map((m, i) => ({ data: XS.map((x, j) => [x, 0]), color: COLS[i], width: m === st.mode ? 2.5 : 1, label: NAMES[m], m }));
+    const st = ctl.state, s = st.sh / 360, XS = retinaGrid(st.v, s);
+    const ser = Object.keys(MODES).map((m, i) => ({ data: [], color: COLS[i], width: m === st.mode ? 2.5 : 1, label: NAMES[m], m }));
     ser.forEach((q) => { const I = retinal(MODES[q.m], st.v, { w0: 0.5, shutter: s, xs: XS }); q.data = XS.map((x, j) => [-x, I[j]]); if (q.m !== st.mode) q.color = q.color + '66'; delete q.m; });
     const top = Math.max(...ser.flatMap((q) => q.data.map((p) => p[1]))) * 1.1;
-    plot(ctx, w, hh, { title: N_('One fence post, seen while following the pan'), x: { min: -5, max: Math.max(20, 1.3 * ((st.v * 3) / 60 + (st.v * s) / 24)), label: N_('position on the retina (px, behind the tracked point)') }, y: { min: 0, max: top, label: N_('light') }, series: ser, legend: true });
+    plot(ctx, w, hh, { title: N_('One fence post, seen while following the pan'), x: { min: -XS.at(-1), max: -XS[0], label: N_('position on the retina (px, behind the tracked point)') }, y: { min: 0, max: top, label: N_('light') }, series: ser, legend: true });
   }
 
   function drawErr(ctx, w, hh) {
     const st = ctl.state, M = MODES[st.mode], E = positionError(M, st.v, 0.25, 900);
-    const data = E.map((q) => [q.t * 1000, q.lit ? q.err : NaN]);
+    // one line per lit stretch (the projector is dark half the time)
+    const segs = []; let cur = null;
+    for (const q of E) { if (q.lit) { if (!cur) segs.push((cur = [])); cur.push([q.t * 1000, q.err]); } else cur = null; }
     plot(ctx, w, hh, {
-      title: N_('Where the picture is against where the eye looks'), x: { min: 0, max: 250, label: N_('time (ms)') }, y: { min: -Math.max(1, (st.v * 3) / M.R) * 1.1, max: Math.max(1, st.v / M.R) * 0.3, label: N_('picture minus eye (px)') },
-      series: [{ data, color: COLS[Object.keys(MODES).indexOf(st.mode)], width: 2, label: N_(NAMES[st.mode]) }], hlines: [{ y: 0, color: 'rgba(255,255,255,0.4)' }], legend: true,
+      title: N_('Where the picture is against where the eye looks'), x: { min: 0, max: 250, label: N_('time (ms)') }, y: { min: -Math.max(1, st.v * longestHold(M)) * 1.1, max: Math.max(1, st.v / M.R) * 0.3, label: N_('picture minus eye (px)') },
+      series: segs.map((data, i) => ({ data, color: COLS[Object.keys(MODES).indexOf(st.mode)], width: 2, label: i ? undefined : NAMES[st.mode] })), hlines: [{ y: 0, color: 'rgba(255,255,255,0.4)' }], legend: true,
     });
   }
 
   update();
 
   root.append(rule(String.raw`\[\frac{60}{24} = \frac{3 + 2}{2}\]
-<p>Sixty refreshes for 24 frames is 2.5 per frame, so frames alternate between three and two refreshes. In a pan of 960 pixels per second (half a 1920-pixel screen per second) the eye, following the motion, sees a frame held for three refreshes slide 48 px across the retina and the next one 32 px, Each frame moves the picture 40 px, while the eye travels 48 or 32 px during its holds, so frames start alternately on the tracked point and 8 px behind it. At 120 Hz every frame is held five refreshes, 42 px each time, evenly.</p>`,
+<p>Sixty refreshes for 24 frames is 2.5 per frame, so frames alternate between three and two refreshes. In a pan of 960 pixels per second (half a 1920-pixel screen per second) the eye, following the motion, sees a frame held for three refreshes slide 48 px across the retina and the next one 32 px. Each frame moves the picture 40 px, while the eye travels 48 or 32 px during its holds, so frames start alternately on the tracked point and 8 px behind it. At 120 Hz every frame is held five refreshes, 40 px each time, exactly the 40 px the picture moves per frame: evenly.</p>`,
     String.raw`Only for an eye that tracks the motion smoothly; a still eye sees the object step forward, 40 px per frame, whatever the cadence. The page ignores the eye's own temporal integration and the display's response time: fast LCDs and OLEDs hold each refresh sharply, CRTs and projectors flash it.`));
   root.append(theory('Twenty-four into sixty', String.raw`
 <div class="theory-cols"><div>
@@ -118,12 +121,12 @@ export default function mount(root, meta) {
 <p>When the camera pans and the viewer follows the motion with smooth pursuit, the eye moves continuously at the image speed \(v\) while each displayed frame stands still. During a hold of duration \(T\) the frame slides over the retina by \(vT\): this "hold blur" adds to the camera's own motion blur \(v\,\theta/(360^\circ F)\) for a shutter angle \(\theta\). With 3:2, holds of \(3/60\) and \(2/60\) s alternate, so the position error between picture and eye follows an uneven sawtooth, the rhythmic stutter called judder. A film projector shows each frame twice (a two-bladed shutter, 48 flashes a second) to avoid visible flicker; a tracking eye then sees each frame at two places, \(v/48\) apart, a double image on sharp moving edges.</p>
 </div><div>
 <h3>Remedies</h3>
-<p>A display refreshing at a multiple of 24 (120 Hz, or 48, 72 and 96 Hz modes) shows every frame for the same time, which removes the unevenness, though not the hold blur or the low frame rate's own stutter. Motion interpolation computes new in-between frames from estimated motion; it removes judder but changes the look of film (the "soap-opera effect") and fails on complex motion. Shooting at higher frame rates is the only way to reduce the hold blur and the stroboscopic stepping at the same time.</p>
+<p>A display refreshing at a multiple of 24 (120 Hz, or 48, 72 and 96 Hz modes) shows every frame for the same time, which removes the unevenness, though not the hold blur or the low frame rate's own stutter. Motion interpolation computes new in-between frames from estimated motion; it removes judder but changes the look of film and can fail on complex motion. Shooting at higher frame rates is the only way to reduce the hold blur and the stroboscopic stepping at the same time.</p>
 <h3>Approximations</h3>
 <p>Perfect smooth pursuit at the pan speed; frames captured at times \(k/F\) with a box-shaped exposure of \(\theta/360^\circ\) of the frame time; a display that holds each refresh perfectly or, for the projector, shows it for half the refresh; the retinal image integrated over one cadence cycle, without the eye's temporal response. The NTSC 0.1 % slow-down is not included in the pictures.</p>
 </div></div>`));
   root.append(references([
-    'C. Poynton, <i>Digital Video and HD: Algorithms and Interfaces</i>, 2nd ed., Morgan Kaufmann (2012): 2-3 pulldown and frame-rate conversion.',
+    'C. Poynton, <i>Digital Video and HD: Algorithms and Interfaces</i>, 2nd ed., Morgan Kaufmann (2012).',
   ]));
 
   return () => [pic, prof, err].forEach((x) => x.destroy());

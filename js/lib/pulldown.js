@@ -58,7 +58,8 @@ export function retinal(mode, v, { w0 = 2, shutter = 0.5, xs, nT = 4000 } = {}) 
     if (t - r * per >= mode.duty * per) continue;
     // frame k exposed from k/F for shutter/F: the bar spans [v k/F, v k/F + blur + w0] at capture
     const k = map[r], x0 = (v * k) / mode.F - v * t;
-    for (let j = 0; j < xs.length; j++) {
+    const j0 = Math.max(0, Math.floor((x0 - xs[0]) / dx) - 1), j1 = Math.min(xs.length - 1, Math.ceil((x0 + blur + w0 - xs[0]) / dx) + 1);
+    for (let j = j0; j <= j1; j++) {
       const a = Math.max(xs[j] - dx / 2, x0), b = Math.min(xs[j] + dx / 2, x0 + blur + w0);
       if (b > a) I[j] += (b - a) / (blur + w0) / dx;
     }
@@ -67,6 +68,15 @@ export function retinal(mode, v, { w0 = 2, shutter = 0.5, xs, nT = 4000 } = {}) 
   for (let j = 0; j < xs.length; j++) I[j] /= s;
   return I;
 }
+
+// A grid that holds the whole retinal image at speed v and shutter fraction s, for every mode:
+// from the longest hold behind the tracked point (3/60 s with 3:2) to the camera blur ahead of it.
+export function retinaGrid(v, s, n = 401) {
+  const lo = -v * 0.05 - 4, hi = (v * s) / 24 + 4;
+  return Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / (n - 1));
+}
+// The longest time one frame stays lit in a mode's cadence.
+export const longestHold = (mode) => (Math.max(...mode.cadence) - 1 + mode.duty) / mode.R;
 
 // The stretches of retina over which the tracking eye sees each displayed image during one cadence
 // cycle: a held frame slides by v/R per refresh; a flashed one (duty < 1) gives one short smear per
