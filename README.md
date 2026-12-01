@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Eighty-eight interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Eighty-nine interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -962,6 +962,16 @@ An **image slicer** cuts an 8″ field into 8, 16 or 32 strips and lays them end
 <tr>
 <td valign="top" colspan="2">
 
+**Electron-multiplying CCDs** · `#/emccd`<br>
+<img src="docs/screenshots/emccd.webp" alt="A faint galaxy as a noise-free scene and as stacks of 20 frames from an ordinary CCD, an EMCCD in linear mode and an EMCCD photon counting, with charts of signal-to-noise ratio against light level and of the amplifier's output distribution" width="70%">
+
+**Single photons above the read noise**: a gain register multiplies each electron hundreds of times, so 10 e⁻ of read noise becomes 0.03 e⁻, at the price of an excess-noise factor F² → 2 (Robbins & Hadwen), which the page checks against the exact moments of the multiplication cascade. Frames are simulated photon by photon (Poisson light, Erlang outputs, read noise) for an ordinary CCD, the linear EMCCD and photon counting, whose signal-to-noise ratio is computed exactly from the probability of a count, including coincidences and clock-induced charge.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
 **Atmospheric dispersion & ADC** · `#/adc`<br>
 <img src="docs/screenshots/adc.webp" alt="A star smeared into a vertical spectrum by atmospheric dispersion and corrected by an ADC" width="70%">
 
@@ -1261,6 +1271,7 @@ Optica_Viva/
 │   ├── app.js                 Laboratory registry, hash router, navigation, interface language
 │   ├── locales/               Interface translations (de, fr, es), keyed by the English text
 │   ├── lib/                   Numerical core (pure functions, no DOM unless noted)
+│   │   ├── emccd.js           Electron-multiplying CCDs: register gain and excess noise, Erlang outputs, photon counting, simulated stacks
 │   │   ├── detectors.js       Up-the-ramp slopes and jump detection, IPC, CTI trails, persistence
 │   │   ├── eye.js             Le Grand schematic eye, ocular chromatic aberration, retinal MTF vs pupil, CoC from acuity
 │   │   ├── film.js            Boolean-model emulsion: development probability, H&D curve, Selwyn granularity, DQE, reciprocity
@@ -1623,6 +1634,7 @@ The numerical core was checked against published or analytically known values. E
 | Surface scatter: 2 nm mirror, ℓ = 3 µm, 633 nm | TIS = (4πσ/λ)² = 3.94·10⁻⁴ for σ = 1 nm; simulated TIS = (gσ_rel)² to 1 %; specular share = exp(−(gσ)²) to 10⁻⁵ (smooth) and 0.1 % at gσ = 0.78; ring-averaged BSDF = g²·PSD(f)/λ² within 12 %; mirror/lens = 16 | Bennett & Porteus 1961; Davies 1954; Church, Jenkinson & Zavada 1979 |
 | Total internal reflection: n = 1.5 and 1.51, N-BK7 and N-BAK4 at 550 nm | Fresnel reflectances equal the thin-film code below θc to 10⁻¹², 1 beyond; θc = 41.81° for n = 1.5; Fresnel rhomb: Δ = 45° at 48.6° and 54.6° (n = 1.51), maximum tan(Δ/2) = (n² − 1)/2n; air gap below θc = transfer-matrix thin film to 10⁻¹², beyond it decays as e^{−2κd}; Porro clipping starts at f/4.93 (N-BK7) and f/3.30 (N-BAK4) | Born & Wolf §1.5.4; Hecht; Court & von Willisen 1964 |
 | Field flattener on the Hubble RC layout (±0.1°, d line) | Petzval sum with the flattener = (1 − k)·P to 10⁻¹²; traced Petzval surface (3z_s − z_t)/2 at the edge = h²P/2 within 1 %; a flat plate leaves the blur unchanged; traced distortion = Seidel S_V/(2n′u′) within 4 % at half field; focal-length change = thin-lens magnification f_F/(f_F + s) within 0.4 % | Petzval's theorem; Seidel sums (Welford) |
+| EMCCD: gain register and photon counting | F² = 2(G−1)G^{−(N+1)/N} + 1/G equals the exact stage-by-stage moments to 10⁻¹² (1.975 at G = 300, N = 512); Monte-Carlo register: mean and F² within 3 % and 6 %; Erlang output normalised with mean nG, tail exact; photon-counting SNR → √(MS e^{−T/G}) at low light; simulated linear stack unbiased with variance F²(S + c)/M | Robbins & Hadwen 2003; Basden, Haniff & Mackay 2003 |
 | Lens hood: 50 mm f/2 on full frame, hood base 3.4 mm beyond the beam, 10° flare | longest round hood (R₀ − a)/(tan θ_diag − tan β) = 13.4 mm, from the traced limit to 1 %, corners clear just below it and cut above; lit share of a cylinder's front glass within 4·10⁻³ of the circle-overlap closed form; the 40 mm petal hood clears every frame point and shades better than the round hood that fits | geometry |
 | Aspheres & sine condition: f = 100 mm, f/2.5 singlets | plano-hyperbolic (k = −n²): spherical aberration < 10⁻⁹ mm, OSC 0.0561 at the rim = traced sagittal coma ÷ image height to 2·10⁻⁴; bent one-conic aplanat: LA within ±15 µm, OSC < 10⁻⁴, shape factor 0.805 (thin-lens coma-free 0.828); flat-first sphere's coma within 15 % of the hyperbola's; plano-convex: LA −4.53 mm (−18.6 mm flat side first); aplanatic points of a sphere: image at −nR to 10⁻⁹, n sin u / sin u′ = n² | Abbe (1873); Conrady (1929) |
 | Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
@@ -1690,6 +1702,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Surface scatter | Scalar thin phase screen with the phase set by the angle of incidence; Gaussian heights with an exponential autocorrelation; one 512² patch 128 wavelengths across | No polarisation or reflectance factor Q; the cos θs of Rayleigh–Rice is replaced by cos θi; light sent into evanescent directions is not redistributed; periods longer than the patch are left out |
 | Total internal reflection | Plane interfaces, one wavelength (550 nm), Porro faces exactly at 45°, the s/p split of each prism along x and y | No coatings, absorption or housing vignetting; skew rays' polarisation rotation neglected; the side view traces one plane |
 | Field flatteners | Exact ray tracing of the Hubble mirrors as designed plus a hypothetical plano-concave flattener; three wavelengths; the flat sensor at the best green-light focus averaged over the field | No central obstruction, diffraction or pixels in the spots (the Airy circle is drawn for scale); one flattener element, uncoated |
+| Electron-multiplying CCDs | Erlang outputs for every number of input electrons; equal quantum efficiency for all cameras; no dark current; read noise neglected for outputs of one or more electrons in photon counting | No charge-transfer inefficiency, saturation or gain ageing; one register of 512 stages |
 | Lens hoods | Straight rays; the lens reduced to its front glass and entrance pupil; flare represented by the lit share of the front glass | No light scattered inside the hood, no ghost tracing through the lens (see the flare laboratory) |
 | Aspheres & the sine condition | One wavelength, exact geometrical rays, Airy disc for scale only; the aplanat is solved for the page | No diffraction in the spot diagrams, no manufacturing tolerances |
 | Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |

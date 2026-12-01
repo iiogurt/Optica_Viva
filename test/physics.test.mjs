@@ -1072,3 +1072,10 @@ test('field flattener: on the Hubble layout the traced Petzval surface sags h²P
   assert.ok(Math.abs(e.zp + (e.h * e.h * P) / 2) < 0.01 * Math.abs((e.h * e.h * P) / 2));
   assert.ok(Math.abs(paraxial(withFlattener(BASE, { k: 1, d: 5, tc: 6 }), LAM).petzval) < 1e-12);
 });
+
+test('EMCCD: the excess-noise factor of Robbins & Hadwen equals the exact Bernoulli-cascade moments (G = 300, N = 512: F² = 1.975)', async () => {
+  const { excess2, probFor } = await import('../js/lib/emccd.js');
+  const G = 300, N = 512, p = probFor(G, N); let m = 1, v = 0;
+  for (let s = 0; s < N; s++) { v = v * (1 + p) ** 2 + m * p * (1 - p); m *= 1 + p; }
+  assert.ok(Math.abs(1 + v / (G * G) - excess2(G, N)) < 1e-12 && Math.abs(excess2(G, N) - 1.975) < 1e-3);
+});

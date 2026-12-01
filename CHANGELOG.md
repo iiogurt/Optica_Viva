@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Electron-multiplying CCDs** (`#/emccd`). How single photons get above the read noise:
+  - **The gain register:** mean gain G = (1 + p)^N and the excess-noise factor of Robbins & Hadwen, checked against the exact moments of the multiplication cascade and a Monte-Carlo register.
+  - **Outputs:** the Erlang distribution of the output for 1, 2 and 3 electrons (Basden, Haniff & Mackay), with the photon-counting threshold.
+  - **Signal-to-noise ratio** against light level for an ordinary CCD, the linear EMCCD and photon counting. Photon counting is computed exactly from the probability of a count, with read-noise false counts, threshold loss, coincidences and clock-induced charge.
+  - **Simulated stacks** of a faint galaxy for the three ways of reading.
+
+  Worker task `emccd`. The catalogue's *Electron-multiplying CCDs* entry links to it.
+
 ## [1.94.0] - 2026-12-01
 
 ### Added
