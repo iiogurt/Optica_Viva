@@ -198,7 +198,7 @@ export const GROUPS = [
       [N_('ISO & ISO invariance'), 'noise', 'pv', N_('Analogue gain changes clipping and downstream noise, not photon count.'), r`\text{ISO}\propto g`],
       [N_('Quantisation'), 'noise', 'pvs', N_('Rounding the signal to whole ADC steps adds a uniform error of one step over √12.'), r`\sigma_q=\frac{q}{\sqrt{12}}`],
       [N_('Quantum efficiency'), 'noise', 'pvs', N_('Fraction of photons converted to electrons; spectral and angular.'), r`\eta(\lambda)=\frac{n_e}{n_\gamma}`],
-      [N_('Blooming & smear'), null, 'ps', N_('Excess charge spills into neighbours or along columns (CCD).'), r`n>n_\text{FWC}`],
+      [N_('Blooming & smear'), 'bloom', 'ps', N_('Excess charge spills into neighbours or along columns (CCD).'), r`n>n_\text{FWC}`],
       [N_('Pixel crosstalk'), 'vignetting', 'p', N_('Light or charge leaks into adjacent pixels at steep angles, desaturating colour.'), r`\chi(\theta_\text{CRA})`],
       [N_('Cover-glass aberration'), 'raytracer', 'p', N_('The sensor stack is a plane-parallel plate that adds spherical aberration to fast lenses.'), r`\Delta z=t\left(1-\frac1n\right)`],
       [N_('Demosaicing'), 'sampling', 'pv', N_('Interpolating full colour from a mosaic; algorithms trade sharpness and artefacts.'), r`\hat G=\hat G_\text{bilinear}+\tfrac12\,\Delta^2_{R}\ \ (\text{Malvar–He–Cutler})`],

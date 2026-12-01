@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Ninety-two interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Ninety-three interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -1002,6 +1002,16 @@ An **image slicer** cuts an 8″ field into 8, 16 or 32 strips and lays them end
 <tr>
 <td valign="top" colspan="2">
 
+**Blooming & smear** · `#/bloom`<br>
+<img src="docs/screenshots/bloom.webp" alt="A star field recorded by a frame-transfer CCD with a bloomed vertical spike and a smear stripe through the brightest star, with charts of the charge down that column for four sensor types and of the bloom length against exposure" width="70%">
+
+**What a CCD does with too much light**: charge above the full well spills along the column (conserved, so the spike is Q/Q_FW pixels long and grows with exposure); light arriving during a frame transfer of t_tr adds (t_tr/N)·Σ to every pixel of the column, t_tr/t_exp of its average signal. An anti-blooming drain clips instead; an interline CCD smears only through leakage; CMOS has neither.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
 **Atmospheric dispersion & ADC** · `#/adc`<br>
 <img src="docs/screenshots/adc.webp" alt="A star smeared into a vertical spectrum by atmospheric dispersion and corrected by an ADC" width="70%">
 
@@ -1301,6 +1311,7 @@ Optica_Viva/
 │   ├── app.js                 Laboratory registry, hash router, navigation, interface language
 │   ├── locales/               Interface translations (de, fr, es), keyed by the English text
 │   ├── lib/                   Numerical core (pure functions, no DOM unless noted)
+│   │   ├── bloom.js           Blooming and smear: charge-conserving column spill, frame-transfer and interline smear, sensor types
 │   │   ├── jitter.js          Pointing jitter: Airy ⊛ (track ⊛ Gaussian) by FFT, Strehl by radial integral, encircled energy, double star
 │   │   ├── emccd.js           Electron-multiplying CCDs: register gain and excess noise, Erlang outputs, photon counting, simulated stacks
 │   │   ├── detectors.js       Up-the-ramp slopes and jump detection, IPC, CTI trails, persistence
@@ -1671,6 +1682,7 @@ The numerical core was checked against published or analytically known values. E
 | Exposure metering (K = 12.5, C = 250) | Reflected and incident readings agree for a matte reflectance πK/C = 15.71 % at every illuminance; f/16 at 1/S equals the incident reading under 256C = 64,000 lx at every ISO; the rendering puts the meter grey at linear 0.18; a spot reading on a face of reflectance 0.3 is log₂(0.3/0.157) = 0.93 EV off the incident reading | ISO 2720:1974; Kodak E-4046 |
 | 3:2 pulldown and display cadences | Cadence 3,2,3,2 (2.5 refreshes per frame), two of five interlaced frames mixed; NTSC 24000/1001 and 60000/1001; PAL speed-up 1/24 and 12 log₂(25/24) = 0.7067 semitone; tracked holds v·3/60 and v·2/60, double-flash images v/48 apart, 60p hold v/60; retinal profiles normalised | Poynton 2012 |
 | Pointing jitter: Airy ⊛ Gaussian (σ in λ/D) | Encircled energy within 1.22 λ/D = 83.8 %; Strehl by FFT = radial integral to 2·10⁻³ (ε = 0 and 0.33); small-jitter slope π²/2; 1/(1 + π²σ²/2) within 0.5 % at 0.2 λ/D, 11 % high at 1 λ/D; drift and vibration peaks = 1-D averages of the Airy pattern | Born & Wolf §8.5; Olivier et al. 1993 |
+| Blooming & smear | Blooming conserves charge and fills ⌊Q/Q_FW⌋ pixels (37 for 37,400 e⁻ in a 1,000 e⁻ well); overflow off the column ends is counted; frame-transfer smear = (t_tr/N)·(column sum − own pixel) exactly; the CCD frame totals light plus smear; anti-blooming, interline and CMOS never exceed the full well | Janesick 2001; Holst & Lomheim 2011 |
 | Lens hood: 50 mm f/2 on full frame, hood base 3.4 mm beyond the beam, 10° flare | longest round hood (R₀ − a)/(tan θ_diag − tan β) = 13.4 mm, from the traced limit to 1 %, corners clear just below it and cut above; lit share of a cylinder's front glass within 4·10⁻³ of the circle-overlap closed form; the 40 mm petal hood clears every frame point and shades better than the round hood that fits | geometry |
 | Aspheres & sine condition: f = 100 mm, f/2.5 singlets | plano-hyperbolic (k = −n²): spherical aberration < 10⁻⁹ mm, OSC 0.0561 at the rim = traced sagittal coma ÷ image height to 2·10⁻⁴; bent one-conic aplanat: LA within ±15 µm, OSC < 10⁻⁴, shape factor 0.805 (thin-lens coma-free 0.828); flat-first sphere's coma within 15 % of the hyperbola's; plano-convex: LA −4.53 mm (−18.6 mm flat side first); aplanatic points of a sphere: image at −nR to 10⁻⁹, n sin u / sin u′ = n² | Abbe (1873); Conrady (1929) |
 | Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
@@ -1742,6 +1754,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Exposure metering | Matte surfaces in illustrative scenes; meters averaging luminance linearly (Gaussian centre weighting, a 3 % spot); a JPEG-like rendering with the metered grey at sRGB 118 | No evaluative (multi-zone) metering, flare or vignetting; scene reflectances and lighting are chosen, not measured |
 | Frame-rate conversion | Perfect smooth pursuit; box-shaped camera exposure; ideal hold (or half-refresh flash for the projector); the retina integrated over one cadence cycle | No temporal response of the eye, display response time or motion interpolation; the NTSC 0.1 % slow-down is not in the pictures |
 | Pointing jitter | Circular apertures (JWST's segments approximated by a circle); one wavelength; exposures long enough to average the motion; a 256² grid of 0.06 λ/D | No short-exposure freezing, no jitter spectrum or guiding loop, no detector pixels |
+| Blooming & smear | Spill only along the column, alternately up and down; uniform transfer; leakage smear a fixed fraction; Gaussian stars; no noise | No sideways or serial-register blooming, no shutter timing, no charge-transfer inefficiency |
 | Lens hoods | Straight rays; the lens reduced to its front glass and entrance pupil; flare represented by the lit share of the front glass | No light scattered inside the hood, no ghost tracing through the lens (see the flare laboratory) |
 | Aspheres & the sine condition | One wavelength, exact geometrical rays, Airy disc for scale only; the aplanat is solved for the page | No diffraction in the spot diagrams, no manufacturing tolerances |
 | Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |

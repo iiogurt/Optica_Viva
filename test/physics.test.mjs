@@ -1095,3 +1095,9 @@ test('pointing jitter: σ = 0.17 λ/D (unobstructed mirror) leaves a Strehl rati
   const { strehlGauss, jitterLab } = await import('../js/lib/jitter.js');
   assert.ok(Math.abs(strehlGauss(0.17) - 0.8728) < 1e-3 && Math.abs(jitterLab({ sigma: 0.17 }).strehl - strehlGauss(0.17)) < 1e-3);
 });
+
+test('CCD blooming: 37,400 e⁻ in one pixel with a 1,000 e⁻ full well fill 37 pixels of the column, charge conserved', async () => {
+  const { bloom } = await import('../js/lib/bloom.js');
+  const img = new Float64Array(101); img[50] = 37400; bloom(img, 1, 101, 1000);
+  assert.ok(img.filter((v) => v >= 1000 - 1e-9).length === 37 && Math.abs(img.reduce((a, b) => a + b, 0) - 37400) < 1e-9);
+});
