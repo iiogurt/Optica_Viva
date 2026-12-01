@@ -1052,3 +1052,10 @@ test('Poisson–Arago spot behind an opaque 30 µm disc at 1 mm (Fresnel, Babine
   const { fresnelShadow } = await import('../js/lib/dust.js');
   assert.ok(Math.abs(fresnelShadow(30e-6, 1e-3, 550e-9, [0], 2000)[0] - 1) < 2e-3);
 });
+
+test('surface scatter: a mirror with σ = 1 nm scatters (4π/633)² = 0.039 % at 633 nm, and a random 2 nm surface simulated by FFT agrees', async () => {
+  const { tisSimple, phaseFactor, scatterLab } = await import('../js/lib/scatter.js');
+  assert.ok(Math.abs(tisSimple(phaseFactor('mirror', 0.633, 0), 0.001) - 3.94e-4) < 1e-6);
+  const r = scatterLab({ sigma: 0.002, ell: 3, lam: 0.633, maps: false, N: 256 });
+  assert.ok(Math.abs(r.tis / tisSimple(r.g, r.sigmaRel) - 1) < 0.01, `${r.tis}`);
+});

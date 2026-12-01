@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Eighty-five interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Eighty-six interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -477,6 +477,16 @@ Zone plate, fabric, stripes and bricks sampled through pixel apertures and a bir
 <img src="docs/screenshots/dust.webp" alt="A patch of clear sky on the sensor with the shadows of four specks of dust at f/16, their light profiles and their darkness against f-number" width="70%">
 
 **Why dust shows at f/16 and hides at f/2.8**: Fresnel shadows of opaque specks on the cover glass (Babinet's principle, with the Poisson–Arago spot on the axis), averaged over the cone of light from the lens and over five wavelengths. The light missing from each spot always equals the speck's area, but stopping down concentrates it: through 1.5 mm of glass, a 50 µm speck blocks 2 % of the light at f/2.8 and 64 % at f/16. Dust on the front lens takes away only its share of the pupil.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
+**Scatter from surface roughness** · `#/scatter`<br>
+<img src="docs/screenshots/scatter.webp" alt="A random polished surface in false colour beside the light it scatters over every direction to the horizon on a log scale, with charts of the scatter by spatial frequency and of the total scatter against roughness" width="70%">
+
+**Why every polished surface glows faintly around a bright reflection**: a random surface with an exponential autocorrelation, its phase screen Fourier-transformed into the light it sends in every direction. Each ripple in the surface acts as a faint grating, so the scatter maps the surface's power spectral density; the total is (4πσ cos θ/λ)², 0.039 % for a mirror with 1 nm roughness in red light, and a lens surface scatters 16 times less. Rough surfaces lose their reflection as exp(−(4πσ/λ)²).
 
 </td>
 </tr>
@@ -1239,6 +1249,7 @@ Optica_Viva/
 │   │   ├── fieldpsf.js        Two-mirror telescopes: Seidel sums through mirrors, RC/DK conics, nodal aberrations, PSFs across the field
 │   │   ├── fieldtrace.js      Real-ray field maps: Zernike fits through sixth order across the field of Hubble and a three-mirror anastigmat
 │   │   ├── earthobs.js        Earth observation: GSD, push-broom and TDI, Q, MTF, rendered ground
+│   │   ├── scatter.js         Surface-roughness scatter: exponential-correlation surfaces, FFT of the phase screen, TIS, BSDF against g²·PSD/λ²
 │   │   ├── dust.js            Dust on the sensor: Fresnel shadows of specks (Babinet), averaged over the cone of light and the spectrum; dust on the front lens
 │   │   ├── eclipse.js         Eclipse mission: Espenak's exposure guide, framing, drift
 │   │   ├── equipment.js       Camera bodies, planetary cameras and telescopes for the missions
@@ -1587,6 +1598,7 @@ The numerical core was checked against published or analytically known values. E
 | Microlensing: point lens, binary lens and finite sources | A(1) = 3/√5 = 1.342; uniform disk on the lens √(1 + 4/ρ²); signed magnifications of the five images sum to 1; equal masses give 3, 1 and 2 caustics at s = 0.6, 1, 2.5, boundaries 1/√2 and 2; planetary caustic at s − 1/s; contour integration against the exact single lens and a brute-force disk average near a caustic | Paczyński (1986); Witt & Mao (1994, 1995); Erdl & Schneider (1993); Han (2006): match (10⁻⁹–2 × 10⁻³; caustic crossing 0.6 %) |
 | Airglow & zodiacal light: dark-sky zenith | 21.89 mag/arcsec² at solar minimum, 21.56 at maximum; van Rhijn factor 6.01 at the horizon; 60 S10 = 23.34, 220 S10 = 21.93 mag/arcsec² | Dark sky 21.9 (Leinert et al. 1998); Paranal V 21.6 at sunspot maximum (Patat 2003); 1/√(1 − (R/(R+h))²) |
 | Dust on the sensor: specks on 1.5 mm of cover glass | Poisson–Arago spot: intensity 1 on the axis behind an opaque disc to 2·10⁻³; geometric cone 62.5 µm at f/16, centre loss (r/ρc)² = 64 % for 50 µm; deficit of every spot = the speck's area (2·10⁻³ geometric, 5 % with diffraction); a 50 µm speck at f/22 keeps 20 % at its centre with diffraction, 0 geometrically | Babinet; Fresnel diffraction |
+| Surface scatter: 2 nm mirror, ℓ = 3 µm, 633 nm | TIS = (4πσ/λ)² = 3.94·10⁻⁴ for σ = 1 nm; simulated TIS = (gσ_rel)² to 1 %; specular share = exp(−(gσ)²) to 10⁻⁵ (smooth) and 3 % at gσ ≈ 0.9; ring-averaged BSDF = g²·PSD(f)/λ² within 12 %; mirror/lens = 16 | Bennett & Porteus 1961; Davies 1954; Church, Jenkinson & Zavada 1979 |
 | Lens hood: 50 mm f/2 on full frame, hood base 3.4 mm beyond the beam, 10° flare | longest round hood (R₀ − a)/(tan θ_diag − tan β) = 13.4 mm, from the traced limit to 1 %, corners clear just below it and cut above; lit share of a cylinder's front glass within 4·10⁻³ of the circle-overlap closed form; the 40 mm petal hood clears every frame point and shades better than the round hood that fits | geometry |
 | Aspheres & sine condition: f = 100 mm, f/2.5 singlets | plano-hyperbolic (k = −n²): spherical aberration < 10⁻⁹ mm, OSC 0.0561 at the rim = traced sagittal coma ÷ image height to 2·10⁻⁴; bent one-conic aplanat: LA within ±15 µm, OSC < 10⁻⁴, shape factor 0.805 (thin-lens coma-free 0.828); flat-first sphere's coma within 15 % of the hyperbola's; plano-convex: LA −4.53 mm (−18.6 mm flat side first); aplanatic points of a sphere: image at −nR to 10⁻⁹, n sin u / sin u′ = n² | Abbe (1873); Conrady (1929) |
 | Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
@@ -1651,6 +1663,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Airglow & zodiacal light | V band; uniform airglow layer without waves or night-to-night changes; zodiacal light without seasonal or colour changes; atmospheric scattering of sky light ignored | No starlight, Milky Way, Moon or light pollution |
 | Mirages | Horizontally uniform, steady air; one wavelength; dry air; smooth model profiles | No shimmer, no tilted or moving layers (the green flash has its own laboratory) |
 | Dust on the sensor | Opaque round specks, a uniform cone of light along the axis, scalar Fresnel diffraction, five wavelengths | No chief-ray angle, microlenses or pixel size; no scattering by front-lens dust |
+| Surface scatter | Scalar thin phase screen with the phase set by the angle of incidence; Gaussian heights with an exponential autocorrelation; one 512² patch 128 wavelengths across | No polarisation or reflectance factor Q; the cos θs of Rayleigh–Rice is replaced by cos θi; light sent into evanescent directions is not redistributed; periods longer than the patch are left out |
 | Lens hoods | Straight rays; the lens reduced to its front glass and entrance pupil; flare represented by the lit share of the front glass | No light scattered inside the hood, no ghost tracing through the lens (see the flare laboratory) |
 | Aspheres & the sine condition | One wavelength, exact geometrical rays, Airy disc for scale only; the aplanat is solved for the page | No diffraction in the spot diagrams, no manufacturing tolerances |
 | Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |

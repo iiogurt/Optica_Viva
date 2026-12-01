@@ -458,6 +458,15 @@ export const LAB_REFS = {
     "C. E. Shannon, \"Communication in the presence of noise\", Proc. IRE 37, 10 (1949).",
     "J. E. Greivenkamp, \"Color dependent optical prefilter for the suppression of aliasing artifacts\", Appl. Opt. 29, 676 (1990)."
   ],
+  "scatter": [
+    "H. E. Bennett &amp; J. O. Porteus, \"Relation between surface roughness and specular reflectance at normal incidence\", <i>J. Opt. Soc. Am.</i> <b>51</b>, 123–129 (1961).",
+    "H. Davies, \"The reflection of electromagnetic waves from a rough surface\", <i>Proc. IEE Part IV</i> <b>101</b>, 209–214 (1954).",
+    "P. Beckmann &amp; A. Spizzichino, <i>The Scattering of Electromagnetic Waves from Rough Surfaces</i>, Pergamon Press (1963).",
+    "E. L. Church, H. A. Jenkinson &amp; J. M. Zavada, \"Relationship between surface scattering and microtopographic features\", <i>Opt. Eng.</i> <b>18</b>, 125–136 (1979).",
+    "E. L. Church, \"Fractal surface finish\", <i>Appl. Opt.</i> <b>27</b>, 1518–1526 (1988).",
+    "A. Krywonos, J. E. Harvey &amp; N. Choi, \"Linear systems formulation of scattering theory for rough surfaces with arbitrary incident and scattering angles\", <i>J. Opt. Soc. Am. A</i> <b>28</b>, 1121–1138 (2011).",
+    "J. C. Stover, <i>Optical Scattering: Measurements and Analysis</i>, 3rd ed., SPIE Press (2012)."
+  ],
   "seeing": [
     "D. L. Fried, \"Optical resolution through a randomly inhomogeneous medium for very long and very short exposures\", JOSA 56, 1372 (1966).",
     "R. G. Lane, A. Glindemann &amp; J. C. Dainty, \"Simulation of a Kolmogorov phase screen\", Waves in Random Media 2, 209 (1992).",
