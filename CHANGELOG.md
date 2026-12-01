@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- Catalogue: the *Time-delay integration* entry links to the Earth-observation laboratory (`#/earthobs`), whose TDI-stages control and theory already cover it.
+
 ## [1.95.0] - 2026-12-01
 
 ### Added
