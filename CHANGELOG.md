@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Pointing jitter** (`#/jitter`). How a space telescope's wobble during an exposure blurs its stars:
+  - **The model:** random Gaussian jitter, a vibration and a drift, convolved with the Airy pattern by FFT, for 6.5 m, 2.4 m and 0.3 m mirrors at any wavelength.
+  - **What it shows:** the star without and with the motion, a close double star merging, the Strehl ratio against jitter (exact, and the 1/(1 + π²σ²/2) rule), and the encircled energy.
+  - **Measured values:** JWST's jitter from commissioning (about 1 mas per axis, Rigby et al. 2023) and Hubble's from STScI.
+
+  Worker task `jitter`. Checks: the encircled energy of the Airy pattern; Strehl ratios by FFT against a radial integral; the small-jitter limit; and drift and vibration against 1-D averages. The catalogue's *Pointing jitter* entry links to it, completing the time-and-motion group (its further-reading list is removed).
+
 ## [1.97.0] - 2026-12-01
 
 ### Added

@@ -1090,3 +1090,8 @@ test('3:2 pulldown: 24 frames on 60 Hz alternate 3 and 2 refreshes; PAL 2:2 spee
   assert.deepEqual(cadence(MODES.p32, 5), [0, 0, 0, 1, 1]);
   assert.ok(Math.abs(palPitch - 12 * Math.log2(25 / 24)) < 1e-12 && Math.abs(palPitch - 0.7067) < 1e-4);
 });
+
+test('pointing jitter: σ = 0.17 λ/D (Hubble, 8 mas at 550 nm) leaves a Strehl ratio of 0.873; FFT image and radial integral agree', async () => {
+  const { strehlGauss, jitterLab } = await import('../js/lib/jitter.js');
+  assert.ok(Math.abs(strehlGauss(0.17) - 0.8728) < 1e-3 && Math.abs(jitterLab({ sigma: 0.17 }).strehl - strehlGauss(0.17)) < 1e-3);
+});

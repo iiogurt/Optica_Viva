@@ -139,6 +139,8 @@ export const GLOSSARY = [
   { term: 'Aplanatic', match: ['aplanatic', 'aplanats?'], lab: 'aplanat', def: 'Free of both spherical aberration and coma.' },
   { term: 'Lens hood', match: ['lens hoods?', 'petal hoods?'], lab: 'hood', def: 'A tube or shade in front of a lens that keeps light from outside the picture off the front glass.' },
   { term: 'Cover glass', match: ['cover glass'], lab: 'dust', def: 'The thin glass (often with the infrared filter) that protects a camera sensor, a millimetre or so above the pixels.' },
+  { term: 'Pointing jitter', match: ['pointing jitter', 'jitter'], lab: 'jitter', def: 'Small, rapid wobbles of a telescope\'s line of sight during an exposure, which smear the image of every star.' },
+  { term: 'Reaction wheel', match: ['reaction wheels?'], lab: 'jitter', def: 'A spinning flywheel inside a spacecraft; speeding it up or slowing it down turns the spacecraft the other way, without fuel.' },
   { term: 'Judder', match: ['judder'], lab: 'pulldown', def: 'An uneven, stuttering look of smooth motion, caused when video frames are shown for unequal lengths of time, as with 24 frames per second on a 60 Hz screen.' },
   { term: 'Smooth pursuit', match: ['smooth pursuit'], lab: 'pulldown', def: 'The eye movement that follows a moving object steadily, keeping its image still on the retina.' },
   { term: 'Telecine', match: ['telecine'], lab: 'pulldown', def: 'Transferring film to video; for 60 Hz television it spreads 24 film frames over 60 fields with the 3:2 cadence.' },

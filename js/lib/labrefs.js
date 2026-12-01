@@ -251,6 +251,13 @@ export const LAB_REFS = {
     "A. Davies, <i>Digital Ultraviolet and Infrared Photography</i>, Routledge (2017).",
     "S. F. Ray, <i>Applied Photographic Optics</i>, 3rd ed., Focal Press (2002): infrared focus and secondary spectrum."
   ],
+  "jitter": [
+    "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999), §8.5: the Airy pattern.",
+    "J. W. Goodman, <i>Introduction to Fourier Optics</i>, 4th ed., W. H. Freeman (2017): the optical transfer function.",
+    "J. Rigby et al., \"The science performance of JWST as characterized in commissioning\", <i>Publ. Astron. Soc. Pac.</i> <b>135</b>, 048001 (2023), §3.3.",
+    "Space Telescope Science Institute, <i>Hubble Space Telescope Primer for Cycle 34</i>: guiding performance; HST observation log documentation: vehicle jitter.",
+    "S. S. Olivier, C. E. Max, D. T. Gavel &amp; J. M. Brase, \"Tip-tilt compensation: resolution limits for ground-based telescopes using laser guide star adaptive optics\", <i>Astrophys. J.</i> <b>407</b>, 428 (1993)."
+  ],
   "lasercom": [
     "B. J. Klein &amp; J. J. Degnan, \"Optical antenna gain. 1: Transmitting antennas\", Appl. Opt. 13, 2134 (1974).",
     "B. Moision &amp; J. Hamkins, \"Deep-space optical communications downlink budget: modulation and coding\", IPN Progress Report 42-154, Jet Propulsion Laboratory (2003).",
