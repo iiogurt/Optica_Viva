@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.94.0] - 2026-12-01
+
 ### Added
 - **New laboratory: Field flatteners** (`#/flattener`). Why a flat sensor cannot be sharp everywhere behind a curved image, and how a weak lens just in front of it straightens the field:
   - **The model:** the Hubble Ritchey–Chrétien layout over ±0.1°, with a hypothetical plano-concave flattener in N-BK7, CaF2 or N-SF11. The flattener's strength is a fraction of the Petzval sum it cancels, and its distance from the sensor is adjustable. Every ray is traced exactly, and the flat sensor sits at the best focus averaged over the field.
@@ -1320,7 +1322,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.93.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.94.0...HEAD
+[1.94.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.93.0...v1.94.0
 [1.93.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.92.0...v1.93.0
 [1.92.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.91.0...v1.92.0
 [1.91.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.90.0...v1.91.0
