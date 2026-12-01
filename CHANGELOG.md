@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Field flatteners** (`#/flattener`). Why a flat sensor cannot be sharp everywhere behind a curved image, and how a weak lens just in front of it straightens the field:
+  - **The model:** the Hubble Ritchey–Chrétien layout over ±0.1°, with a hypothetical plano-concave flattener in N-BK7, CaF2 or N-SF11. The flattener's strength is a fraction of the Petzval sum it cancels, and its distance from the sensor is adjustable. Every ray is traced exactly, and the flat sensor sits at the best focus averaged over the field.
+  - **What it shows:** spot diagrams in three colours across the field with the Airy disc; the tangential, sagittal and Petzval focal surfaces; and the blur across the field.
+  - **The costs:** distortion (about 2.7 %, almost independent of the distance), a longer focal length, and lateral colour and astigmatism that grow with the distance.
+
+  Worker task `flattener`. Checks: the Petzval sum with the flattener; the traced Petzval surface against h²P/2; a flat plate changing nothing; distortion against Seidel S_V; the focal-length change against the thin-lens magnification; and a focus search that moves its window. The catalogue's *Field flatteners* entry links to it.
+
 ## [1.93.0] - 2026-12-01
 
 ### Added

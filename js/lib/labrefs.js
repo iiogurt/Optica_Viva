@@ -152,6 +152,14 @@ export const LAB_REFS = {
     "E. Hecht, <i>Optics</i>, 5th ed. (2017), §4.6: Fresnel equations.",
     "S. Lee &amp; E. Eisemann, \"Practical real-time lens-flare rendering\", Comput. Graph. Forum 32(4) (2013)."
   ],
+  "flattener": [
+    "W. T. Welford, <em>Aberrations of Optical Systems</em>, Adam Hilger (1986): the Petzval sum and the Seidel aberrations.",
+    "W. J. Smith, <i>Modern Optical Engineering</i>, 4th ed., McGraw-Hill (2008): field flatteners.",
+    "D. J. Schroeder, <i>Astronomical Optics</i>, 2nd ed., Academic Press (2000): Ritchey–Chrétien telescopes and field correctors.",
+    "D. G. Koch et al., \"Kepler mission design, realized photometric performance, and early science\", <i>Astrophys. J. Lett.</i> <b>713</b>, L79–L86 (2010).",
+    "Space Telescope Science Institute, <i>WFPC2 Instrument Handbook</i>, ch. 2: instrument description (the CCD windows as field flatteners).",
+    "SCHOTT AG, <i>Optical Glass – Data Sheets</i> (2023)."
+  ],
   "foundations": [
     "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999): eikonal, diffraction theory, Nijboer–Zernike theory.",
     "J. W. Goodman, <i>Introduction to Fourier Optics</i>, 4th ed., W. H. Freeman (2017): PSF/OTF, coherent vs incoherent imaging.",
