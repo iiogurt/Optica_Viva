@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Exposure metering & sunny 16** (`#/metering`). Why a light meter turns snow grey:
+  - **The meters:** reflected-light metering (average, centre-weighted, spot) against an incident meter, with the ISO 2720 meter equations.
+  - **What it shows:** four illustrative scenes (street, snow, black cat, backlit), the photograph each exposure gives with clipped highlights striped, a histogram of scene brightness against the exposure, and how far each mode is from the incident reading.
+  - **The grey card the meters agree on** (πK/C), and the sunny-16 rule compared with Kodak's daylight exposure table.
+
+  Checks: the meters' agreement at πK/C; sunny 16 as the incident reading under 256C; the rendering of the meter grey; and the readings on the scenes. The catalogue's *Exposure metering & sunny 16* entry links to it, which completes its group (the further-reading list is removed).
+
 ### Changed
 - Catalogue: the *Time-delay integration* entry links to the Earth-observation laboratory (`#/earthobs`), whose TDI-stages control and theory already cover it.
 
