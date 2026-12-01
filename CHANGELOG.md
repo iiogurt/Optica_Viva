@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.93.0] - 2026-12-01
+
 ### Added
 - **New laboratory: Total internal reflection** (`#/tir`). Light that cannot leave the glass:
   - **Fresnel and phases:** complex Fresnel amplitudes from glass into air at every angle, the phase each polarisation picks up on total reflection, and the retardance with its maximum (Fresnel's rhomb).
@@ -1310,7 +1312,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.92.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.93.0...HEAD
+[1.93.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.92.0...v1.93.0
 [1.92.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.91.0...v1.92.0
 [1.91.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.90.0...v1.91.0
 [1.90.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.89.0...v1.90.0
