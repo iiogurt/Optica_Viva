@@ -23,9 +23,12 @@ export function airyGrid(n, dx, eps = 0) {
 // Peak intensity of the Airy pattern per unit flux, in units of (D/λ)²: π(1 − ε²)/4.
 export const airyPeak = (eps = 0) => (Math.PI / 4) * (1 - eps * eps);
 
+// The largest motion (λ/D) the 256-point grid of 0.06 λ/D (±7.7 λ/D, periodic) holds without wrapping.
+export const MAX_MOTION = 5;
+
 // Pointing offsets during the exposure (λ/D): drift d along the x axis (from −d/2 to +d/2) plus a
 // sinusoid of amplitude A at angle th, with `cycles` periods in the exposure, sampled at m times.
-export function track({ drift = 0, A = 0, th = 0, cycles = 7.3 }, m = 4000) {
+export function track({ drift = 0, A = 0, th = 0, cycles = 7 }, m = 4000) {
   const out = [];
   for (let i = 0; i < m; i++) {
     const t = (i + 0.5) / m, s = A * Math.sin(2 * Math.PI * cycles * t);
@@ -62,7 +65,7 @@ export function jitterPSF(P0, n, dx, { sigma = 0, drift = 0, A = 0, th = 0 }) {
 // S = ∫ PSF(r) G(r) 2πr dr / PSF(0), by a radial integral (independent of the FFT).
 export function strehlGauss(sigma, eps = 0) {
   if (sigma <= 0) return 1;
-  const R = 10 * sigma, N = 20000, dr = R / N, p0 = (airy(0, eps) * Math.PI) / 4;
+  const R = 10 * sigma, N = 10000, dr = R / N, p0 = (airy(0, eps) * Math.PI) / 4;
   let s = 0;
   for (let i = 0; i < N; i++) {
     const r = (i + 0.5) * dr, psf = (airy(Math.PI * r, eps) * Math.PI) / 4, g = Math.exp(-(r * r) / (2 * sigma * sigma)) / (2 * Math.PI * sigma * sigma);
@@ -70,9 +73,9 @@ export function strehlGauss(sigma, eps = 0) {
   }
   return s / p0;
 }
-// The common approximation for small jitter, treating the Airy core as a Gaussian:
-// S ≈ 1/(1 + (π²/2) σ²) with σ in λ/D.
-export const strehlApprox = (sigma) => 1 / (1 + ((Math.PI * Math.PI) / 2) * sigma * sigma);
+// The common approximation, treating the core as a Gaussian with the same small-jitter slope:
+// S ≈ 1/(1 + (π²/2)(1 + ε²) σ²) with σ in λ/D (ε = 0: an Airy core of the same peak and power).
+export const strehlApprox = (sigma, eps = 0) => 1 / (1 + ((Math.PI * Math.PI) / 2) * (1 + eps * eps) * sigma * sigma);
 
 // Encircled energy of an image on the grid (centred at n/2) within radii rs (λ/D).
 export function encircled(P, n, dx, rs) {
@@ -92,5 +95,6 @@ export function jitterLab({ eps = 0, sigma = 0, drift = 0, A = 0, th = 0, sep = 
   // the double star: the jittered PSF plus a shifted copy (shift by whole pixels for exactness)
   const sh = Math.round(sep / dx), D = new Float64Array(n * n);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const xs = (x - Math.round(sh / 2) + n) % n, xt = (x + sh - Math.round(sh / 2) + n) % n; D[y * n + x] = P1[y * n + xs] + q * P1[y * n + xt]; }
-  return { n, dx, P0: Float32Array.from(P0), P1: Float32Array.from(P1), D: Float32Array.from(D), strehl: P1[c] / P0[c], ee0: encircled(P0, n, dx, rs), ee1: encircled(P1, n, dx, rs), rs };
+  let mx = 0; for (const v of P1) mx = Math.max(mx, v);
+  return { n, dx, P0: Float32Array.from(P0), P1: Float32Array.from(P1), D: Float32Array.from(D), strehl: P1[c] / P0[c], peak: mx / P0[c], ee0: encircled(P0, n, dx, rs), ee1: encircled(P1, n, dx, rs), rs };
 }

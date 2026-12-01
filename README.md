@@ -995,7 +995,7 @@ An **image slicer** cuts an 8″ field into 8, 16 or 32 strips and lays them end
 **Pointing jitter** · `#/jitter`<br>
 <img src="docs/screenshots/jitter.webp" alt="A star's diffraction pattern without and with pointing jitter on a log scale and a close double star, with charts of the Strehl ratio against jitter and of encircled energy" width="70%">
 
-**How a telescope's wobble blurs its stars**: the long-exposure image is the PSF convolved with the pointing positions, here random Gaussian jitter, a vibration (arcsine distribution) and a drift, computed by FFT. The Strehl ratio agrees with an independent radial integral to 10⁻³, and with the rule 1/(1 + π²σ²/2) (σ in λ/D) to 0.5 % up to 0.2 λ/D. JWST's measured jitter of about 1 mas per axis (Rigby et al. 2023) costs 0.1 % of the peak at 2 µm; Hubble's 8 mas rms in reduced-gyro mode costs about 14 % at 550 nm.
+**How a telescope's wobble blurs its stars**: the long-exposure image is the PSF convolved with the pointing positions, here random Gaussian jitter, a vibration (arcsine distribution) and a drift, computed by FFT. The Strehl ratio agrees with an independent radial integral to 10⁻³, and with the rule 1/(1 + π²σ²/2) (σ in λ/D) to 0.5 % up to 0.2 λ/D. JWST's measured jitter of about 1 mas per axis (Rigby et al. 2023) costs 0.1 % of the peak at 2 µm; Hubble's 8 mas rms in reduced-gyro mode costs about 14 % at 550 nm if it is per axis, 7 % if radial.
 
 </td>
 </tr>

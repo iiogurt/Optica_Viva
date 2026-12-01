@@ -4741,9 +4741,11 @@ export default {
   "Double star separation": "Separación de la estrella doble",
   "Random jitter in units of λ/D": "Vibración aleatoria en unidades de λ/D",
   "Peak (Strehl ratio), random jitter only": "Pico (razón de Strehl), solo vibración aleatoria",
-  "Peak with all the motion (computed image)": "Pico con todo el movimiento (imagen calculada)",
   "Light within 1.22 λ/D: still, moving": "Luz dentro de 1,22 λ/D: quieto, en movimiento",
   "A star without and with the pointing motion (log scale), and a double star (linear)": "Una estrella sin y con el movimiento de apuntado (escala log) y una estrella doble (lineal)",
   "Pointing jitter": "Vibración de apuntado",
   "How a space telescope's wobble during an exposure blurs its stars: random jitter, vibration and drift convolved with the diffraction pattern, the Strehl ratio, and a double star that merges.": "Cómo el temblor de un telescopio espacial durante una exposición difumina sus estrellas: vibración aleatoria, oscilación y deriva convolucionadas con el patrón de difracción, la razón de Strehl y una estrella doble que se funde.",
+  "Brightest point with all the motion (computed image)": "Punto más brillante con todo el movimiento (imagen calculada)",
+  "motion limited to {m} λ/D in the picture": "movimiento limitado a {m} λ/D en la imagen",
+  "Note": "Nota",
 };

@@ -252,7 +252,7 @@ export const LAB_REFS = {
     "S. F. Ray, <i>Applied Photographic Optics</i>, 3rd ed., Focal Press (2002): infrared focus and secondary spectrum."
   ],
   "jitter": [
-    "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999), §8.5: the Airy pattern.",
+    "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999): Fraunhofer diffraction at a circular aperture.",
     "J. W. Goodman, <i>Introduction to Fourier Optics</i>, 4th ed., W. H. Freeman (2017): the optical transfer function.",
     "J. Rigby et al., \"The science performance of JWST as characterized in commissioning\", <i>Publ. Astron. Soc. Pac.</i> <b>135</b>, 048001 (2023), §3.3.",
     "Space Telescope Science Institute, <i>Hubble Space Telescope Primer for Cycle 34</i>: guiding performance; HST observation log documentation: vehicle jitter.",

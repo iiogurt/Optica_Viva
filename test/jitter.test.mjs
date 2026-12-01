@@ -17,12 +17,14 @@ test('Strehl ratio of Gaussian jitter: the FFT image agrees with the radial inte
   for (const eps of [0, 0.33]) for (const s of [0.05, 0.17, 0.5, 1]) near(jitterLab({ eps, sigma: s }).strehl, strehlGauss(s, eps), 2e-3, `ε = ${eps}, σ = ${s}`);
   near((1 - strehlGauss(0.005)) / 0.000025, (Math.PI * Math.PI) / 2, 0.01, 'small-jitter slope');
   near(strehlApprox(0.2) / strehlGauss(0.2), 1, 0.005, 'approximation at 0.2 λ/D');
+  near((1 - strehlGauss(0.005, 0.33)) / 0.000025, (Math.PI * Math.PI * (1 + 0.33 * 0.33)) / 2, 0.01, 'slope with obscuration π²(1 + ε²)/2');
+  near(strehlApprox(0.1, 0.33) / strehlGauss(0.1, 0.33), 1, 0.005, 'obstructed approximation at 0.1 λ/D');
   near(strehlApprox(1) / strehlGauss(1), 1.11, 0.01, 'approximation at 1 λ/D');
 });
 
 test('drift and vibration: the peak is the PSF averaged over the line of positions', () => {
   // drift d along x: S = (1/d) ∫ airy(π|x|) dx over [−d/2, d/2] / airy(0)
-  for (const d of [0.5, 1]) {
+  for (const d of [0.5, 1, 5]) {
     let s = 0; const m = 20000; for (let i = 0; i < m; i++) { const x = -d / 2 + ((i + 0.5) / m) * d; s += airy(Math.PI * Math.abs(x)) / m; }
     near(jitterLab({ drift: d }).strehl, s, 0.01, `drift ${d}`);
   }

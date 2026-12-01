@@ -4741,9 +4741,11 @@ export default {
   "Double star separation": "Abstand des Doppelsterns",
   "Random jitter in units of λ/D": "Zufälliges Zittern in Einheiten von λ/D",
   "Peak (Strehl ratio), random jitter only": "Spitze (Strehl-Verhältnis), nur zufälliges Zittern",
-  "Peak with all the motion (computed image)": "Spitze mit der gesamten Bewegung (berechnetes Bild)",
   "Light within 1.22 λ/D: still, moving": "Licht innerhalb 1,22 λ/D: ruhig, bewegt",
   "A star without and with the pointing motion (log scale), and a double star (linear)": "Ein Stern ohne und mit der Ausrichtungsbewegung (logarithmisch) und ein Doppelstern (linear)",
   "Pointing jitter": "Ausrichtungszittern",
   "How a space telescope's wobble during an exposure blurs its stars: random jitter, vibration and drift convolved with the diffraction pattern, the Strehl ratio, and a double star that merges.": "Wie das Wackeln eines Weltraumteleskops während einer Belichtung seine Sterne verwischt: zufälliges Zittern, Schwingung und Drift, gefaltet mit dem Beugungsmuster, das Strehl-Verhältnis und ein Doppelstern, der verschmilzt.",
+  "Brightest point with all the motion (computed image)": "Hellster Punkt mit der gesamten Bewegung (berechnetes Bild)",
+  "motion limited to {m} λ/D in the picture": "Bewegung im Bild auf {m} λ/D begrenzt",
+  "Note": "Hinweis",
 };
