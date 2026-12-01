@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.92.0] - 2026-12-01
+
 ### Added
 - **New laboratory: Scatter from surface roughness** (`#/scatter`). Why every polished surface puts a faint halo around a bright reflection:
   - **The model:** a random surface with an exponential autocorrelation (the K-correlation PSD with C = 2), sampled four points to a wavelength on 512 × 512 points, turned into a thin phase screen for a mirror or a lens surface, and its far field computed by FFT. The angle of incidence is snapped to a frequency bin.
@@ -1300,7 +1302,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.91.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.92.0...HEAD
+[1.92.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.91.0...v1.92.0
 [1.91.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.90.0...v1.91.0
 [1.90.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.89.0...v1.90.0
 [1.89.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.88.0...v1.89.0
