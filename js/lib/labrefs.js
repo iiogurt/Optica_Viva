@@ -122,6 +122,13 @@ export const LAB_REFS = {
     "J. R. Schott, <i>Remote Sensing: The Image Chain Approach</i>, 2nd ed., Oxford University Press (2007).",
     "W. J. Larson and J. R. Wertz (eds.), <i>Space Mission Analysis and Design</i>, 3rd ed., Microcosm (1999): orbits and ground speed."
   ],
+  "emccd": [
+    "M. S. Robbins &amp; B. J. Hadwen, \"The noise performance of electron multiplying charge-coupled devices\", <i>IEEE Trans. Electron Devices</i> <b>50</b>, 1227–1232 (2003).",
+    "C. D. Mackay, R. N. Tubbs, R. Bell, D. J. Burt, P. Jerram &amp; I. Moody, \"Subelectron read noise at MHz pixel rates\", <i>Proc. SPIE</i> <b>4306</b>, 289 (2001).",
+    "J. Hynecek, \"Impactron — a new solid state image intensifier\", <i>IEEE Trans. Electron Devices</i> <b>48</b>, 2238–2241 (2001).",
+    "A. G. Basden, C. A. Haniff &amp; C. D. Mackay, \"Photon counting strategies with low-light-level CCDs\", <i>Mon. Not. R. Astron. Soc.</i> <b>345</b>, 985–991 (2003).",
+    "O. Daigle, C. Carignan, J.-L. Gach, C. Guillaume, S. Lessard, C.-A. Fortin &amp; S. Blais-Ouellette, \"Extreme faint flux imaging with an EMCCD\", <i>Publ. Astron. Soc. Pac.</i> <b>121</b>, 866–884 (2009)."
+  ],
   "eye": [
     "D. A. Atchison &amp; G. Smith, <em>Optics of the Human Eye</em>, Butterworth-Heinemann (2000): Le Grand full theoretical eye, Stiles–Crawford effect.",
     "L. N. Thibos, M. Ye, X. Zhang &amp; A. Bradley, “The chromatic eye: a new reduced-eye model of ocular chromatic aberration in humans”, <em>Appl. Opt.</em> 31, 3594 (1992).",
