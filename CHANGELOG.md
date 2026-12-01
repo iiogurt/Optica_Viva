@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Frame-rate conversion & 3:2 pulldown** (`#/pulldown`). Why panning shots judder:
+  - **Cadences:** 24 frames per second on 60 Hz (3:2), 5:5 on 120 Hz, the projector's double flash, PAL's 2:2 with its 4 % speed-up, and native 60p, with the telecine fields of interlaced video and the NTSC rates.
+  - **What a following eye sees:** a panning fence and sign blurred by the retinal image computed for each cadence, the profile of one post, and the uneven sawtooth of picture position against the eye.
+
+  Checks: the cadences and mixed interlaced frames; NTSC and PAL numbers; hold lengths, double images and retinal normalisation. The catalogue's *Frame-rate conversion & 3:2 pulldown* entry links to it.
+
 ## [1.96.0] - 2026-12-01
 
 ### Added
