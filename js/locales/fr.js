@@ -4683,7 +4683,7 @@ export default {
   "pixels": "pixels",
   "grey": "gris",
   "white clips": "le blanc sature",
-  "stops against the incident reading": "diaphs par rapport à la mesure incidente",
+  "+ brighter, − darker than incident (EV)": "+ plus clair, − plus sombre qu'en incident (EV)",
   "Street": "Rue",
   "Snow": "Neige",
   "Black cat": "Chat noir",

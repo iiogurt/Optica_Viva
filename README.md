@@ -975,7 +975,7 @@ An **image slicer** cuts an 8″ field into 8, 16 or 32 strips and lays them end
 **Exposure metering & sunny 16** · `#/metering`<br>
 <img src="docs/screenshots/metering.webp" alt="A snow scene exposed by an averaging meter so that the snow comes out grey, with a histogram of scene brightness against the exposure and bars showing how far each metering mode is from the incident reading" width="70%">
 
-**Why a light meter turns snow grey**: a reflected-light meter sets N²/t = LS/K and so renders whatever it sees as a medium grey; an incident meter sets N²/t = ES/C from the light falling on the subject. They agree on a matte grey of reflectance πK/C (15.7 % for K = 12.5, C = 250). On illustrative scenes an averaging meter underexposes snow by about two stops and overexposes a black cat, and a backlit face needs a spot reading. Sunny 16 (f/16 at 1/ISO) is the incident reading under 256C = 64,000 lx, about three quarters of a stop less exposure than Kodak's daylight table for bright sun.
+**Why a light meter turns snow grey**: a reflected-light meter sets N²/t = LS/K and so renders whatever it sees as a medium grey; an incident meter sets N²/t = ES/C from the light falling on the subject. They agree on a matte grey of reflectance πK/C (15.7 % for K = 12.5, C = 250). On illustrative scenes an averaging meter underexposes snow by about two stops and overexposes a black cat, and a backlit face needs a spot reading. Sunny 16 (f/16 at 1/ISO) is the incident reading under 256C = 64,000 lx, about two thirds of a stop less exposure than Kodak's daylight table for bright sun (f/11 at 1/125 s at ISO 100).
 
 </td>
 </tr>

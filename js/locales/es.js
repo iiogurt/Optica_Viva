@@ -4683,7 +4683,7 @@ export default {
   "pixels": "píxeles",
   "grey": "gris",
   "white clips": "el blanco satura",
-  "stops against the incident reading": "pasos respecto a la medición incidente",
+  "+ brighter, − darker than incident (EV)": "+ más claro, − más oscuro que incidente (EV)",
   "Street": "Calle",
   "Snow": "Nieve",
   "Black cat": "Gato negro",

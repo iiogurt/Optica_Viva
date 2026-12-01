@@ -1,14 +1,11 @@
 // Exposure metering and the sunny-16 rule. A reflected-light meter reads the scene's luminance L and
 // sets N²/t = L·S/K; an incident-light meter reads the illuminance E falling on the subject and sets
-// N²/t = E·S/C (ISO 2720). The camera's response follows ISO 12232: focal-plane exposure H = q·L·t/N²
-// with q = 0.65, and saturation at H_sat = 78/S lux·s for a saturation-based ISO speed S.
+// N²/t = E·S/C (ISO 2720). The picture is rendered with the metered grey at linear 0.18.
 // Illustrative scenes (reflectances and lighting chosen for this page, not measured) show why a
 // reflected meter turns snow grey and a black cat grey, and why an incident meter does not.
 
 export const K_REF = 12.5; // cd·s·m⁻² (ISO 2720 range 10.6–13.4)
 export const C_INC = 250; // lx·s (flat receptor)
-export const Q = 0.65;
-export const H_SAT = 78; // lx·s × S
 
 export const ev100 = (N, t) => Math.log2((N * N) / t); // at ISO 100 the exposure value is the setting
 export const evFromL = (L, S = 100, K = K_REF) => Math.log2((L * S) / K);
@@ -23,8 +20,6 @@ export const timeFor = (ev, N) => (N * N) / 2 ** ev;
 // Display rendering: the meter's grey lands at linear 0.18 (sRGB 118/255, as for ISO 12232's standard
 // output sensitivity), so a pixel shows 0.18·L·S·t/(K·N²), clipping 2.47 stops above.
 export const display = (L, N, t, S, K = K_REF) => (0.18 * L * S * t) / (K * N * N);
-// Relative sensor signal (1 = clipping) for scene luminance L at N, t, S.
-export const signal = (L, N, t, S) => (Q * L * t) / (N * N) / (H_SAT / S);
 
 // Illustrative scenes on a w × h grid: reflectance ρ and lighting per pixel. kind 0: sunlit (E),
 // 1: open shade (E·shade), 2: sky (luminance L = sky·E/π, self-luminous). All in units of E.
