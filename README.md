@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Eighty-seven interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Eighty-eight interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -497,6 +497,16 @@ Zone plate, fabric, stripes and bricks sampled through pixel apertures and a bir
 <img src="docs/screenshots/tir.webp" alt="A Porro prism from the side with rays leaking out of its faces, the exit pupils of binoculars with N-BK7 and N-BAK4 prisms, and charts of the internal reflectance, the phase on total reflection and the light crossing an air gap" width="70%">
 
 **Light that cannot leave the glass**: the critical angle, the phase each polarisation picks up on total reflection (Fresnel's rhomb), light tunnelling across an air gap thinner than a wavelength, and Porro prisms traced ray by ray. A Porro prism's faces stay totally reflecting up to f/4.93 in N-BK7 and f/3.30 in N-BAK4; with a faster objective the exit pupil of N-BK7 prisms takes a squarish outline with grey edges.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
+**Field flatteners** · `#/flattener`<br>
+<img src="docs/screenshots/flattener.webp" alt="Spot diagrams of stars across a flat sensor for the Hubble telescope design alone and with a field flattener, in blue, green and red light with the Airy disc, and charts of the tangential, sagittal and Petzval focal surfaces and of the blur across the field" width="70%">
+
+**A lens with almost no power that straightens the image**: the Petzval sum Σφ/n sets the curvature of the image surface whatever the elements' shapes, and a lens near the image changes it without touching much else. Traced exactly on the Hubble Ritchey–Chrétien layout over a hypothetical ±0.1° field: an N-BK7 flattener 5 mm in front of the sensor takes the edge blur from 59 µm to 4.8 µm rms in green light (Airy radius 17 µm), at the cost of 2.7 % distortion, a 2.2 % larger plate scale and lateral colour (25 µm rms in blue, green and red together).
 
 </td>
 </tr>
@@ -1259,6 +1269,7 @@ Optica_Viva/
 │   │   ├── fieldpsf.js        Two-mirror telescopes: Seidel sums through mirrors, RC/DK conics, nodal aberrations, PSFs across the field
 │   │   ├── fieldtrace.js      Real-ray field maps: Zernike fits through sixth order across the field of Hubble and a three-mirror anastigmat
 │   │   ├── earthobs.js        Earth observation: GSD, push-broom and TDI, Q, MTF, rendered ground
+│   │   ├── flattener.js       Field flatteners: a lens near the image cancelling the Petzval sum of the Hubble RC layout; best flat focus, spots, field curves
 │   │   ├── tir.js             Total internal reflection: complex Fresnel amplitudes, TIR phases, frustrated TIR (Airy sum), Porro-prism pupils
 │   │   ├── scatter.js         Surface-roughness scatter: exponential-correlation surfaces, FFT of the phase screen, TIS, BSDF against g²·PSD/λ²
 │   │   ├── dust.js            Dust on the sensor: Fresnel shadows of specks (Babinet), averaged over the cone of light and the spectrum; dust on the front lens
@@ -1611,6 +1622,7 @@ The numerical core was checked against published or analytically known values. E
 | Dust on the sensor: specks on 1.5 mm of cover glass | Poisson–Arago spot: intensity 1 on the axis behind an opaque disc to 2·10⁻³; geometric cone 62.5 µm at f/16, centre loss (r/ρc)² = 64 % for 50 µm; deficit of every spot = the speck's area (2·10⁻³ geometric, 5 % with diffraction); a 50 µm speck at f/22 keeps 20 % at its centre with diffraction, 0 geometrically | Babinet; Fresnel diffraction |
 | Surface scatter: 2 nm mirror, ℓ = 3 µm, 633 nm | TIS = (4πσ/λ)² = 3.94·10⁻⁴ for σ = 1 nm; simulated TIS = (gσ_rel)² to 1 %; specular share = exp(−(gσ)²) to 10⁻⁵ (smooth) and 0.1 % at gσ = 0.78; ring-averaged BSDF = g²·PSD(f)/λ² within 12 %; mirror/lens = 16 | Bennett & Porteus 1961; Davies 1954; Church, Jenkinson & Zavada 1979 |
 | Total internal reflection: n = 1.5 and 1.51, N-BK7 and N-BAK4 at 550 nm | Fresnel reflectances equal the thin-film code below θc to 10⁻¹², 1 beyond; θc = 41.81° for n = 1.5; Fresnel rhomb: Δ = 45° at 48.6° and 54.6° (n = 1.51), maximum tan(Δ/2) = (n² − 1)/2n; air gap below θc = transfer-matrix thin film to 10⁻¹², beyond it decays as e^{−2κd}; Porro clipping starts at f/4.93 (N-BK7) and f/3.30 (N-BAK4) | Born & Wolf §1.5.4; Hecht; Court & von Willisen 1964 |
+| Field flattener on the Hubble RC layout (±0.1°, d line) | Petzval sum with the flattener = (1 − k)·P to 10⁻¹²; traced Petzval surface (3z_s − z_t)/2 at the edge = h²P/2 within 1 %; a flat plate leaves the blur unchanged; traced distortion = Seidel S_V/(2n′u′) within 4 % at half field; plate scale = thin-lens magnification f_F/(f_F + s) within 0.4 % | Petzval's theorem; Seidel sums (Welford) |
 | Lens hood: 50 mm f/2 on full frame, hood base 3.4 mm beyond the beam, 10° flare | longest round hood (R₀ − a)/(tan θ_diag − tan β) = 13.4 mm, from the traced limit to 1 %, corners clear just below it and cut above; lit share of a cylinder's front glass within 4·10⁻³ of the circle-overlap closed form; the 40 mm petal hood clears every frame point and shades better than the round hood that fits | geometry |
 | Aspheres & sine condition: f = 100 mm, f/2.5 singlets | plano-hyperbolic (k = −n²): spherical aberration < 10⁻⁹ mm, OSC 0.0561 at the rim = traced sagittal coma ÷ image height to 2·10⁻⁴; bent one-conic aplanat: LA within ±15 µm, OSC < 10⁻⁴, shape factor 0.805 (thin-lens coma-free 0.828); flat-first sphere's coma within 15 % of the hyperbola's; plano-convex: LA −4.53 mm (−18.6 mm flat side first); aplanatic points of a sphere: image at −nR to 10⁻⁹, n sin u / sin u′ = n² | Abbe (1873); Conrady (1929) |
 | Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
@@ -1677,6 +1689,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Dust on the sensor | Opaque round specks, a uniform cone of light along the axis, scalar Fresnel diffraction, five wavelengths | No chief-ray angle, microlenses or pixel size; no scattering by front-lens dust |
 | Surface scatter | Scalar thin phase screen with the phase set by the angle of incidence; Gaussian heights with an exponential autocorrelation; one 512² patch 128 wavelengths across | No polarisation or reflectance factor Q; the cos θs of Rayleigh–Rice is replaced by cos θi; light sent into evanescent directions is not redistributed; periods longer than the patch are left out |
 | Total internal reflection | Plane interfaces, one wavelength (550 nm), Porro faces exactly at 45°, the s/p split of each prism along x and y | No coatings, absorption or housing vignetting; skew rays' polarisation rotation neglected; the side view traces one plane |
+| Field flatteners | Exact ray tracing of the Hubble mirrors as designed plus a hypothetical plano-concave flattener; three wavelengths; the flat sensor at the best green-light focus averaged over the field | No central obstruction, diffraction or pixels in the spots (the Airy circle is drawn for scale); one flattener element, uncoated |
 | Lens hoods | Straight rays; the lens reduced to its front glass and entrance pupil; flare represented by the lit share of the front glass | No light scattered inside the hood, no ghost tracing through the lens (see the flare laboratory) |
 | Aspheres & the sine condition | One wavelength, exact geometrical rays, Airy disc for scale only; the aplanat is solved for the page | No diffraction in the spot diagrams, no manufacturing tolerances |
 | Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |

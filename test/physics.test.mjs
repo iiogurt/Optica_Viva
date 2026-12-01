@@ -1064,3 +1064,11 @@ test('Fresnel rhomb: total internal reflection at 54.6° in glass of n = 1.51 sh
   const { retardance } = await import('../js/lib/tir.js');
   assert.ok(Math.abs(retardance(1.51, (54.6 * Math.PI) / 180) * (180 / Math.PI) - 45) < 0.05);
 });
+
+test('field flattener: on the Hubble layout the traced Petzval surface sags h²P/2, and a lens of φ/n = −P near the image removes it', async () => {
+  const { BASE, LAM, withFlattener, analyse } = await import('../js/lib/flattener.js');
+  const { paraxial } = await import('../js/lib/raytrace.js');
+  const P = paraxial(BASE, LAM).petzval, e = analyse(BASE).curves.at(-1);
+  assert.ok(Math.abs(e.zp + (e.h * e.h * P) / 2) < 0.01 * Math.abs((e.h * e.h * P) / 2));
+  assert.ok(Math.abs(paraxial(withFlattener(BASE, { k: 1, d: 5, tc: 6 }), LAM).petzval) < 1e-12);
+});
