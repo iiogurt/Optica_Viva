@@ -50,6 +50,8 @@ export const gaussTail = (z) => 0.5 * erfc(z / Math.SQRT2);
 export const snrCCD = (S, D, sr, M = 1) => (S * Math.sqrt(M)) / Math.sqrt(S + D + sr * sr);
 export const snrEM = (S, D, sr, G, F2, M = 1) => (S * Math.sqrt(M)) / Math.sqrt(F2 * (S + D) + (sr / G) ** 2);
 export const snrIdeal = (S, M = 1) => Math.sqrt(S * M);
+// An ordinary CCD taking one exposure as long as all M frames together: read noise paid once.
+export const snrCCDLong = (S, sr, M = 1) => (M * S) / Math.sqrt(M * S + sr * sr);
 
 // Photon counting: a pixel counts 1 in a frame if its output exceeds T (electrons at the output).
 // With Poisson input of mean m = S + c: P(count) = Σ_n Pois(n; m) P(x > T | n), plus read-noise false

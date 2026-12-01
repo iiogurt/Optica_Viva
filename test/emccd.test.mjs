@@ -49,5 +49,10 @@ test('simulated stacks: the linear EMCCD is unbiased with variance F²(S + c)/M;
   const stats = (a) => { const m = a.reduce((x, y) => x + y, 0) / a.length; return [m, a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length]; };
   const [m1, v1] = stats(r.frames[1]); near(m1, S, 0.01, 'linear mean'); near(v1 / ((2 * (S + c)) / M), 1, 0.06, 'linear variance (F² ≈ 2)');
   const [m2] = stats(r.frames[2]); near(m2, S, 0.01, 'photon-counting mean');
+  // photon counting: the variance of the recovered rate matches the error propagation behind snrPC
+  for (const S2 of [0.5, 1]) {
+    const q = simulate({ w, h, peak: S2, M: 200, sr: 10, G, c, k: 5, truth, seed: 9 }), [mq, vq] = stats(q.frames[2]);
+    near(vq / (S2 / snrPC(S2, c, G, 50, 10, 200)) ** 2, 1, 0.12, `photon-counting variance at S = ${S2} (mean ${mq})`);
+  }
   const [m0, v0] = stats(r.frames[0]); near(m0, S, 0.06, 'CCD mean'); near(v0 / ((S + 100) / M), 1, 0.06, 'CCD variance');
 });

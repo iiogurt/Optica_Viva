@@ -965,7 +965,7 @@ An **image slicer** cuts an 8″ field into 8, 16 or 32 strips and lays them end
 **Electron-multiplying CCDs** · `#/emccd`<br>
 <img src="docs/screenshots/emccd.webp" alt="A faint galaxy as a noise-free scene and as stacks of 20 frames from an ordinary CCD, an EMCCD in linear mode and an EMCCD photon counting, with charts of signal-to-noise ratio against light level and of the amplifier's output distribution" width="70%">
 
-**Single photons above the read noise**: a gain register multiplies each electron hundreds of times, so 10 e⁻ of read noise becomes 0.03 e⁻, at the price of an excess-noise factor F² → 2 (Robbins & Hadwen), which the page checks against the exact moments of the multiplication cascade. Frames are simulated photon by photon (Poisson light, Erlang outputs, read noise) for an ordinary CCD, the linear EMCCD and photon counting, whose signal-to-noise ratio is computed exactly from the probability of a count, including coincidences and clock-induced charge.
+**Single photons above the read noise**: a gain register multiplies each electron hundreds of times, so 10 e⁻ of read noise becomes 0.03 e⁻, at the price of an excess-noise factor F² → 2 (Robbins & Hadwen), which the page checks against the exact moments of the multiplication cascade. Frames are simulated photon by photon (Poisson light, Erlang outputs, read noise) for an ordinary CCD, the linear EMCCD and photon counting, whose signal-to-noise ratio follows from the probability of a count (error propagation over many frames), including coincidences and clock-induced charge. The page also shows when an ordinary CCD taking one long exposure wins instead.
 
 </td>
 </tr>
