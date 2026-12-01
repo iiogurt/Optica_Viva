@@ -62,11 +62,12 @@ export default function mount(root, meta) {
       ['Blur at the edge, green light (alone → flattened)', ok ? `${fmt(R.without.rings.at(-1).rms, 2)} → ${fmt(R.with.rings.at(-1).rms, 2)} µm` : '…'],
       ['Blur at the edge, three colours', ok ? `${fmt(R.without.spots.at(-1).rms, 2)} → ${fmt(R.with.spots.at(-1).rms, 2)} µm` : '…'],
       ['Airy disc radius (f/24)', ok ? `${fmt(R.airy, 3)} µm` : '…'],
-      ['Change of plate scale', ok ? `${fmt(100 * R.plate, 2)} %` : '…'],
+      ['Focal length (image size) larger by', ok ? `${fmt(100 * R.plate, 2)} %` : '…'],
       ['Distortion at the edge', ok ? `${fmt(R.with.dist, 2)} %` : '…'],
     ]));
     if (!ok) return;
-    calc.say(t('The telescope\'s sharp image lies on a bowl {s} mm deep at the edge of a field {D} mm across. A flattener of focal length {f} mm, placed {d} mm in front of the sensor, takes the edge blur from <strong>{a} µm</strong> to <strong>{b} µm</strong> in green light (<strong>{c} µm</strong> in blue, green and red together), for a plate scale {p} % larger and {q} % distortion.', { s: fmt(Math.abs(sag), 3), D: fmt(2 * hMax, 3), f: Number.isFinite(Rf) ? fmt(Rf / (n - 1), 3) : '∞', d: st.d, a: fmt(R.without.rings.at(-1).rms, 2), b: fmt(R.with.rings.at(-1).rms, 2), c: fmt(R.with.spots.at(-1).rms, 2), p: fmt(100 * R.plate, 2), q: fmt(R.with.dist, 2) }));
+    if (!st.k) calc.say(t('The telescope\'s sharp image lies on a bowl {s} mm deep at the edge of a field {D} mm across. At strength 0 the flattener is a flat plate, and the edge blur stays <strong>{a} µm</strong> in green light.', { s: fmt(Math.abs(sag), 3), D: fmt(2 * hMax, 3), a: fmt(R.with.rings.at(-1).rms, 2) }));
+    else calc.say(t('The telescope\'s sharp image lies on a bowl {s} mm deep at the edge of a field {D} mm across. A flattener of focal length {f} mm, placed {d} mm in front of the sensor, takes the edge blur from <strong>{a} µm</strong> to <strong>{b} µm</strong> in green light (<strong>{c} µm</strong> in blue, green and red together), for an image {p} % larger and {q} % distortion.', { s: fmt(Math.abs(sag), 3), D: fmt(2 * hMax, 3), f: Number.isFinite(Rf) ? fmt(Rf / (n - 1), 3) : '∞', d: st.d, a: fmt(R.without.rings.at(-1).rms, 2), b: fmt(R.with.rings.at(-1).rms, 2), c: fmt(R.with.spots.at(-1).rms, 2), p: fmt(100 * R.plate, 2), q: fmt(R.with.dist, 2) }));
     calc.set(String.raw`\begin{aligned}
     P &= \sum_k \frac{\phi_k}{n_k n_k'} = ${texNum(P * 1000, 4)}\ \text{m}^{-1}\\
     h &= ${texNum(hMax, 3)}\ \text{mm}\\
@@ -137,18 +138,19 @@ export default function mount(root, meta) {
 <h3>Why a lens at the image is almost free</h3>
 <p>A surface's Seidel sums \(S_I = -A^2 y\,\Delta(u/n)\), \(S_{II} = -A\bar A\,y\,\Delta(u/n)\) and \(S_{III} = -\bar A^2 y\,\Delta(u/n)\) all carry the height \(y\) at which the marginal ray meets it (\(A\), \(\bar A\) are the refraction invariants of the marginal and chief rays), and so does its share of the system's power, \(\phi\,y/y_1\). Only the Petzval term \(S_{IV} = -H^2 c\,(1/n' - 1/n)\) does not. Near the image \(y\) is small but the chief-ray height \(\bar y\) is large, so a lens there changes \(S_{IV}\) freely while the others change in proportion to its distance from the image. Distortion is the exception: \(S_V = (\bar A/A)(S_{III} + S_{IV})\) stays finite as \(y \to 0\), so a flattener always stretches or squeezes the edge of the picture.</p>
 <h3>On the Hubble layout</h3>
-<p>The Ritchey–Chrétien design is free of spherical aberration and coma, but its field is curved, mostly by its Petzval sum. Over \(\pm0.1^\circ\) (a field 200 mm across at f/24) the edge of the best flat focus is blurred to about 3.4 times the Airy radius. A plano-concave flattener a few millimetres in front of the sensor brings the green-light blur well inside the Airy disc. What remains is mostly its own lateral colour, which grows with its distance and with the dispersion of its glass. Its own astigmatism, which also grows with distance, happens to have the opposite sign to the telescope's and cancels part of it. Hubble itself carries no such lens; its instruments have their own correcting optics.</p>
+<p>The Ritchey–Chrétien design is free of spherical aberration and coma, but its field is curved, mostly by its Petzval sum. Over \(\pm0.1^\circ\) (a field 200 mm across at f/24) the edge of the best flat focus is blurred to about 3.4 times the Airy radius. A plano-concave flattener a few millimetres in front of the sensor brings the green-light blur well inside the Airy disc. What remains is mostly its own lateral colour, which grows with its distance and with the dispersion of its glass. Its own astigmatism, which also grows with distance, happens to have the opposite sign to the telescope's and cancels part of it. One colour error does not vanish at the image: because the distortion it adds depends on the glass's index, it differs between colours, so the red and blue images of an edge star stay about 50 µm apart even 2 mm from the sensor. Flatteners do fly on Hubble: in WFPC2, the window sealing each CCD was figured to serve as a field flattener (WFPC2 Instrument Handbook).</p>
 </div><div>
 <h3>In practice</h3>
 <p>A Schmidt camera's image surface is curved the other way, concentric with its mirror, so a lens that flattens it is positive. The Kepler space telescope, a Schmidt with a 16° field, covered each of its CCD modules with a sapphire field-flattening lens, which also carried the bandpass filter (Koch et al. 2010). A flattener close to the image has one more cost: its surfaces are nearly in focus, so dust and scratches on them show in the picture.</p>
 <h3>Approximations</h3>
-<p>The mirrors of the Hubble design as published, traced exactly; a hypothetical plano-concave flattener 6 mm thick, uncoated and in one glass; three wavelengths (F, d, C) for the colour; the sensor placed where the green-light rms blur, averaged over equal areas of the field, is smallest; no central obstruction, diffraction or pixel size in the spots (the Airy circle is drawn for comparison).</p>
+<p>The mirrors of the Hubble design as published, traced exactly; a hypothetical plano-concave flattener and a single flat sensor 200 mm across; 6 mm thick, uncoated and in one glass; three wavelengths (F, d, C) for the colour; the sensor placed where the green-light rms blur, averaged over equal areas of the field, is smallest; no central obstruction, diffraction or pixel size in the spots (the Airy circle is drawn for comparison).</p>
 </div></div>`));
   root.append(references([
     'W. T. Welford, <em>Aberrations of Optical Systems</em>, Adam Hilger (1986): the Petzval sum and the Seidel aberrations.',
     'W. J. Smith, <i>Modern Optical Engineering</i>, 4th ed., McGraw-Hill (2008): field flatteners.',
     'D. J. Schroeder, <i>Astronomical Optics</i>, 2nd ed., Academic Press (2000): Ritchey–Chrétien telescopes and field correctors.',
     'D. G. Koch et al., "Kepler mission design, realized photometric performance, and early science", <i>Astrophys. J. Lett.</i> <b>713</b>, L79–L86 (2010).',
+    'Space Telescope Science Institute, <i>WFPC2 Instrument Handbook</i>, ch. 2: instrument description (the CCD windows as field flatteners).',
     'SCHOTT AG, <i>Optical Glass – Data Sheets</i> (2023).',
   ]));
 

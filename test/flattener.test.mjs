@@ -1,6 +1,6 @@
 // Field flatteners on the Hubble Ritchey–Chrétien layout: the Petzval sum and its surface from traced
 // foci, the flattener that cancels it, a flat plate that changes nothing, distortion against Seidel S_V,
-// and the plate scale against the thin-lens magnification.
+// and the focal-length change against the thin-lens magnification.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE, LAM, flattenerRadius, withFlattener, analyse, bestFlatFocus, flattenerLab } from '../js/lib/flattener.js';
@@ -24,14 +24,14 @@ test('the traced Petzval surface (3 z_s − z_t)/2 sags h²P/2 for the telescope
 
 test('a flat plate (k = 0) changes neither the focal length nor the blur; the flattener cuts the edge blur below the Airy radius', () => {
   const r0 = flattenerLab({ k: 0, d: 10 });
-  near(r0.plate, 0, 1e-12, 'plate scale');
+  near(r0.plate, 0, 1e-12, 'focal length');
   r0.with.rings.forEach((q, i) => near(q.rms, r0.without.rings[i].rms, 0.02 * r0.without.rings[i].rms + 0.05, `ring ${i}`));
   const r1 = flattenerLab({ k: 1, d: 5 });
   assert.ok(r0.without.rings.at(-1).rms > 3 * r1.airy, 'telescope alone: edge blur several Airy radii');
   assert.ok(r1.with.rings.at(-1).rms < r1.airy / 2, `flattened (green): ${r1.with.rings.at(-1).rms}`);
 });
 
-test('the distortion it adds matches Seidel S_V and hardly depends on the distance; the plate scale follows the thin-lens magnification', () => {
+test('the distortion it adds matches Seidel S_V and hardly depends on the distance; the focal length follows the thin-lens magnification', () => {
   for (const d of [3, 10, 30]) {
     const L = withFlattener(BASE, { k: 1, d, tc: 6 }), par = paraxial(L, LAM);
     // third-order distortion S_V/(2 n′u′) over the image height (u′ of the marginal ray), checked at
@@ -41,7 +41,7 @@ test('the distortion it adds matches Seidel S_V and hardly depends on the distan
     near(tr, pred, 0.04 * Math.abs(pred), `d = ${d}: traced ${tr} % against Seidel ${pred} %`);
     // a thin lens of focal length f_F a distance s in front of the image magnifies it by f_F/(f_F + s) (a converging beam: a virtual object)
     const fF = flattenerRadius(BASE, 1) / (index('N-BK7', LAM) - 1), s0 = d + 6, m = fF / (fF + s0);
-    near(par.efl / paraxial(BASE, LAM).efl, m, 0.004, `d = ${d}: plate scale`);
+    near(par.efl / paraxial(BASE, LAM).efl, m, 0.004, `d = ${d}: focal length`);
   }
 });
 

@@ -157,6 +157,7 @@ export const LAB_REFS = {
     "W. J. Smith, <i>Modern Optical Engineering</i>, 4th ed., McGraw-Hill (2008): field flatteners.",
     "D. J. Schroeder, <i>Astronomical Optics</i>, 2nd ed., Academic Press (2000): Ritchey–Chrétien telescopes and field correctors.",
     "D. G. Koch et al., \"Kepler mission design, realized photometric performance, and early science\", <i>Astrophys. J. Lett.</i> <b>713</b>, L79–L86 (2010).",
+    "Space Telescope Science Institute, <i>WFPC2 Instrument Handbook</i>, ch. 2: instrument description (the CCD windows as field flatteners).",
     "SCHOTT AG, <i>Optical Glass – Data Sheets</i> (2023)."
   ],
   "foundations": [

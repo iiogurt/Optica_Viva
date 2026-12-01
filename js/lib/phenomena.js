@@ -325,7 +325,7 @@ export const GROUPS = [
       [N_('Constant-aperture zooms'), 'zoom', 'pv', N_('With the aperture stop in the fixed rear group, the entrance pupil grows with the focal length and the f-number stays the same; the front lens must be as wide as the pupil at the long end.'), r`D_\text{EP}=M\,D_\text{stop},\ \ N=\frac{f_4}{D_\text{stop}}`],
       [N_('Tolerancing & yield'), 'raytracer', 'pvs', N_('Statistical sensitivity of performance to fabrication and assembly errors.'), r`\sigma_\text{perf}^2=\sum_i\left(\frac{\partial M}{\partial x_i}\right)^2\sigma_{x_i}^2`],
       [N_('Merit function & optimisation'), 'raytracer', 'pvs', N_('Lens design minimises a weighted sum of squared aberrations, usually by damped least squares.'), r`\Phi=\sum_iw_if_i^2,\ \ (\mathbf J^\mathsf T\mathbf J+\mu\mathbf I)\,\delta\mathbf x=-\mathbf J^\mathsf T\mathbf f`],
-      [N_('Field flatteners'), 'flattener', 'ps', N_('A negative lens near the image cancels Petzval curvature with almost no effect on power or the other aberrations.'), r`\sum_k\frac{\phi_k}{n_k}=0`],
+      [N_('Field flatteners'), 'flattener', 'ps', N_('A lens near the image cancels the Petzval curvature with little effect on focus, spherical aberration, coma or astigmatism, though it adds distortion.'), r`\sum_k\frac{\phi_k}{n_k}=0`],
     ],
   },
   {

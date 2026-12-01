@@ -3,9 +3,9 @@
 // i.e. to its distance from the image), while its Petzval contribution φ/n does not depend on where it
 // stands: a lens there of the right power cancels the Petzval curvature of the rest (negative here,
 // because this telescope's Petzval sum is positive). It adds distortion S_V = (Ā/A)·S_IV whatever its
-// distance. The system: a hypothetical flattener on the Hubble Ritchey–Chrétien layout (aplanatic, its
-// field curved mostly by the Petzval sum) over a wide field of ±0.1°, traced exactly with
-// js/lib/raytrace.js. (Hubble itself carries no such lens.)
+// distance. The system: a hypothetical flattener and flat sensor on the Hubble Ritchey–Chrétien layout
+// (aplanatic, its field curved mostly by the Petzval sum) over ±0.1°, traced exactly with
+// js/lib/raytrace.js.
 import { LENSES, trace, paraxial, aimRay, toPlane, fieldCurves, seidel } from './raytrace.js';
 import { index } from './glass.js';
 

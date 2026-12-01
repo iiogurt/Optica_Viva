@@ -824,7 +824,7 @@ Candidates, in order of how much the third dimension adds:
 
 ### v1.94 Field flatteners
 
-- [x] **P3 · M** **Field flatteners** (`#/flattener`): the Petzval sum and a lens near the image that cancels it, traced exactly on the Hubble Ritchey–Chrétien layout over ±0.1°: spot diagrams on a flat sensor, field curves, and the distortion, plate scale and lateral colour it costs. *Next candidates from the catalogue: polarisation aberrations, floating elements, the sensor entries (blooming, EMCCDs, back-side illumination, time-delay integration).*
+- [x] **P3 · M** **Field flatteners** (`#/flattener`): the Petzval sum and a lens near the image that cancels it, traced exactly on the Hubble Ritchey–Chrétien layout over ±0.1°: spot diagrams on a flat sensor, field curves, and the distortion, focal-length change and lateral colour it costs. *Next candidates from the catalogue: polarisation aberrations, floating elements, the sensor entries (blooming, EMCCDs, back-side illumination, time-delay integration).*
 
 ### v2.0 Learning platform
 
