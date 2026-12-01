@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.99.0] - 2026-12-01
+
 ### Added
 - **New laboratory: Blooming & smear** (`#/bloom`). What a CCD does with more light than a pixel holds, and with light that arrives while its charge is moving:
   - **The model:** charge-conserving blooming along the column; frame-transfer smear, (t_tr/N) times the column's light; interline leakage smear.
@@ -1372,7 +1374,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.98.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.99.0...HEAD
+[1.99.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.98.0...v1.99.0
 [1.98.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.97.0...v1.98.0
 [1.97.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.96.0...v1.97.0
 [1.96.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.95.0...v1.96.0
