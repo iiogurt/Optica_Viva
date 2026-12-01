@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Ninety-one interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Ninety-two interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -992,6 +992,16 @@ An **image slicer** cuts an 8″ field into 8, 16 or 32 strips and lays them end
 <tr>
 <td valign="top" colspan="2">
 
+**Pointing jitter** · `#/jitter`<br>
+<img src="docs/screenshots/jitter.webp" alt="A star's diffraction pattern without and with pointing jitter on a log scale and a close double star, with charts of the Strehl ratio against jitter and of encircled energy" width="70%">
+
+**How a telescope's wobble blurs its stars**: the long-exposure image is the PSF convolved with the pointing positions, here random Gaussian jitter, a vibration (arcsine distribution) and a drift, computed by FFT. The Strehl ratio agrees with an independent radial integral to 10⁻³, and with the rule 1/(1 + π²σ²/2) (σ in λ/D) to 0.5 % up to 0.2 λ/D. JWST's measured jitter of about 1 mas per axis (Rigby et al. 2023) costs 0.1 % of the peak at 2 µm; Hubble's 8 mas rms in reduced-gyro mode costs about 14 % at 550 nm if it is per axis, 7 % if radial.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
 **Atmospheric dispersion & ADC** · `#/adc`<br>
 <img src="docs/screenshots/adc.webp" alt="A star smeared into a vertical spectrum by atmospheric dispersion and corrected by an ADC" width="70%">
 
@@ -1291,6 +1301,7 @@ Optica_Viva/
 │   ├── app.js                 Laboratory registry, hash router, navigation, interface language
 │   ├── locales/               Interface translations (de, fr, es), keyed by the English text
 │   ├── lib/                   Numerical core (pure functions, no DOM unless noted)
+│   │   ├── jitter.js          Pointing jitter: Airy ⊛ (track ⊛ Gaussian) by FFT, Strehl by radial integral, encircled energy, double star
 │   │   ├── emccd.js           Electron-multiplying CCDs: register gain and excess noise, Erlang outputs, photon counting, simulated stacks
 │   │   ├── detectors.js       Up-the-ramp slopes and jump detection, IPC, CTI trails, persistence
 │   │   ├── eye.js             Le Grand schematic eye, ocular chromatic aberration, retinal MTF vs pupil, CoC from acuity
@@ -1659,6 +1670,7 @@ The numerical core was checked against published or analytically known values. E
 | EMCCD: gain register and photon counting | F² = 2(G−1)G^{−(N+1)/N} + 1/G equals the exact stage-by-stage moments to 10⁻¹² (1.975 at G = 300, N = 512); Monte-Carlo register: mean and F² within 3 % and 6 %; Erlang output normalised with mean nG, tail exact; photon-counting SNR → √(MS e^{−T/G}) at low light; simulated linear stack unbiased with variance F²(S + c)/M | Robbins & Hadwen 2003; Basden, Haniff & Mackay 2003 |
 | Exposure metering (K = 12.5, C = 250) | Reflected and incident readings agree for a matte reflectance πK/C = 15.71 % at every illuminance; f/16 at 1/S equals the incident reading under 256C = 64,000 lx at every ISO; the rendering puts the meter grey at linear 0.18; a spot reading on a face of reflectance 0.3 is log₂(0.3/0.157) = 0.93 EV off the incident reading | ISO 2720:1974; Kodak E-4046 |
 | 3:2 pulldown and display cadences | Cadence 3,2,3,2 (2.5 refreshes per frame), two of five interlaced frames mixed; NTSC 24000/1001 and 60000/1001; PAL speed-up 1/24 and 12 log₂(25/24) = 0.7067 semitone; tracked holds v·3/60 and v·2/60, double-flash images v/48 apart, 60p hold v/60; retinal profiles normalised | Poynton 2012 |
+| Pointing jitter: Airy ⊛ Gaussian (σ in λ/D) | Encircled energy within 1.22 λ/D = 83.8 %; Strehl by FFT = radial integral to 2·10⁻³ (ε = 0 and 0.33); small-jitter slope π²/2; 1/(1 + π²σ²/2) within 0.5 % at 0.2 λ/D, 11 % high at 1 λ/D; drift and vibration peaks = 1-D averages of the Airy pattern | Born & Wolf §8.5; Olivier et al. 1993 |
 | Lens hood: 50 mm f/2 on full frame, hood base 3.4 mm beyond the beam, 10° flare | longest round hood (R₀ − a)/(tan θ_diag − tan β) = 13.4 mm, from the traced limit to 1 %, corners clear just below it and cut above; lit share of a cylinder's front glass within 4·10⁻³ of the circle-overlap closed form; the 40 mm petal hood clears every frame point and shades better than the round hood that fits | geometry |
 | Aspheres & sine condition: f = 100 mm, f/2.5 singlets | plano-hyperbolic (k = −n²): spherical aberration < 10⁻⁹ mm, OSC 0.0561 at the rim = traced sagittal coma ÷ image height to 2·10⁻⁴; bent one-conic aplanat: LA within ±15 µm, OSC < 10⁻⁴, shape factor 0.805 (thin-lens coma-free 0.828); flat-first sphere's coma within 15 % of the hyperbola's; plano-convex: LA −4.53 mm (−18.6 mm flat side first); aplanatic points of a sphere: image at −nR to 10⁻⁹, n sin u / sin u′ = n² | Abbe (1873); Conrady (1929) |
 | Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
@@ -1729,6 +1741,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Electron-multiplying CCDs | Erlang outputs for every number of input electrons; equal quantum efficiency for all cameras; no dark current; read noise neglected for outputs of one or more electrons in photon counting | No charge-transfer inefficiency, saturation or gain ageing; one register of 512 stages |
 | Exposure metering | Matte surfaces in illustrative scenes; meters averaging luminance linearly (Gaussian centre weighting, a 3 % spot); a JPEG-like rendering with the metered grey at sRGB 118 | No evaluative (multi-zone) metering, flare or vignetting; scene reflectances and lighting are chosen, not measured |
 | Frame-rate conversion | Perfect smooth pursuit; box-shaped camera exposure; ideal hold (or half-refresh flash for the projector); the retina integrated over one cadence cycle | No temporal response of the eye, display response time or motion interpolation; the NTSC 0.1 % slow-down is not in the pictures |
+| Pointing jitter | Circular apertures (JWST's segments approximated by a circle); one wavelength; exposures long enough to average the motion; a 256² grid of 0.06 λ/D | No short-exposure freezing, no jitter spectrum or guiding loop, no detector pixels |
 | Lens hoods | Straight rays; the lens reduced to its front glass and entrance pupil; flare represented by the lit share of the front glass | No light scattered inside the hood, no ghost tracing through the lens (see the flare laboratory) |
 | Aspheres & the sine condition | One wavelength, exact geometrical rays, Airy disc for scale only; the aplanat is solved for the page | No diffraction in the spot diagrams, no manufacturing tolerances |
 | Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |
