@@ -317,7 +317,7 @@ export const GROUPS = [
       [N_('Double-Gauss symmetry'), 'raytracer', 'pv', N_('Near-symmetric layouts cancel odd aberrations (coma, distortion, lateral colour).'), r`W_{131},W_{311},\Delta m(\lambda)\to0`],
       [N_('Bending & shape factor'), 'raytracer', 'p', N_('Lens shape at fixed power controls spherical aberration and coma.'), r`q=\frac{R_2+R_1}{R_2-R_1}`],
       [N_('ED & fluorite elements'), 'chromatic', 'ps', N_('Anomalous partial dispersion enables apochromatic correction.'), r`\Delta P_{g,F}>0`],
-      [N_('Floating elements'), null, 'p', N_('Groups move differently when focusing to keep aberrations corrected at close range.'), r`W(s)\approx\text{const}`],
+      [N_('Floating elements'), 'floating', 'p', N_('Groups move differently when focusing to keep aberrations corrected at close range.'), r`W(s)\approx\text{const}`],
       [N_('Thermal focus shift'), 'thermal', 'ps', N_('Index and housing expand with temperature.'), r`\frac{df}{dT}=-f\left(\frac{dn/dT}{n-1}-\alpha\right)`],
       [N_('Athermal chart'), 'thermal', 'ps', N_('On a chart of each glass\'s thermal power coefficient against its dispersion, an achromat whose line meets −α of its barrel at zero dispersion stays in focus at every temperature.'), r`\frac{\omega_2\gamma_1-\omega_1\gamma_2}{\omega_2-\omega_1}=-\alpha_h`],
       [N_('Anamorphic lenses'), 'cinema', 'v', N_('Cylindrical optics squeeze the image; oval bokeh and horizontal streak flares.'), r`f_x\neq f_y,\ \text{squeeze}=f_y/f_x`],

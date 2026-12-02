@@ -177,6 +177,12 @@ export const LAB_REFS = {
     "Space Telescope Science Institute, <i>WFPC2 Instrument Handbook</i>, ch. 2: instrument description (the CCD windows as field flatteners).",
     "SCHOTT AG, <i>Optical Glass – Data Sheets</i> (2023)."
   ],
+  "floating": [
+    "Y. Horikawa, T. Imai &amp; Y. Ogata (Olympus), \"Lens system having aberrations corrected at near distance focusing\", US patent 4,747,677 (1988).",
+    "H. Ogawa &amp; T. Matsushita (Canon), \"Photographic lens of improved near distance performance\", US patent 4,871,243 (1989).",
+    "K. Ohshita, \"NIKKOR – The Thousand and One Nights No. 14\", Nikon Corporation: the NIKKOR-N Auto 24mm f/2.8 of 1967.",
+    "S. Chee, J. Ryu &amp; H. Choi, \"New optical design method of floating type collimator for microscopic camera inspection\", <i>Appl. Sci.</i> <b>11</b>, 6203 (2021)."
+  ],
   "foundations": [
     "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999): eikonal, diffraction theory, Nijboer–Zernike theory.",
     "J. W. Goodman, <i>Introduction to Fourier Optics</i>, 4th ed., W. H. Freeman (2017): PSF/OTF, coherent vs incoherent imaging.",

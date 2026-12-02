@@ -1113,3 +1113,9 @@ test('Polarisation aberrations: a 45° aluminium fold in an f/8 beam separates t
   const R = polabPSF('fold', { N: 8, metal: [2.80, 8.45], lam: 800 }, { m: 96, n: 512 });
   near((R.cenY[1] - R.cenX[1]) * (0.8e-6 / 2.4) * 206264.8e3, 0.625, 0.03, 'shear (mas)');
 });
+
+test('Floating elements: the Double-Gauss at 1:5 blurs 45 µm rms when moved as a whole, 10 µm with its floating doublet (7 µm at infinity)', async () => {
+  const { focusState } = await import('../js/lib/floating.js');
+  near(focusState('unit', 0.2).rmsTot * 1000, 44.6, 1.5, 'unit focusing');
+  near(focusState('float', 0.2).rmsTot * 1000, 10.3, 0.5, 'floating');
+});
