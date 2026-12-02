@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Ninety-four interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Ninety-five interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -1022,6 +1022,16 @@ An **image slicer** cuts an 8″ field into 8, 16 or 32 strips and lays them end
 <tr>
 <td valign="top" colspan="2">
 
+**Polarisation aberrations** · `#/polab`<br>
+<img src="docs/screenshots/polab.webp" alt="The image of a star through a fast singlet, the Maltese cross of light leaking through its pupil between crossed polarisers, the four-lobed cross-polarised ghost image and its retardance map, with charts of the crossed light against f-number and of retardance and diattenuation across the pupil" width="70%">
+
+**The Jones pupil, ray by ray**: an uncoated or coated f/1.5–f/8 singlet on axis (diag(τp, τs) turned to each pupil azimuth: a Maltese cross between crossed polarisers, leak ∝ 1/N⁴) and a bare aluminium, silver or gold fold mirror in a converging beam (each ray's own angle and plane of incidence, referred to a perfect conductor), optionally with the focusing cone's own turn of the field. Fourier transforms give the x image and its cross-polarised ghost; the fold separates the x and y images, reproducing Breckinridge et al. (2015).
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
 **Atmospheric dispersion & ADC** · `#/adc`<br>
 <img src="docs/screenshots/adc.webp" alt="A star smeared into a vertical spectrum by atmospheric dispersion and corrected by an ADC" width="70%">
 
@@ -1321,6 +1331,7 @@ Optica_Viva/
 │   ├── app.js                 Laboratory registry, hash router, navigation, interface language
 │   ├── locales/               Interface translations (de, fr, es), keyed by the English text
 │   ├── lib/                   Numerical core (pure functions, no DOM unless noted)
+│   │   ├── polab.js           Polarisation aberrations: oblique complex Fresnel with coatings, Jones pupils of a singlet and a fold mirror, ghost PSFs
 │   │   ├── bsi.js             Back-side illumination: absorbing transfer matrix, depth profile, incoherent limit, fringes, microlens collection
 │   │   ├── sidata.js          Green (2008) optical constants of silicon at 300 K, 300–1200 nm
 │   │   ├── bloom.js           Blooming and smear: charge-conserving column spill, frame-transfer and interline smear, sensor types
@@ -1696,6 +1707,7 @@ The numerical core was checked against published or analytically known values. E
 | Pointing jitter: Airy ⊛ Gaussian (σ in λ/D) | Encircled energy within 1.22 λ/D = 83.8 %; Strehl by FFT = radial integral to 2·10⁻³ (ε = 0 and 0.33); small-jitter slope π²/2; 1/(1 + π²σ²/2) within 0.5 % at 0.2 λ/D, 11 % high at 1 λ/D; drift and vibration peaks = 1-D averages of the Airy pattern | Born & Wolf §8.5; Olivier et al. 1993 |
 | Blooming & smear | Blooming conserves charge and fills ⌊Q/Q_FW⌋ pixels (37 for 37,400 e⁻ in a 1,000 e⁻ well); overflow off the column ends is counted; frame-transfer smear = (t_tr/N)·(column sum − own pixel) exactly; the CCD frame totals light plus smear; anti-blooming, interline and CMOS never exceed the full well | Janesick 2001; Holst & Lomheim 2011 |
 | Back-side illumination: absorbing transfer matrix on Green (2008) silicon | R + T + ΣA = 1 to 10⁻¹²; equals the lossless thin-film code when k = 0; bare-silicon Fresnel |(1 − ñ)/(1 + ñ)|²; Beer–Lambert in an index-matched slab; the depth profile integrates to the layer's absorptance; α within 0.5 % of Green's table (1/α = 1.56 µm at 550 nm); quarter-wave coating ((n_Si − n²)/(n_Si + n²))²; fringes Δλ = λ²/2nd (0.70 nm at 1000 nm for 200 µm, as Groom et al. 2017 state) and period λ/2n in thickness; band average over 20 fringes = incoherent sum within 0.005 |
+| Polarisation aberrations: Jones pupils of a singlet and a fold mirror | Oblique Fresnel = `thinfilm.js` (uncoated and coated) and `bsi.js` (metal) to 10⁻¹²; perfect conductor gives J = 1; singlet angles = the 3-D trace; leak ½(τp − τs) sin 2φ, none along the axes, ∝ 1/N⁴; ghost energy = pupil mean of \|J_yx\|² (Parseval); fold leak = \|1 − r_p/r_s\|²/(16 N² tan² β) within 3 %; Breckinridge et al. 2015 (f/8, 45° Al at 800 nm): retardance 0.150 rad (0.151), diattenuation 0.049 (0.050), x–y image shear 0.615 mas (0.625), ghost peak 1.2·10⁻⁵ (about 10⁻⁵), x image 10 % brighter (9 %) |
 | Lens hood: 50 mm f/2 on full frame, hood base 3.4 mm beyond the beam, 10° flare | longest round hood (R₀ − a)/(tan θ_diag − tan β) = 13.4 mm, from the traced limit to 1 %, corners clear just below it and cut above; lit share of a cylinder's front glass within 4·10⁻³ of the circle-overlap closed form; the 40 mm petal hood clears every frame point and shades better than the round hood that fits | geometry |
 | Aspheres & sine condition: f = 100 mm, f/2.5 singlets | plano-hyperbolic (k = −n²): spherical aberration < 10⁻⁹ mm, OSC 0.0561 at the rim = traced sagittal coma ÷ image height to 2·10⁻⁴; bent one-conic aplanat: LA within ±15 µm, OSC < 10⁻⁴, shape factor 0.805 (thin-lens coma-free 0.828); flat-first sphere's coma within 15 % of the hyperbola's; plano-convex: LA −4.53 mm (−18.6 mm flat side first); aplanatic points of a sphere: image at −nR to 10⁻⁹, n sin u / sin u′ = n² | Abbe (1873); Conrady (1929) |
 | Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
@@ -1769,6 +1781,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Pointing jitter | Circular apertures (JWST's segments approximated by a circle); one wavelength; exposures long enough to average the motion; a 256² grid of 0.06 λ/D | No short-exposure freezing, no jitter spectrum or guiding loop, no detector pixels |
 | Blooming & smear | Spill only along the column, alternately up and down; uniform transfer; leakage smear a fixed fraction; Gaussian stars; no noise | No sideways or serial-register blooming, no shutter timing, no charge-transfer inefficiency |
 | Back-side illumination | Normal incidence; Green's 300 K constants; every charge freed in the collecting depth counted; the oxide stack of a front-illuminated pixel as two incoherent surfaces; an invented smooth thickness map; a geometric square spot for the microlens | No colour filters, diffusion or recombination in the bulk, oblique-incidence optics in the silicon, deep trench isolation or microlens shift; real colour pixels reach 50–60 % |
+| Polarisation aberrations | A star on the axis at 550 nm; the singlet's scalar aberrations left out, ideal-lens focusing angles; bare metals; transverse field components only | No oxide or overcoat on the metals, no stress birefringence, no off-axis field, no longitudinal field of very fast cones |
 | Lens hoods | Straight rays; the lens reduced to its front glass and entrance pupil; flare represented by the lit share of the front glass | No light scattered inside the hood, no ghost tracing through the lens (see the flare laboratory) |
 | Aspheres & the sine condition | One wavelength, exact geometrical rays, Airy disc for scale only; the aplanat is solved for the page | No diffraction in the spot diagrams, no manufacturing tolerances |
 | Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |

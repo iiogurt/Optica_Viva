@@ -172,7 +172,7 @@ export const GROUPS = [
       [N_('Sky polarisation'), 'polarisation', 'p', N_('Rayleigh-scattered skylight is polarised most strongly 90° from the Sun.'), r`P(\Theta)=\frac{\sin^2\Theta}{1+\cos^2\Theta}`],
       [N_('Birefringence'), 'polarisation', 'p', N_('Two refractive indices split rays; used in OLPFs and waveplates.'), r`d=t\,\frac{n_e^2-n_o^2}{2n_en_o}`],
       [N_('Stress birefringence'), 'polarisation', 'ps', N_('Mechanical stress makes glass birefringent, degrading imaging and polarimetry.'), r`\Delta n=K\sigma`],
-      [N_('Polarisation aberrations'), null, 's', N_('Coatings and fold mirrors introduce retardance that distorts the PSF for each polarisation.'), r`\mathbf J(\rho,\theta)\ \text{(Jones pupil)}`],
+      [N_('Polarisation aberrations'), 'polab', 's', N_('Coatings and fold mirrors introduce retardance that distorts the PSF for each polarisation.'), r`\mathbf J(\rho,\theta)\ \text{(Jones pupil)}`],
       [N_('Fresnel equations'), 'polarisation', 'pvs', N_('Reflection coefficients for s and p polarisation; their difference makes reflected glare polarised and gives Brewster\'s angle.'), r`r_s=\frac{n_1\cos\theta_i-n_2\cos\theta_t}{n_1\cos\theta_i+n_2\cos\theta_t}`],
       [N_('Stokes parameters & Mueller matrices'), 'polarisation', 'ps', N_('Four measurable intensities describe any partially polarised beam; each optical element is a 4 × 4 matrix acting on them.'), r`\mathbf S'=\mathbf M\mathbf S,\ \ \mathrm{DoLP}=\frac{\sqrt{Q^2+U^2}}{I}`],
       [N_('Waveplates & retardance'), 'waveplates', 'ps', N_('A birefringent plate delays one polarisation; a quarter-wave plate turns linear into circular polarisation.'), r`\Gamma=\frac{2\pi}{\lambda}\,\Delta n\,t`],
