@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.101.0] - 2026-12-02
+
 ### Added
 - **New laboratory: Polarisation aberrations** (`#/polab`). Why a perfect lens or mirror is still imperfect for polarised light:
   - **The model:** each ray traced with oblique, complex Fresnel coefficients (optionally through a coating), its Jones matrix referred to an ideal system; a fast singlet on axis and a bare aluminium, silver or gold fold mirror in a converging beam (constants at 550 nm from Rakić 1995 and Johnson & Christy 1972, via refractiveindex.info, CC0); optionally the focusing cone's own turn of the field (Richards & Wolf).
@@ -1390,7 +1392,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.100.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.101.0...HEAD
+[1.101.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.100.0...v1.101.0
 [1.100.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.99.0...v1.100.0
 [1.99.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.98.0...v1.99.0
 [1.98.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.97.0...v1.98.0
