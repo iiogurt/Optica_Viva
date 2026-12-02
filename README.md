@@ -6,7 +6,7 @@
 
 **A living laboratory of the optics behind photography, cinematography and space telescopes.**
 
-Ninety-three interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
+Ninety-four interactive laboratories, nine missions, a physics primer and a catalogue of 258 phenomena.
 Everything is computed from first principles, live in your browser.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-iiogurt.github.io%2FOptica__Viva-ffb547?logo=githubpages&logoColor=white)](https://iiogurt.github.io/Optica_Viva/)
@@ -1012,6 +1012,16 @@ An **image slicer** cuts an 8″ field into 8, 16 or 32 strips and lays them end
 <tr>
 <td valign="top" colspan="2">
 
+**Back-side illumination** · `#/bsi`<br>
+<img src="docs/screenshots/bsi.webp" alt="Two back-illuminated pixels in cross-section with 850 nm light absorbed in standing-wave bands through the thin silicon, a flat field showing interference rings from the chip's thickness variations, and charts of quantum efficiency against wavelength for three sensors and of where the light lands against its angle" width="70%">
+
+**Front- against back-illuminated pixels**, with Green's (2008) silicon constants: a coherent transfer matrix of absorbing layers gives the surface reflection (with or without a quarter-wave coating), the light lost in a dead layer at the back surface, the absorbed fraction and its depth profile; thin silicon fringes in the near infrared (Δλ = λ²/2nd), drawn as rings on a flat field, and a wide band averages them to the incoherent sum. A geometric microlens model shows a front-illuminated pixel losing its light to the metal at a slant while a back-illuminated one keeps it, then spills into its neighbour.
+
+</td>
+</tr>
+<tr>
+<td valign="top" colspan="2">
+
 **Atmospheric dispersion & ADC** · `#/adc`<br>
 <img src="docs/screenshots/adc.webp" alt="A star smeared into a vertical spectrum by atmospheric dispersion and corrected by an ADC" width="70%">
 
@@ -1311,6 +1321,8 @@ Optica_Viva/
 │   ├── app.js                 Laboratory registry, hash router, navigation, interface language
 │   ├── locales/               Interface translations (de, fr, es), keyed by the English text
 │   ├── lib/                   Numerical core (pure functions, no DOM unless noted)
+│   │   ├── bsi.js             Back-side illumination: absorbing transfer matrix, depth profile, incoherent limit, fringes, microlens collection
+│   │   ├── sidata.js          Green (2008) optical constants of silicon at 300 K, 300–1200 nm
 │   │   ├── bloom.js           Blooming and smear: charge-conserving column spill, frame-transfer and interline smear, sensor types
 │   │   ├── jitter.js          Pointing jitter: Airy ⊛ (track ⊛ Gaussian) by FFT, Strehl by radial integral, encircled energy, double star
 │   │   ├── emccd.js           Electron-multiplying CCDs: register gain and excess noise, Erlang outputs, photon counting, simulated stacks
@@ -1683,6 +1695,7 @@ The numerical core was checked against published or analytically known values. E
 | 3:2 pulldown and display cadences | Cadence 3,2,3,2 (2.5 refreshes per frame), two of five interlaced frames mixed; NTSC 24000/1001 and 60000/1001; PAL speed-up 1/24 and 12 log₂(25/24) = 0.7067 semitone; tracked holds v·3/60 and v·2/60, double-flash images v/48 apart, 60p hold v/60; retinal profiles normalised | Poynton 2012 |
 | Pointing jitter: Airy ⊛ Gaussian (σ in λ/D) | Encircled energy within 1.22 λ/D = 83.8 %; Strehl by FFT = radial integral to 2·10⁻³ (ε = 0 and 0.33); small-jitter slope π²/2; 1/(1 + π²σ²/2) within 0.5 % at 0.2 λ/D, 11 % high at 1 λ/D; drift and vibration peaks = 1-D averages of the Airy pattern | Born & Wolf §8.5; Olivier et al. 1993 |
 | Blooming & smear | Blooming conserves charge and fills ⌊Q/Q_FW⌋ pixels (37 for 37,400 e⁻ in a 1,000 e⁻ well); overflow off the column ends is counted; frame-transfer smear = (t_tr/N)·(column sum − own pixel) exactly; the CCD frame totals light plus smear; anti-blooming, interline and CMOS never exceed the full well | Janesick 2001; Holst & Lomheim 2011 |
+| Back-side illumination: absorbing transfer matrix on Green (2008) silicon | R + T + ΣA = 1 to 10⁻¹²; equals the lossless thin-film code when k = 0; bare-silicon Fresnel |(1 − ñ)/(1 + ñ)|²; Beer–Lambert in an index-matched slab; the depth profile integrates to the layer's absorptance; α within 0.5 % of Green's table (1/α = 1.56 µm at 550 nm); quarter-wave coating ((n_Si − n²)/(n_Si + n²))²; fringes Δλ = λ²/2nd (0.70 nm at 1000 nm for 200 µm, as Groom et al. 2017 state) and period λ/2n in thickness; band average over 20 fringes = incoherent sum within 0.005 |
 | Lens hood: 50 mm f/2 on full frame, hood base 3.4 mm beyond the beam, 10° flare | longest round hood (R₀ − a)/(tan θ_diag − tan β) = 13.4 mm, from the traced limit to 1 %, corners clear just below it and cut above; lit share of a cylinder's front glass within 4·10⁻³ of the circle-overlap closed form; the 40 mm petal hood clears every frame point and shades better than the round hood that fits | geometry |
 | Aspheres & sine condition: f = 100 mm, f/2.5 singlets | plano-hyperbolic (k = −n²): spherical aberration < 10⁻⁹ mm, OSC 0.0561 at the rim = traced sagittal coma ÷ image height to 2·10⁻⁴; bent one-conic aplanat: LA within ±15 µm, OSC < 10⁻⁴, shape factor 0.805 (thin-lens coma-free 0.828); flat-first sphere's coma within 15 % of the hyperbola's; plano-convex: LA −4.53 mm (−18.6 mm flat side first); aplanatic points of a sphere: image at −nR to 10⁻⁹, n sin u / sin u′ = n² | Abbe (1873); Conrady (1929) |
 | Waveplates: quartz and MgF₂ at 589 nm; zero-order and achromatic quarter-wave plates | n_o/n_e 1.5442/1.5533 (quartz), 1.3777/1.3895 (MgF₂); a zero-order quartz plate for 550 nm is 15.0 µm; the quartz + MgF₂ achromat stays within 0.03 waves of ¼ from 420 to 680 nm; polariser + λ/4 gives |S₃| = 1; mirror leak cos²Γ; beam splitter Rp at 0°, Rs at 90° behind a linear filter, (Rs + Rp)/2 behind a circular one; Rp = Rs² at 45° | Ghosh (1999), Dodge (1984); Jones (1941) |
@@ -1755,6 +1768,7 @@ Every page states its model's assumptions. The main simplifications are:
 | Frame-rate conversion | Perfect smooth pursuit; box-shaped camera exposure; ideal hold (or half-refresh flash for the projector); the retina integrated over one cadence cycle | No temporal response of the eye, display response time or motion interpolation; the NTSC 0.1 % slow-down is not in the pictures |
 | Pointing jitter | Circular apertures (JWST's segments approximated by a circle); one wavelength; exposures long enough to average the motion; a 256² grid of 0.06 λ/D | No short-exposure freezing, no jitter spectrum or guiding loop, no detector pixels |
 | Blooming & smear | Spill only along the column, alternately up and down; uniform transfer; leakage smear a fixed fraction; Gaussian stars; no noise | No sideways or serial-register blooming, no shutter timing, no charge-transfer inefficiency |
+| Back-side illumination | Normal incidence; Green's 300 K constants; every charge freed in the collecting depth counted; the oxide stack of a front-illuminated pixel as two incoherent surfaces; an invented smooth thickness map; a geometric square spot for the microlens | No colour filters, diffusion or recombination in the bulk, oblique-incidence optics in the silicon, deep trench isolation or microlens shift; real colour pixels reach 50–60 % |
 | Lens hoods | Straight rays; the lens reduced to its front glass and entrance pupil; flare represented by the lit share of the front glass | No light scattered inside the hood, no ghost tracing through the lens (see the flare laboratory) |
 | Aspheres & the sine condition | One wavelength, exact geometrical rays, Airy disc for scale only; the aplanat is solved for the page | No diffraction in the spot diagrams, no manufacturing tolerances |
 | Waveplates & circular polarisers | Ideal polarisers, normal incidence, no reflections inside the plates, a bare-glass beam splitter, room temperature | No angle or temperature dependence of retardance, no real AF-module coatings |

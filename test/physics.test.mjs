@@ -1101,3 +1101,9 @@ test('CCD blooming: 37,400 e⁻ in one pixel with a 1,000 e⁻ full well fill 37
   const img = new Float64Array(101); img[50] = 37400; bloom(img, 1, 101, 1000);
   assert.ok(img.filter((v) => v >= 1000 - 1e-9).length === 37 && Math.abs(img.reduce((a, b) => a + b, 0) - 37400) < 1e-9);
 });
+
+test('Back-side illumination: silicon absorbs 550 nm within 1.56 µm (Green 2008), and 200 µm of it fringes every 0.70 nm at 1000 nm', async () => {
+  const { alphaSi, fringeSpacing } = await import('../js/lib/bsi.js');
+  near(1e4 / alphaSi(550), 1.565, 0.005, 'absorption length at 550 nm (µm)');
+  near(fringeSpacing(1000, 200000), 0.70, 0.01, 'fringe spacing (nm)');
+});
