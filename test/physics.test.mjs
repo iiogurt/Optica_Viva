@@ -1107,3 +1107,9 @@ test('Back-side illumination: silicon absorbs 550 nm within 1.56 µm (Green 2008
   near(1e4 / alphaSi(550), 1.565, 0.005, 'absorption length at 550 nm (µm)');
   near(fringeSpacing(1000, 200000), 0.70, 0.01, 'fringe spacing (nm)');
 });
+
+test('Polarisation aberrations: a 45° aluminium fold in an f/8 beam separates the x and y images by 0.625 mas (Breckinridge et al. 2015)', async () => {
+  const { polabPSF } = await import('../js/lib/polab.js');
+  const R = polabPSF('fold', { N: 8, metal: [2.80, 8.45], lam: 800 }, { m: 96, n: 512 });
+  near((R.cenY[1] - R.cenX[1]) * (0.8e-6 / 2.4) * 206264.8e3, 0.625, 0.03, 'shear (mas)');
+});

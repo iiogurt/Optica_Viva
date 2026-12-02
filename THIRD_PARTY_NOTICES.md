@@ -66,6 +66,8 @@ The thermal constants in `js/lib/thermal.js` (SCHOTT's D₀, D₁, D₂, E₀, E
 
 The optical constants of silicon in `js/lib/sidata.js` (n and k at 300 K, 300–1200 nm) are M. A. Green's, *Self-consistent optical parameters of intrinsic silicon at 300 K including temperature coefficients*, Sol. Energy Mater. Sol. Cells 92, 1305–1310 (2008), taken from the same refractiveindex.info database (Si/Green-2008, CC0 1.0); the project owner approved including the table (2026-12-02).
 
+The optical constants of aluminium, silver and gold at 550 nm in `js/lib/polab.js` (three n, k pairs) are interpolated from A. D. Rakić, Appl. Opt. 34, 4755 (1995) and P. B. Johnson & R. W. Christy, Phys. Rev. B 6, 4370 (1972), as compiled by the refractiveindex.info database (Al/Rakic, Ag/Johnson, Au/Johnson; CC0 1.0).
+
 The zodiacal-light brightness in `js/lib/nightsky.js` is Table 16 of Ch. Leinert et al., "The 1997 reference of diffuse night sky brightness", A&AS 127, 1 (1998), factual measurement data, transcribed as in the data file of the [m4opt](https://github.com/m4opt/m4opt) project and checked against the paper's ecliptic-pole value.
 
 The Biogon prescription in `js/lib/raytrace.js` is Example 2 of L. Bertele, US patent 2,721,499 (1955), an expired patent; the Hubble Space Telescope and JWST values are published design data (credited on the ray-tracer page).

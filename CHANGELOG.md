@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Polarisation aberrations** (`#/polab`). Why a perfect lens or mirror is still imperfect for polarised light:
+  - **The model:** each ray traced with oblique, complex Fresnel coefficients (optionally through a coating), its Jones matrix referred to an ideal system; a fast singlet on axis and a bare aluminium, silver or gold fold mirror in a converging beam (constants at 550 nm from Rakić 1995 and Johnson & Christy 1972, via refractiveindex.info, CC0); optionally the focusing cone's own turn of the field (Richards & Wolf).
+  - **What it shows:** the image of a star, the pupil between crossed polarisers (a Maltese cross for the lens), the cross-polarised ghost and the retardance map; the crossed light against f-number for the system, the focusing cone and both together; retardance and diattenuation across the pupil; the shift between the x and y images.
+
+  Checks: the Fresnel routine against the thin-film and absorbing-stack codes; a perfect conductor gives the identity; the singlet's angles against the 3-D trace; the Maltese-cross form and the 1/N⁴ law; Parseval for the ghost; the fold-mirror rule of thumb; and Breckinridge et al. (2015): retardance, diattenuation, the 0.625 mas image shear and the ghost peak. The catalogue's *Polarisation aberrations* entry links to it.
+
 ## [1.100.0] - 2026-12-02
 
 ### Added

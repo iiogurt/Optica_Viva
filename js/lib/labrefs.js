@@ -441,6 +441,13 @@ export const LAB_REFS = {
     "M. Young, “Pinhole optics”, <em>Applied Optics</em> 10, 2763–2767 (1971).",
     "M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999), ch. 8: Fresnel diffraction at a circular aperture."
   ],
+  "polab": [
+    "J. B. Breckinridge, W. S. T. Lam &amp; R. A. Chipman, \"Polarization aberrations in astronomical telescopes: the point spread function\", <i>Publ. Astron. Soc. Pac.</i> <b>127</b>, 445–468 (2015).",
+    "J. P. McGuire &amp; R. A. Chipman, \"Polarization aberrations. 1. Rotationally symmetric optical systems\", <i>Appl. Opt.</i> <b>33</b>, 5080 (1994).",
+    "R. A. Chipman, W. S. T. Lam &amp; G. Young, <i>Polarized Light and Optical Systems</i>, CRC Press (2018).",
+    "B. Richards &amp; E. Wolf, \"Electromagnetic diffraction in optical systems. II. Structure of the image field in an aplanatic system\", <i>Proc. R. Soc. Lond. A</i> <b>253</b>, 358–379 (1959).",
+    "A. D. Rakić, \"Algorithm for the determination of intrinsic optical constants of metal films: application to aluminum\", <i>Appl. Opt.</i> <b>34</b>, 4755 (1995); P. B. Johnson &amp; R. W. Christy, \"Optical constants of the noble metals\", <i>Phys. Rev. B</i> <b>6</b>, 4370 (1972)."
+  ],
   "polarisation": [
     "M. Born &amp; E. Wolf, <em>Principles of Optics</em>, 7th ed., §1.5 (Fresnel formulae) and §10.8 (Stokes parameters), Cambridge University Press (1999).",
     "E. Collett, <em>Field Guide to Polarization</em>, SPIE Press (2005); D. Goldstein, <em>Polarized Light</em>, 3rd ed., CRC Press (2011).",
