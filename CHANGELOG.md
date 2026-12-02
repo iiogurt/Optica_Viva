@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.102.0] - 2026-12-02
+
 ### Added
 - **New laboratory: Floating elements** (`#/floating`). Why close-ups go soft when a lens focuses by moving as a whole, and how a group that moves differently keeps the correction:
   - **The model:** the ray tracer's Double-Gauss f/3 traced exactly from a finite object (rays aimed at the stop by Newton's method); unit focusing against the rear cemented doublet moving towards the stop along a cam solved for this project at eleven magnifications, its travel held 0.5 mm clear of the diaphragm; all fields on one best image plane.
@@ -1399,7 +1401,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.101.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.0...HEAD
+[1.102.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.101.0...v1.102.0
 [1.101.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.100.0...v1.101.0
 [1.100.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.99.0...v1.100.0
 [1.99.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.98.0...v1.99.0
