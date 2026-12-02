@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **New laboratory: Back-side illumination** (`#/bsi`). Why sensors are turned over and thinned, and what that costs in the near infrared:
+  - **The model:** a coherent transfer matrix of absorbing layers at normal incidence (quarter-wave coating, dead layer, collecting silicon) on Green's (2008) table of silicon's n and k at 300 K, newly included with the owner's approval; band averages, and their incoherent limit once a band spans ten fringes; a geometric microlens spot over a front- or back-illuminated photodiode.
+  - **What it shows:** two pixels in cross-section with the absorbed light at each depth, a flat field whose fringes map the chip's thickness, quantum efficiency against wavelength for a front-illuminated CMOS, a back-illuminated CMOS and a thick back-illuminated CCD, and where the light lands against its angle.
+
+  Checks: energy balance; the lossless and Beer–Lambert limits; complex Fresnel reflection; the depth profile's integral; Green's α; the quarter-wave coating; the fringe spacing (0.70 nm at 1000 nm for 200 µm) and period; the incoherent limit; the geometric shares. The catalogue's *Back-side illumination* entry links to it.
+
 ## [1.99.0] - 2026-12-01
 
 ### Added

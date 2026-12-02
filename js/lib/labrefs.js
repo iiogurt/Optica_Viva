@@ -50,6 +50,12 @@ export const LAB_REFS = {
     "M. Hullin et al., \"Polynomial optics: a construction kit for efficient ray-tracing of lens systems\", Comput. Graph. Forum 31 (2012).",
     "S. Bhagavathula &amp; K. Thompson, \"Bokeh: a review of the physics and aesthetics\", Optics &amp; Photonics News (2020)."
   ],
+  "bsi": [
+    "M. A. Green, \"Self-consistent optical parameters of intrinsic silicon at 300 K including temperature coefficients\", <i>Sol. Energy Mater. Sol. Cells</i> <b>92</b>, 1305–1310 (2008).",
+    "D. E. Groom, S. Haque, S. E. Holland &amp; W. F. Kolbe, \"Quantum efficiency modeling for a thick back-illuminated astronomical CCD\", <i>J. Appl. Phys.</i> <b>122</b>, 055301 (2017).",
+    "H. Rhodes et al., \"The mass production of BSI CMOS image sensors\", <i>Proc. International Image Sensor Workshop</i>, Bergen (2009): QE and acceptance angle of 1.4 µm BSI pixels.",
+    "J. R. Janesick, <i>Scientific Charge-Coupled Devices</i>, SPIE Press (2001)."
+  ],
   "caustics": [
     "J. F. Nye, <i>Natural Focusing and Fine Structure of Light: Caustics and Wave Dislocations</i>, Institute of Physics Publishing (1999).",
     "M. V. Berry &amp; C. Upstill, \"Catastrophe optics: morphologies of caustics and their diffraction patterns\", Progress in Optics 18, 257 (1980).",

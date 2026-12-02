@@ -286,6 +286,5 @@ const KJ = 'R. Kingslake &amp; R. B. Johnson, <em>Lens Design Fundamentals</em>,
 const GOODMAN = 'J. W. Goodman, <em>Introduction to Fourier Optics</em>, 4th ed., W. H. Freeman (2017).';
 export const READING = {
   polarisation: [BW, HECHT],
-  'sensors-sampling-and-noise': ['J. R. Janesick, <em>Photon Transfer: DN → λ</em>, SPIE Press (2007).', 'G. C. Holst, <em>Electro-Optical Imaging System Performance</em>, 5th ed., SPIE Press (2008).'],
   'lens-design-and-manufacturing': [KJ, SMITH],
 };
