@@ -6,7 +6,7 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot } from '../lib/plot.js';
 import { paint, encode, keyOf } from '../lib/pixels.js';
 import { wavelengthRGB } from '../lib/color.js';
-import { alphaSi, nSi, siQEband, layersFor, profile, collection, GEOM, fringeSpacing, thicknessMap } from '../lib/bsi.js';
+import { alphaSi, nSi, siQEband, siQEincoherent, layersFor, profile, collection, GEOM, fringeSpacing, thicknessMap } from '../lib/bsi.js';
 import { t, N_ } from '../lib/i18n.js';
 
 const KINDS = [['fsi', N_('Front-illuminated CMOS')], ['bsi', N_('Back-illuminated CMOS')], ['deep', N_('Thick back-illuminated CCD')]];
@@ -17,8 +17,8 @@ const FSI_D = 3000, FW = 150, FH = 110, LMIN = 350, LMAX = 1100, DEG = Math.PI /
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'video', 'space'] }));
-  root.append(idea(String.raw`<p>Light makes a signal only where the silicon of a pixel absorbs it. In an ordinary, front-illuminated sensor it first passes layers of metal wiring, which block part of each pixel and cast shadows when light arrives at a slant. A back-illuminated sensor is turned over and ground thin, so light enters the bare silicon from the back. Blue light is absorbed in the first tenth of a micrometre, red light micrometres deep; near-infrared light can cross a thin chip and bounce between its faces, making fringes like a soap film's colours, except that here they are bands of sensitivity across the chip, not colours.</p>`, [
-    'Slant the light to 25°: which sensor loses its signal, and where does the light go in the other?',
+  root.append(idea(String.raw`<p>Light makes a signal only where the silicon of a pixel absorbs it. In an ordinary, front-illuminated sensor it first passes layers of metal wiring, which block part of each pixel and cast shadows when light arrives at a slant. A back-illuminated sensor is turned over and ground thin, so light enters the bare silicon from the back. Violet light is absorbed in the first tenth of a micrometre, red light micrometres deep; near-infrared light can cross a thin chip and bounce between its faces, making fringes like a soap film's colours, except that here they are bands of sensitivity across the chip, not colours.</p>`, [
+    'Slant the light to 20°: which sensor loses its signal, and where does the light go in the other?',
     'The flat field shows rings at 850 nm: will they survive a band of light 50 nm wide, and on the thick CCD?',
     'Thicken the dead layer at the back surface: which colours suffer first, blue or red?',
   ]));
@@ -33,10 +33,10 @@ export default function mount(root, meta) {
     dead: { type: 'range', label: 'Dead layer at the back surface', min: 0, max: 300, step: 1, value: 5, fmt: (v) => `${Math.round(v)} nm`, when: (st) => st.kind !== 'fsi' },
     amp: { type: 'range', label: 'Thickness variation across the chip', min: 0, max: 1000, step: 10, value: 300, fmt: (v) => `±${Math.round(v)} nm`, when: (st) => st.kind !== 'fsi' },
     p: { type: 'range', label: 'Pixel pitch', min: 0.8, max: 6, step: 0.1, value: 1.4, fmt: (v) => `${fmt(v, 2)} µm`, when: (st) => st.kind !== 'deep' },
-    th: { type: 'range', label: 'Angle of the light', min: 0, max: 35, step: 0.5, value: 10, fmt: (v) => `${fmt(v, 3)}°`, when: (st) => st.kind !== 'deep' },
+    th: { type: 'range', label: 'Angle of the light', min: 0, max: 35, step: 0.5, value: 0, fmt: (v) => `${fmt(v, 3)}°`, when: (st) => st.kind !== 'deep' },
   }, () => update());
   const ro = h('div'), calc = liveCalc();
-  const pic = stage({ aspect: 2.1, label: 'Left: two pixels in cross-section, the light absorbed in the silicon shown in its colour. Right: a uniform light recorded by the chip (contrast stretched to ±20 %)', draw: drawPic, minH: 240 });
+  const pic = stage({ aspect: 2.1, label: 'Two pixels in cross-section; right, an even light as the chip records it (±20 % contrast)', draw: drawPic, minH: 240 });
   const qeSt = stage({ aspect: 1.45, label: '', name: N_('Quantum efficiency against wavelength'), draw: drawQE, cls: 'plain', minH: 200 });
   const angSt = stage({ aspect: 1.45, label: '', name: N_('Where the light lands against its angle'), draw: drawAng, cls: 'plain', minH: 200 });
   const card = (s) => h('div.card', { style: { padding: '6px' } }, s.el);
@@ -76,14 +76,17 @@ export default function mount(root, meta) {
     ]));
     const single = (1 - q.Rf) * (Math.exp(-(a * 1e-7) * o.dead) - Math.exp(-(a * 1e-7) * (o.dead + d)));
     const head = t('At {l} nm silicon absorbs half the light within {h} µm; this sensor collects from {d} µm of silicon, so a single pass keeps {k} % of what enters.', { l: Math.round(st.lam), h: fmt(Labs * Math.LN2, 3), d: fmt(d / 1000, 3), k: fmt(100 * (1 - Math.exp(-a * 1e-7 * d)), 3) });
-    const mid = kind === 'fsi' ? t('The light first crosses the wiring stack, and its surfaces reflect {r} %.', { r: fmt(100 * q.R, 3) })
-      : t('The back surface reflects {r} %{ar}, and the dead layer just inside it absorbs {dl} % without signal.', { r: fmt(100 * q.R, 3), ar: st.ar ? t(' through its anti-reflection coating') : t(' (no coating)'), dl: fmt(100 * q.dead, 3) });
+    const mid = kind === 'fsi' ? t('The light first crosses the wiring stack, and its surfaces reflect {r} %.', { r: fmt(100 * q.Rf, 3) })
+      : t('The back surface reflects {r} %{ar}, and the dead layer just inside it absorbs {dl} % without signal.', { r: fmt(100 * q.Rf, 3), ar: st.ar ? t(' through its anti-reflection coating') : t(' (no coating)'), dl: fmt(100 * q.dead, 3) });
     const geo = kind === 'deep' ? '' : t(' At {th}° the spot under the microlens moves {s} µm sideways: {o} % lands on its own photodiode.', { th: fmt(st.th, 3), s: fmt(g.shift, 3), o: fmt(100 * g.own, 3) });
     calc.say(`${head} ${mid}${geo} ${t('Quantum efficiency: <strong>{q} %</strong>.', { q: fmt(100 * qeTot, 3) })}`);
     calc.set(String.raw`\begin{aligned}
-    \eta &\approx (1-R)\left(e^{-\alpha\delta}-e^{-\alpha(\delta+d)}\right) G\\
-      &= (1-${texNum(q.Rf, 3)})\left(e^{-${texNum(a * 1e-7 * o.dead, 3)}}-e^{-${texNum(a * 1e-7 * (o.dead + d), 3)}}\right)\times ${texNum(g.own, 3)} = ${texNum(single * g.own, 3)}\\
-    \eta_\text{coherent} &= ${texNum(qeTot, 3)}\qquad 1/\alpha = ${texNum(Labs, 3)}\ \mu\text{m}
+    \eta &\approx (1{-}R)(e^{-\alpha\delta}{-}e^{-\alpha(\delta+d)})G\\
+    e^{-\alpha\delta} &= ${texNum(Math.exp(-a * 1e-7 * o.dead), 4)}\\
+    e^{-\alpha(\delta+d)} &= ${texNum(Math.exp(-a * 1e-7 * (o.dead + d)), 3)}\\
+    \eta &\approx ${texNum(1 - q.Rf, 3)}\times ${texNum(Math.exp(-a * 1e-7 * o.dead) - Math.exp(-a * 1e-7 * (o.dead + d)), 3)}\times ${texNum(g.own, 3)} = ${texNum(single * g.own, 3)}\\
+    \eta_\text{coherent} &= ${texNum(qeTot, 3)}\\
+    1/\alpha &= ${texNum(Labs, 3)}\ \mu\text{m}
     \end{aligned}`);
     [pic, qeSt, angSt].forEach((x) => x.redraw());
   }
@@ -161,9 +164,10 @@ export default function mount(root, meta) {
     const o = oOf(st, kind), key = `${kind}|${o.d}|${o.dead}|${o.ar}|${Math.max(2, st.bw)}`;
     if (!curveCache.has(key)) {
       if (curveCache.size > 24) curveCache.clear();
-      // at least 2 nm wide, so the chart's 1 nm steps never alias the fringes of thick silicon
+      // at least 2 nm wide; where the fringes are closer than 1 nm apart, a chart step, the curve shows
+      // their incoherent average instead of aliasing them
       const pts = [], bw = Math.max(2, st.bw);
-      for (let l = LMIN; l <= LMAX + 1e-9; l += 1) pts.push([l, siQEband(kind, l, bw, o).qe]);
+      for (let l = LMIN; l <= LMAX + 1e-9; l += 1) pts.push([l, (kind !== 'fsi' && fringeSpacing(l, o.d) < 1 ? siQEincoherent(kind, l, o) : siQEband(kind, l, bw, o)).qe]);
       curveCache.set(key, pts);
     }
     return curveCache.get(key);
@@ -172,7 +176,7 @@ export default function mount(root, meta) {
     if (!S) return;
     const st = ctl.state;
     plot(ctx, w, hh, {
-      title: N_('Quantum efficiency against wavelength (bare silicon, no colour filter)'), x: { min: LMIN, max: LMAX, label: N_('wavelength (nm)') }, y: { min: 0, max: 1, label: N_('electrons per photon') },
+      title: N_('QE of bare silicon at the set angle'), x: { min: LMIN, max: LMAX, label: N_('wavelength (nm)') }, y: { min: 0, max: 1, label: N_('electrons per photon') },
       series: KINDS.map(([k, lab]) => { const g = geomShare(st, k).own; return { data: curve(st, k).map(([l, v]) => [l, v * g]), color: COLS[k], width: k === st.kind ? 2.2 : 1.1, label: lab }; }),
       vlines: [{ x: st.lam, color: 'rgba(255,255,255,0.5)' }], legend: true,
     });
@@ -202,9 +206,9 @@ export default function mount(root, meta) {
 <h3>Where silicon absorbs</h3>
 <p>A photon with more energy than silicon's band gap (1.12 eV, 1.1 µm) can free an electron, and the light decays as \(e^{-\alpha z}\). Silicon's absorption coefficient falls by four orders of magnitude across the visible and near infrared: violet light at 400 nm is absorbed within 0.1 µm, green at 550 nm within about 1.6 µm, red at 700 nm within 5 µm and near-infrared light at 1000 nm only after 160 µm. The page uses Green's (2008) self-consistent table of silicon's refractive index \(n\) and extinction coefficient \(k\) at 300 K, with \(\alpha = 4\pi k/\lambda\).</p>
 <h3>Front against back</h3>
-<p>A front-illuminated pixel has its transistors and several levels of metal wiring above the photodiode, a stack some micrometres tall. The metal blocks part of the pixel, and the microlens on top has to focus the light through a deep, narrow opening: when the light arrives at a slant, from a wide-aperture lens or near the corner of the frame, its spot walks off the photodiode onto the metal. A back-illuminated sensor is made the same way, then bonded face-down to a support wafer and thinned until the photodiodes lie a few micrometres from the back, which becomes the light-facing side. The whole pixel area collects light, only the colour filter and microlens sit above the silicon, and the walk-off at a slant is small; light that strays then lands in the neighbouring pixel instead (optical crosstalk), which deep trenches between pixels are made to stop.</p>
+<p>A front-illuminated pixel has its transistors and several levels of metal wiring above the photodiode, a stack some micrometres tall. The metal blocks part of the pixel, and the microlens on top has to focus the light through a deep, narrow opening: when the light arrives at a slant, from a wide-aperture lens or near the corner of the frame, its spot walks off the photodiode onto the metal. A back-illuminated sensor is made the same way, then bonded face-down to a handle wafer and thinned until the photodiodes lie a few micrometres from the back, which becomes the light-facing side (Rhodes et al. describe the process for 1.4 µm pixels). The whole pixel area collects light, only the colour filter and microlens sit above the silicon, and the walk-off at a slant is small; light that strays then lands in the neighbouring pixel instead (optical crosstalk), which the pixel's design has to limit.</p>
 <h3>The back surface</h3>
-<p>Thinning leaves a damaged surface that traps and recombines the electrons freed by blue light within the first tens of nanometres. A passivation (an implanted or grown layer, or a charged dielectric) that drives the electrons away from that surface is what makes back illumination work; on this page its imperfection is a "dead layer" that absorbs without signal. Silicon's high index reflects 30–50 % of the light at a bare surface; a coating a quarter-wavelength thick, of index near \(\sqrt{n_\text{Si}}\), removes most of that at its design wavelength.</p>
+<p>The thinned back surface must be passivated so that the electrons freed by blue light close to it are not lost and the dark current stays low: in the CMOS sensors of Rhodes et al. by an implanted layer annealed with a laser, in the thick CCDs of Groom et al. by a thin film of doped polysilicon, which itself absorbs some light. On this page whatever absorbs without signal at that surface is a "dead layer". Silicon's high index reflects 30–50 % of visible light at a bare surface; a coating a quarter-wavelength thick, of index near \(\sqrt{n_\text{Si}}\), removes most of that at its design wavelength.</p>
 </div><div>
 <h3>Fringes</h3>
 <p>Near-infrared light that crosses thin silicon reflects at the far face and returns, interfering with itself as in a soap film: the absorbed fraction rises and falls with wavelength, the maxima \(\Delta\lambda = \lambda^2/2nd\) apart, and with thickness, every \(\lambda/2n\) (about 0.12 µm at 900 nm). Across a chip whose thickness varies by a fraction of a micrometre, a uniform light then records a contour map of the thickness. Narrow sources such as the night sky's emission lines show it strongly; a band many fringes wide averages it away, and the page then adds intensities instead of waves. Astronomical CCDs are made tens to hundreds of micrometres thick, fully depleted by a bias voltage so that charge is still collected from deep in the silicon: they absorb more of the near infrared and fringe less, because little light survives the double pass. For a 200 µm device the fringes at 1000 nm are only 0.7 nm apart.</p>

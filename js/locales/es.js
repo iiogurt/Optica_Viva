@@ -4797,7 +4797,7 @@ export default {
   "colour filter and planarising layer, {h} µm": "filtro de color y capa de planarización, {h} µm",
   "silicon, {d} µm (not to scale)": "silicio, {d} µm (no a escala)",
   "wiring": "cableado",
-  "Quantum efficiency against wavelength (bare silicon, no colour filter)": "Eficiencia cuántica frente a la longitud de onda (silicio desnudo, sin filtro de color)",
+  "QE of bare silicon at the set angle": "EC del silicio desnudo al ángulo elegido",
   "electrons per photon": "electrones por fotón",
   "angle of the light (°)": "ángulo de la luz (°)",
   "front-illuminated: own photodiode": "frontal: su fotodiodo",
@@ -4815,6 +4815,6 @@ export default {
   "Absorption length in silicon, 1/α": "Longitud de absorción en el silicio, 1/α",
   "Fringe spacing λ²/2nd / flat-field peak-to-valley": "Separación de franjas λ²/2nd / pico-valle del campo plano",
   "Light on its own photodiode / neighbours / metal": "Luz en su fotodiodo / los vecinos / el metal",
-  "Left: two pixels in cross-section, the light absorbed in the silicon shown in its colour. Right: a uniform light recorded by the chip (contrast stretched to ±20 %)": "Izquierda: dos píxeles en sección, con la luz absorbida en el silicio en su color. Derecha: una luz uniforme registrada por el chip (contraste estirado a ±20 %)",
+  "Two pixels in cross-section; right, an even light as the chip records it (±20 % contrast)": "Dos píxeles en sección; a la derecha, una luz uniforme tal como la registra el chip (contraste ±20 %)",
   "Front- and back-illuminated pixels: where silicon absorbs each colour, surface reflection and the dead layer, near-infrared fringes in thin silicon, and the angle at which a pixel stops collecting light.": "Píxeles de iluminación frontal y retroiluminados: dónde absorbe el silicio cada color, la reflexión superficial y la capa muerta, las franjas del infrarrojo cercano en el silicio delgado y el ángulo en que un píxel deja de recoger luz.",
 };
