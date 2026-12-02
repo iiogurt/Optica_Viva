@@ -17,7 +17,13 @@ export const GAP_A = 5, GAP_B = 8; // the air spaces before and after the floati
 export const FLOAT = [6, 7, 8]; // its surfaces
 // a (mm) at magnifications |m| = 0, 0.05, …, 0.5
 export const CAM = [0, 0.636, 1.315, 2.072, 2.892, 3.765, 4.683, 5.645, 6.647, 7.685, 8.755];
-export const M_MAX = 0.5, S_INF = 1e6; // the slider's 0 is an object 1 km away
+export const M_MAX = 0.4, S_INF = 1e6; // the slider's 0 is an object 1 km away
+// The doublet's front surface is concave towards the stop, so its rim (clear radius 13.8 mm, sag
+// 4.0 mm) reaches the stop's plane long before its vertex does: the travel is limited so that at least
+// 0.5 mm stays between that rim and the stop (8.7 mm at 1 : 2 would already collide).
+export const RIM_SAG = 4.045, MIN_CLEAR = 0.5;
+export const A_MAX = BASE.surfaces[GAP_A].t - RIM_SAG - MIN_CLEAR;
+export const clearance = (a) => BASE.surfaces[GAP_A].t - a - RIM_SAG;
 
 export function camShift(mAbs) {
   const x = Math.min(CAM.length - 1, Math.max(0, mAbs / 0.05)), i = Math.min(CAM.length - 2, Math.floor(x)), f = x - i;
@@ -78,14 +84,14 @@ export const H_IMG = () => paraxial(BASE, LAM).efl * Math.tan((BASE.field * Math
 // share one image plane, the one with the least mean square spot radius; each field's own best focus
 // is reported too (its distance from that plane is the field curvature).
 export function focusState(mode, mAbs, { n = 8, lam = LAM, k = 1 } = {}) {
-  const a = mode === 'float' ? k * camShift(mAbs) : 0, lens = withFloat(a), par = paraxial(lens, lam);
+  const a = mode === 'float' ? Math.min(A_MAX, k * camShift(mAbs)) : 0, lens = withFloat(a), par = paraxial(lens, lam);
   const m = -mAbs, s = objectFor(lens, m, lam), mm = mAbs === 0 ? magnification(lens, s, lam) : m, h = H_IMG();
   const bundles = FIELDS.map((f) => rayBundle(lens, s, (f * h) / mm, n, lam, par));
   const z0 = imageZ(lens, s, lam), cost = (z) => bundles.reduce((acc, R) => acc + spotAt(R, z).rms ** 2, 0);
   const z = golden(cost, z0 - 4, z0 + 4);
   const fields = bundles.map((R) => { const own = golden((zz) => spotAt(R, zz).rms, z - 4, z + 4); const sp = spotAt(R, z); return { rms: sp.rms, pts: sp.pts, own: spotAt(R, own).rms, dz: own - z }; });
   const zv = vertices(lens);
-  return { mode, mAbs, a, s, z, ext: z - zv[zv.length - 1], rmsTot: Math.sqrt(cost(z) / FIELDS.length), fields, lens };
+  return { mode, mAbs, a, limited: mode === 'float' && k * camShift(mAbs) > A_MAX, clear: clearance(a), s, z, ext: z - zv[zv.length - 1], rmsTot: Math.sqrt(cost(z) / FIELDS.length), fields, lens };
 }
 
 // Meridional ray fans for the drawing: paths from the object (clipped near the lens) to the image plane.
@@ -118,7 +124,7 @@ export function fieldFoci(state, f, lam = LAM, delta = 0.02) {
 export const CHART_FIELDS = Array.from({ length: 11 }, (_, i) => i / 10);
 
 // Total rms spot radius against magnification for both modes (the chart).
-export function sweep(ms = Array.from({ length: 11 }, (_, i) => i * 0.05), opts = {}) {
+export function sweep(ms = Array.from({ length: 9 }, (_, i) => i * 0.05), opts = {}) {
   return { ms, unit: ms.map((m) => focusState('unit', m, opts).rmsTot), float: ms.map((m) => focusState('float', m, opts).rmsTot) };
 }
 
@@ -130,5 +136,5 @@ export function floatingLab({ m, k = 1, sweep: wantSweep = false }) {
   const U = focusState('unit', m), F = focusState('float', m, { k });
   const curves = (st) => CHART_FIELDS.map((f) => ({ f, ...(fieldFoci(st, f) || { zt: NaN, zs: NaN }) }));
   if (!INF) { const I = focusState('unit', 0); INF = { unit: I.ext, rms: I.rmsTot }; }
-  return { unit: strip(U), float: strip(F), inf: INF, fansU: fans(U), fansF: fans(F), curvesU: curves(U), curvesF: curves(F), ...(wantSweep ? { sweep: sweep(undefined, { n: 6 }) } : {}) };
+  return { unit: strip(U), float: strip(F), inf: INF, fansU: fans(U), fansF: fans(F), curvesU: curves(U), curvesF: curves(F), ...(wantSweep ? { sweep: sweep() } : {}) };
 }

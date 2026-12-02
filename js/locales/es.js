@@ -4884,6 +4884,11 @@ export default {
   "Floating doublet moved towards the stop": "Doblete desplazado hacia el diafragma",
   "rms blur, whole lens (centre / 0.7 / corner)": "desenfoque rms, todo el objetivo (centro / 0,7 / esquina)",
   "rms blur, floating (centre / 0.7 / corner)": "desenfoque rms, flotante (centro / 0,7 / esquina)",
-  "Top: focused by moving the whole lens. Bottom: with the floating doublet. Right: spots at three points of the field (boxes ±60 µm)": "Arriba: enfocado moviendo todo el objetivo. Abajo: con el doblete flotante. Derecha: manchas en tres puntos del campo (cuadros ±60 µm)",
-  "Why close-ups go soft when a lens focuses by moving as a whole, and how a group that moves by a different amount keeps a Double-Gauss sharp down to 1 : 2: exact rays, spot diagrams and field curves.": "Por qué los primeros planos se ablandan cuando un objetivo enfoca moviéndose entero, y cómo un grupo que se mueve distinto mantiene nítido un doble Gauss hasta 1 : 2: rayos exactos, diagramas de manchas y curvas de campo.",
+  "Why close-ups go soft when a lens focuses by moving as a whole, and how a group that moves by a different amount keeps a Double-Gauss sharp down to 1 : 2.5: exact rays, spot diagrams and field curves.": "Por qué los primeros planos se ablandan cuando un objetivo enfoca moviéndose entero, y cómo un grupo que se mueve distinto mantiene nítido un doble Gauss hasta 1 : 2,5: rayos exactos, diagramas de manchas y curvas de campo.",
+  "spot boxes ±{v} µm": "cuadros de manchas ±{v} µm",
+  "stopped by the diaphragm": "detenido por el diafragma",
+  "Clearance between the doublet's rim and the stop": "Holgura entre el borde del doblete y el diafragma",
+  "this travel": "este recorrido",
+  "Lens and rays in both modes, and their spots at three points of the field": "Objetivo y rayos en ambos modos, y sus manchas en tres puntos del campo",
+  "Focused at infinity, the state it was designed for, the lens blurs points by <strong>{i} µm</strong> rms across the field; the floating doublet stays where it is.": "Enfocado al infinito, el estado para el que se diseñó, el objetivo emborrona los puntos <strong>{i} µm</strong> rms en el campo; el doblete flotante se queda donde está.",
 };

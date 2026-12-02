@@ -4884,6 +4884,11 @@ export default {
   "Floating doublet moved towards the stop": "Doublet déplacé vers le diaphragme",
   "rms blur, whole lens (centre / 0.7 / corner)": "flou rms, objectif entier (centre / 0,7 / coin)",
   "rms blur, floating (centre / 0.7 / corner)": "flou rms, flottant (centre / 0,7 / coin)",
-  "Top: focused by moving the whole lens. Bottom: with the floating doublet. Right: spots at three points of the field (boxes ±60 µm)": "En haut : mise au point en déplaçant tout l'objectif. En bas : avec le doublet flottant. À droite : taches en trois points du champ (cadres ±60 µm)",
-  "Why close-ups go soft when a lens focuses by moving as a whole, and how a group that moves by a different amount keeps a Double-Gauss sharp down to 1 : 2: exact rays, spot diagrams and field curves.": "Pourquoi les gros plans s'adoucissent quand un objectif fait la mise au point d'un bloc, et comment un groupe qui se déplace autrement garde un double Gauss net jusqu'à 1 : 2 : rayons exacts, diagrammes de taches et courbes de champ.",
+  "Why close-ups go soft when a lens focuses by moving as a whole, and how a group that moves by a different amount keeps a Double-Gauss sharp down to 1 : 2.5: exact rays, spot diagrams and field curves.": "Pourquoi les gros plans s'adoucissent quand un objectif fait la mise au point d'un bloc, et comment un groupe qui se déplace autrement garde un double Gauss net jusqu'à 1 : 2,5 : rayons exacts, diagrammes de taches et courbes de champ.",
+  "spot boxes ±{v} µm": "cadres des taches ±{v} µm",
+  "stopped by the diaphragm": "arrêté par le diaphragme",
+  "Clearance between the doublet's rim and the stop": "Jeu entre le bord du doublet et le diaphragme",
+  "this travel": "cette course",
+  "Lens and rays in both modes, and their spots at three points of the field": "Objectif et rayons dans les deux modes, et leurs taches en trois points du champ",
+  "Focused at infinity, the state it was designed for, the lens blurs points by <strong>{i} µm</strong> rms across the field; the floating doublet stays where it is.": "Mis au point à l'infini, l'état pour lequel il a été conçu, l'objectif étale les points de <strong>{i} µm</strong> rms sur le champ ; le doublet flottant reste en place.",
 };

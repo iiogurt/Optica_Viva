@@ -2,7 +2,7 @@
 // the cam (zero at infinity, a local optimum), and the improvement over unit focusing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE, LAM, CAM, camShift, withFloat, magnification, imageZ, objectFor, aimFinite, rayBundle, spotAt, focusState, fieldFoci, H_IMG, floatingLab } from '../js/lib/floating.js';
+import { BASE, LAM, CAM, M_MAX, A_MAX, clearance, camShift, withFloat, magnification, imageZ, objectFor, aimFinite, rayBundle, spotAt, focusState, fieldFoci, H_IMG, floatingLab } from '../js/lib/floating.js';
 import { paraxial, aimRay, trace, toPlane } from '../js/lib/raytrace.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: got ${a}, expected ${b} ± ${tol}`);
@@ -35,6 +35,12 @@ test('the cam: zero at infinity, monotonic, and a local optimum', () => {
   const c0 = cost(camShift(0.2)); assert.ok(cost(camShift(0.2) - 0.25) >= c0 && cost(camShift(0.2) + 0.25) >= c0, 'local optimum');
   // the floating group only moves: total length of the lens is unchanged
   const L0 = BASE.surfaces.reduce((a, s) => a + s.t, 0), L1 = withFloat(3).surfaces.reduce((a, s) => a + s.t, 0); near(L1, L0, 1e-12, 'length');
+});
+
+test('the doublet stays clear of the diaphragm', () => {
+  assert.ok(clearance(camShift(M_MAX)) >= 0.5, `clearance at the closest focus: ${clearance(camShift(M_MAX))}`);
+  assert.ok(clearance(camShift(0.5)) < 0.5, 'the cam at 1:2 would collide (why the range stops at 1:2.5)');
+  const st = focusState('float', M_MAX, { k: 1.3, n: 4 }); near(st.a, A_MAX, 1e-12, 'travel clamped'); assert.ok(st.limited && st.clear >= 0.5 - 1e-12, 'flagged and clear');
 });
 
 test('floating holds the correction that unit focusing loses', () => {

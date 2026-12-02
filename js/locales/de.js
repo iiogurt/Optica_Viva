@@ -4884,6 +4884,11 @@ export default {
   "Floating doublet moved towards the stop": "Kittglied zur Blende hin verschoben",
   "rms blur, whole lens (centre / 0.7 / corner)": "rms-Unschärfe, ganzes Objektiv (Mitte / 0,7 / Ecke)",
   "rms blur, floating (centre / 0.7 / corner)": "rms-Unschärfe, schwimmend (Mitte / 0,7 / Ecke)",
-  "Top: focused by moving the whole lens. Bottom: with the floating doublet. Right: spots at three points of the field (boxes ±60 µm)": "Oben: fokussiert durch Bewegen des ganzen Objektivs. Unten: mit dem schwimmenden Kittglied. Rechts: Flecke an drei Feldpunkten (Kästen ±60 µm)",
-  "Why close-ups go soft when a lens focuses by moving as a whole, and how a group that moves by a different amount keeps a Double-Gauss sharp down to 1 : 2: exact rays, spot diagrams and field curves.": "Warum Nahaufnahmen weich werden, wenn ein Objektiv als Ganzes fokussiert, und wie eine Gruppe, die sich anders bewegt, ein Doppel-Gauß bis 1 : 2 scharf hält: exakte Strahlen, Spotdiagramme und Feldkurven.",
+  "Why close-ups go soft when a lens focuses by moving as a whole, and how a group that moves by a different amount keeps a Double-Gauss sharp down to 1 : 2.5: exact rays, spot diagrams and field curves.": "Warum Nahaufnahmen weich werden, wenn ein Objektiv als Ganzes fokussiert, und wie eine Gruppe, die sich anders bewegt, ein Doppel-Gauß bis 1 : 2,5 scharf hält: exakte Strahlen, Spotdiagramme und Feldkurven.",
+  "spot boxes ±{v} µm": "Fleck-Kästen ±{v} µm",
+  "stopped by the diaphragm": "von der Blende gestoppt",
+  "Clearance between the doublet's rim and the stop": "Abstand zwischen Rand des Kittglieds und Blende",
+  "this travel": "dieser Weg",
+  "Lens and rays in both modes, and their spots at three points of the field": "Objektiv und Strahlen in beiden Arten, und ihre Flecke an drei Feldpunkten",
+  "Focused at infinity, the state it was designed for, the lens blurs points by <strong>{i} µm</strong> rms across the field; the floating doublet stays where it is.": "Auf unendlich fokussiert, den Zustand, für den es entworfen wurde, verwischt das Objektiv Punkte über das Feld um <strong>{i} µm</strong> rms; das schwimmende Kittglied bleibt, wo es ist.",
 };

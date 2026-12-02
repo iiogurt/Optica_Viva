@@ -8,8 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - **New laboratory: Floating elements** (`#/floating`). Why close-ups go soft when a lens focuses by moving as a whole, and how a group that moves differently keeps the correction:
-  - **The model:** the ray tracer's Double-Gauss f/3 traced exactly from a finite object (rays aimed at the stop by Newton's method); unit focusing against the rear cemented doublet moving towards the stop along a cam solved for this project at eleven magnifications; all fields on one best image plane.
-  - **What it shows:** the lens with ray fans from three field points in both modes, their spot diagrams, the rms blur against magnification (7 µm at infinity; 45 against 10 µm at 1 : 5; 98 against 21 µm at 1 : 2) and the tangential and sagittal field curves, with a slider for the floating group's travel.
+  - **The model:** the ray tracer's Double-Gauss f/3 traced exactly from a finite object (rays aimed at the stop by Newton's method); unit focusing against the rear cemented doublet moving towards the stop along a cam solved for this project at eleven magnifications, its travel held 0.5 mm clear of the diaphragm; all fields on one best image plane.
+  - **What it shows:** the lens with ray fans from three field points in both modes, their spot diagrams, the rms blur against magnification (7 µm at infinity; 45 against 10 µm at 1 : 5; 82 against 16 µm at 1 : 2.5, as close as the doublet clears the diaphragm) and the tangential and sagittal field curves, with a slider for the floating group's travel.
 
   Checks: paraxial conjugates and Newton's equation; a distant object traces like the infinite-conjugate path; the cam is zero at infinity, monotonic and a local optimum; the blur figures; the astigmatism at the corner. The catalogue's *Floating elements* entry links to it, so every catalogue entry now has a laboratory and the groups' further-reading lists are gone.
 
