@@ -142,6 +142,8 @@ export const GLOSSARY = [
   { term: 'Blooming', match: ['blooming spikes?', 'CCD blooming', 'blooming'], lab: 'bloom', def: 'Charge from an overfull CCD pixel spilling into its neighbours along the column, drawn as a bright spike from a bright star.' },
   { term: 'Smear', match: ['smear stripes?', 'CCD smear'], lab: 'bloom', def: 'A faint stripe along a CCD column through a bright object, from light collected while the charge was being shifted for readout.' },
   { term: 'Frame-transfer CCD', match: ['frame-transfer CCDs?'], lab: 'bloom', def: 'A CCD that shifts its whole image quickly into a covered storage area and reads it out from there while the next exposure starts.' },
+  { term: 'Floating element', match: ['floating elements?', 'floating groups?', 'floating system'], lab: 'floating', def: 'A group of lenses inside an objective that moves by a different amount from the rest while focusing, to keep the image sharp at close range.' },
+  { term: 'Unit focusing', match: ['unit focusing'], lab: 'floating', def: 'Focusing by moving the whole lens away from or towards the sensor without changing the spacings inside it.' },
   { term: 'Retardance', match: ['retardances?'], lab: 'waveplates', def: 'How far one polarisation of light falls behind the other on passing an element, in waves or radians.' },
   { term: 'Diattenuation', match: ['diattenuations?'], lab: 'polab', def: 'How much more of one polarisation an element passes than of the other, from 0 (equal) to 1 (a perfect polariser).' },
   { term: 'Jones pupil', match: ['Jones pupils?'], lab: 'polab', def: 'A map over a lens or telescope opening of the 2 × 2 matrix that says what each ray does to the two polarisations.' },

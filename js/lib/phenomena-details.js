@@ -278,9 +278,6 @@ export const DETAILS = {
 
 // Further reading per group, shown under the entries that no laboratory simulates (laboratory entries
 // show that laboratory's references; see js/lib/labrefs.js). Only general texts the laboratories
-// already cite, without chapter numbers: they cover the group's subject, not a claim about one entry.
-const SMITH = 'W. J. Smith, <em>Modern Optical Engineering</em>, 4th ed., McGraw-Hill (2008).';
-const KJ = 'R. Kingslake &amp; R. B. Johnson, <em>Lens Design Fundamentals</em>, 2nd ed., Academic Press (2010).';
-export const READING = {
-  'lens-design-and-manufacturing': [KJ, SMITH],
-};
+// already cite, without chapter numbers. Every entry has a laboratory at present, so it is empty; a new
+// unsimulated entry needs its group listed here, e.g. 'lens-design-and-manufacturing': ['…'].
+export const READING = {};
