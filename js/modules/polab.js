@@ -15,7 +15,7 @@ const sci = (v) => (v > 0 ? `${fmt(v, 2)}` : '0');
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'space'] }));
-  root.append(idea(String.raw`<p>Light is a wave that vibrates across its direction of travel, and its direction of vibration is its polarisation. Every glass surface and every mirror treats the two ways a ray can vibrate (along its plane of incidence or across it) a little differently, and different rays through a lens or onto a tilted mirror meet them at different angles. So a perfect lens is still not perfect for polarised light: between two crossed polarisers, which should pass nothing, it leaks light in a cross pattern, and a star's image gets a faint second image, a "ghost", in the other polarisation. For telescopes hunting planets a billion times fainter than their star, that ghost matters.</p>`, [
+  root.append(idea(String.raw`<p>Light is a wave that vibrates across its direction of travel, and its direction of vibration is its polarisation. Every glass surface and every mirror treats the two ways a ray can vibrate (along its plane of incidence or across it) a little differently, and different rays through a lens or onto a tilted mirror meet them at different angles. So a perfect lens is still not perfect for polarised light: between two crossed polarisers, which should pass nothing, it leaks a little light everywhere except along a dark cross, and a star's image gets a faint second image, a "ghost", in the other polarisation. For telescopes hunting planets ten billion times fainter than their star, that ghost matters.</p>`, [
     'Between crossed polarisers, where does the uncoated lens leak, and what happens to the leak at f/4?',
     'Switch to the fold mirror: does its leak grow with the fold angle or with the speed of the beam?',
     'Try silver and gold mirrors: which gives the largest shift between the x- and y-polarised images?',
@@ -45,8 +45,8 @@ export default function mount(root, meta) {
   function update() {
     const st = ctl.state, p = { kind: st.kind, opts: optsOf(st), vector: st.vec }, k = JSON.stringify(p);
     words();
-    [lk, cut].forEach((x) => x.redraw());
-    if (k === key) return;
+    cut.redraw();
+    if (k === key) { lk.redraw(); return; }
     key = k;
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -55,7 +55,7 @@ export default function mount(root, meta) {
         R = { ...r, key: k };
         note.textContent = t('Each ray is traced with the Fresnel coefficients of every surface it meets; the images are Fourier transforms of the Jones pupil on a 256 × 256 grid.');
         words();
-        pic.redraw();
+        [pic, lk].forEach((x) => x.redraw());
       }, (e) => console.error(e));
     }, R ? 150 : 0);
   }
@@ -75,19 +75,20 @@ export default function mount(root, meta) {
         [N_('Diattenuation across the pupil'), `${fmt(R.diaMin, 3)}–${fmt(R.diaMax, 3)}`],
         [N_('Light in the crossed polarisation'), sci(R.leakFrac)],
         [N_('Ghost peak / image peak'), sci(R.peakGhost / R.peakX)],
-        [N_('Peak of the x image (ideal system = 1)'), fmt(R.peakX, 4)],
+        [N_('Peak of the x image (perfect lens or mirror = 1)'), fmt(R.peakX / R.peakIdeal, 4)],
       );
       if (st.kind === 'fold') rows.push([N_('Shift between the x and y images'), `${fmt(R.cenY[1] - R.cenX[1], 3)} λ/D`]);
     }
     ro.replaceChildren(readouts(rows));
     if (st.kind === 'lens') {
       const A = singletRay(Math.SQRT1_2, Math.SQRT1_2, optsOf(st)), J = A.J, jyx = Math.sqrt(C.abs2(J[1][0]));
-      calc.say(t('At the rim of the f/{N} pupil the rays meet the lens\'s surfaces at {a}° and {b}°. Transmission favours light vibrating in the plane of incidence: the rim\'s diattenuation is {D}, so at 45° to the polarisation {L} of the amplitude turns into the crossed polarisation.', { N: fmt(st.N, 2), a: fmt(A.aoi[0] / DEG, 3), b: fmt(A.aoi[1] / DEG, 3), D: fmt(rim.D, 3), L: sci(jyx) }) + (ready ? ' ' + t('Over the whole pupil, <strong>{f}</strong> of the light ends up crossed.', { f: sci(R.leakFrac) }) : ''));
+      calc.say(t('At the rim of the f/{N} pupil the rays meet the lens\'s surfaces at {a}° and {b}°. Transmission favours light vibrating in the plane of incidence: the rim\'s diattenuation is {D}, so at 45° to the polarisation the lens surfaces turn {L} of the amplitude into the crossed polarisation.', { N: fmt(st.N, 2), a: fmt(A.aoi[0] / DEG, 3), b: fmt(A.aoi[1] / DEG, 3), D: fmt(rim.D, 3), L: sci(jyx) }) + (ready ? ' ' + (st.vec ? t('Over the whole pupil, with the focusing cone, <strong>{f}</strong> of the light ends up crossed.', { f: sci(R.leakFrac) }) : t('Over the whole pupil, <strong>{f}</strong> of the light ends up crossed.', { f: sci(R.leakFrac) })) : ''));
       calc.set(String.raw`\begin{aligned}
-      \mathbf J(\rho,\varphi) &= \mathbf R(\varphi)\begin{pmatrix}\tau_p & 0\\ 0 & \tau_s\end{pmatrix}\mathbf R(-\varphi)\\
+      \mathbf J &= \mathbf R(\varphi)\,\mathrm{diag}(\tau_p,\tau_s)\,\mathbf R(\varphi)^{-1}\\
       J_{yx} &= \tfrac12(\tau_p-\tau_s)\sin 2\varphi\\
-      |J_{yx}|_{\rho=1,\ \varphi=45^\circ} &= ${texNum(jyx, 3)}\\
-      D_\text{rim} &= ${texNum(rim.D, 3)}\qquad \delta_\text{rim} = ${texNum(W(rim.ret), 3)}\ \text{waves}
+      |J_{yx}|_\text{rim, 45°} &= ${texNum(jyx, 3)}\\
+      D_\text{rim} &= ${texNum(rim.D, 3)}\\
+      \delta_\text{rim} &= ${texNum(W(rim.ret), 3)}\ \text{waves}
       \end{aligned}`);
     } else {
       const c = jonesProps(rayJ(st, 0, 0)), r = interfaceCoeffs(1, [], METALS[st.metal].n, st.beta * DEG, 550);
@@ -110,7 +111,7 @@ export default function mount(root, meta) {
     const lmax = R.leak.reduce((a, v) => Math.max(a, v), 0) || 1, rmax = R.retMax || 1;
     const panels = [
       { title: t('Image of a star (x-polarised)'), sub: t('±{r} λ/D, 10⁻⁹ to 1', { r: fmt(cr / 2 / R.scale, 2) }), f: (u, v) => logv(R.psfX[Math.min(cr - 1, (v * cr) | 0) * cr + Math.min(cr - 1, (u * cr) | 0)]) },
-      { title: t('Pupil between crossed polarisers'), sub: t('max {v}', { v: sci(lmax) }), f: (u, v) => { const k = Math.min(m - 1, (v * m) | 0) * m + Math.min(m - 1, (u * m) | 0); return R.mask[k] ? Math.sqrt(R.leak[k] / lmax) : -1; } },
+      { title: t('Pupil between crossed polarisers'), sub: t('the optics alone, max {v}', { v: sci(lmax) }), f: (u, v) => { const k = Math.min(m - 1, (v * m) | 0) * m + Math.min(m - 1, (u * m) | 0); return R.mask[k] ? Math.sqrt(R.leak[k] / lmax) : -1; } },
       { title: t('Ghost: through a crossed analyser'), sub: t('same scale as the image'), f: (u, v) => logv(R.ghostX[Math.min(cr - 1, (v * cr) | 0) * cr + Math.min(cr - 1, (u * cr) | 0)]) },
       { title: t('Retardance across the pupil'), sub: R.retMax > 1e-9 ? t('max {v} waves', { v: fmt(W(rmax), 3) }) : t('none (uncoated glass)'), f: (u, v) => { const k = Math.min(m - 1, (v * m) | 0) * m + Math.min(m - 1, (u * m) | 0); return R.mask[k] ? (R.retMax > 1e-9 ? R.ret[k] / rmax : 0) : -1; } },
     ];
@@ -130,21 +131,11 @@ export default function mount(root, meta) {
   const logv = (v) => Math.max(0, Math.min(1, 1 + Math.log10(Math.max(v, 1e-12)) / 9));
 
   // ---- charts ----
-  const leakCache = new Map();
   function drawLeak(ctx, w, hh) {
-    const st = ctl.state, lens = st.kind === 'lens', o = optsOf(st), ck = JSON.stringify({ k: st.kind, ...o, N: 0 });
-    const Ns = Array.from({ length: 13 }, (_, i) => (lens ? 1.5 * (8 / 1.5) ** (i / 12) : 3 * 10 ** (i / 12)));
-    if (!leakCache.has(ck)) {
-      if (leakCache.size > 30) leakCache.clear();
-      leakCache.set(ck, {
-        sys: Ns.map((N) => [N, leakShare(st.kind, { ...o, N }, false, 32)]),
-        both: Ns.map((N) => [N, leakShare(st.kind, { ...o, N }, true, 32)]),
-        foc: Ns.map((N) => [N, leakShare('none', { N }, true, 32)]),
-      });
-    }
-    const L = leakCache.get(ck), all = [...L.sys, ...L.both, ...L.foc].map((p) => p[1]).filter((v) => v > 0);
+    if (!R) return;
+    const st = ctl.state, lens = st.kind === 'lens', L = R.curves, all = [...L.sys, ...L.both, ...L.foc].map((p) => p[1]).filter((v) => v > 0);
     plot(ctx, w, hh, {
-      title: N_('Light in the crossed polarisation against f-number'), x: { min: Ns[0], max: Ns[Ns.length - 1], log: true, label: N_('f-number') },
+      title: N_('Light in the crossed polarisation against f-number'), x: { min: lens ? 1 : 2, max: lens ? 10 : 40, log: true, label: N_('f-number') },
       y: { min: Math.max(1e-10, Math.min(...all) / 2), max: Math.max(...all) * 2, log: true, label: N_('share of the light') },
       series: [
         { data: L.both, color: '#ffb547', width: 3, label: N_('both together') },
@@ -173,12 +164,12 @@ export default function mount(root, meta) {
   update();
 
   root.append(rule(String.raw`\[F_{yx} \approx \frac{|1 - r_p/r_s|^2}{16\,N^2\tan^2\beta}\]
-<p>A fold mirror at angle of incidence \(\beta\) in an f/\(N\) beam: the planes of incidence of the rays turn by about \(x/(2N\tan\beta)\) across the pupil, so the mirror's difference between s and p, \(1 - r_p/r_s\), sends a share \(F_{yx}\) of x-polarised light into y. Bare aluminium at 45° and 550 nm reflects 94.0 % of s and 88.3 % of p light with 0.033 waves between them: \(|1 - r_p/r_s|^2 = 0.042\), and at f/8 \(F_{yx} = 0.042/1024 = 4.1\times10^{-5}\), as the full calculation gives. For a lens the leak instead grows as \(1/N^4\): \(1.7\times10^{-5}\) for the uncoated f/2 singlet, \(8.4\times10^{-7}\) at f/4.</p>`,
+<p>A fold mirror at angle of incidence \(\beta\) in an f/\(N\) beam: the planes of incidence of the rays turn by about \(x/(2N\tan\beta)\) across the pupil, so the mirror's difference between s and p, \(1 - r_p/r_s\), sends a share \(F_{yx}\) of x-polarised light into y. Bare aluminium at 45° and 550 nm reflects 94.0 % of s and 88.3 % of p light with 0.033 waves between them: \(|1 - r_p/r_s|^2 = 0.042\), and at f/8 \(F_{yx} = 0.042/1024 = 4.1\times10^{-5}\), as the full calculation gives. For a lens the leak of its surfaces alone instead grows as \(1/N^4\): \(1.7\times10^{-5}\) for the uncoated f/2 singlet, \(8.4\times10^{-7}\) at f/4; the focusing cone partly cancels it, to \(6.0\times10^{-6}\) at f/2.</p>`,
     String.raw`Small angles across the beam, and x light lined up with the mirror's s direction (at 45° to it the central ray alone would already turn the polarisation). Leaves out the focusing cone's own turn of the field, which can add to or subtract from the leak, and any coating or oxide on the metal, which changes \(r_p/r_s\) a lot.`));
   root.append(theory('The Jones pupil', String.raw`
 <div class="theory-cols"><div>
 <h3>One Jones matrix per ray</h3>
-<p>At each surface a ray's field splits into the component in the plane of incidence (p) and the one across it (s), and the Fresnel coefficients \(t_s, t_p\) or \(r_s, r_p\) multiply them. Tracing every ray and multiplying the 2 × 2 matrices gives the Jones pupil \(\mathbf J(x, y)\). Its eigenvalues give the retardance (the delay of one eigenpolarisation behind the other) and its singular values the diattenuation \(D = (\sigma_1^2 - \sigma_2^2)/(\sigma_1^2 + \sigma_2^2)\). On this page each ray's matrix is referred to an ideal system, a lens without reflection losses or a perfectly conducting mirror, so that \(\mathbf J = \mathbf 1\) means no polarisation aberration (McGuire &amp; Chipman 1994; Chipman, Lam &amp; Young 2018).</p>
+<p>At each surface a ray's field splits into the component in the plane of incidence (p) and the one across it (s), and the Fresnel coefficients \(t_s, t_p\) or \(r_s, r_p\) multiply them. Tracing every ray and multiplying the 2 × 2 matrices gives the Jones pupil \(\mathbf J(x, y)\). Its eigenvalues give the retardance (the delay of one eigenpolarisation behind the other) and its singular values the diattenuation \(D = (\sigma_1^2 - \sigma_2^2)/(\sigma_1^2 + \sigma_2^2)\). The Jones pupil describes the polarisation aberrations of a system completely (McGuire &amp; Chipman 1994; Chipman, Lam &amp; Young 2018). On this page each ray's matrix is referred to the lens's own axial ray or to a perfectly conducting mirror, so that \(\mathbf J = \mathbf 1\) means no polarisation aberration.</p>
 <h3>A lens on axis</h3>
 <p>For a point on the axis every ray stays in its meridional plane, so p is radial and s tangential: \(\mathbf J = \mathbf R(\varphi)\,\mathrm{diag}(\tau_p, \tau_s)\,\mathbf R(-\varphi)\) at pupil azimuth \(\varphi\), with \(\tau\) the product over both surfaces. Light polarised along x leaks into y as \(\tfrac12(\tau_p - \tau_s)\sin 2\varphi\): nothing along the x and y axes, most at 45°, the dark Maltese cross between crossed polarisers. Uncoated glass transmits real coefficients, so it only diattenuates; a coating adds a little retardance. Both grow as the square of the angle of incidence, and the leaked light as the fourth power of the aperture.</p>
 <h3>The focusing cone</h3>
@@ -187,7 +178,7 @@ export default function mount(root, meta) {
 <h3>A fold mirror</h3>
 <p>A flat mirror at \(\beta\) in a converging beam meets each ray at a slightly different angle and in a slightly turned plane of incidence. A metal reflects s and p differently in amplitude and phase, so the Jones pupil has a constant part (bare aluminium at 45°: 0.033 waves of retardance, diattenuation 0.031), a tilt of the phase difference across the pupil, which moves the x- and y-polarised images apart, and off-diagonal terms from the turning plane of incidence, which make a two-lobed ghost. Breckinridge, Lam &amp; Chipman (2015) computed a 2.4 m Cassegrain telescope at f/8 with a 45° aluminium fold at 800 nm (\(\tilde n = 2.80 + 8.45i\)) and found the x and y images 0.625 mas apart, a ghost peak about \(10^{-5}\) of the image's and the x image 9 % brighter. With their index, this page's fold alone gives 0.615 mas, \(1.2\times10^{-5}\) and 10 %, retardance 0.150 rad against their 0.151 and diattenuation 0.049 against 0.050; their whole telescope puts \(4.8\times10^{-5}\) of the light into the ghosts, the fold alone \(2.3\times10^{-5}\).</p>
 <h3>Why coronagraphs care</h3>
-<p>A coronagraph removes the star's light to about \(10^{-10}\) of its peak to see planets beside it. Its deformable mirrors can correct one wavefront, but the two polarisations carry different ones, and the ghost is incoherent with the main image of the other polarisation; Anche et al. (2023) find that polarisation aberrations limit the contrast of coronagraphs on the next giant telescopes. As the rule of thumb shows, smaller angles of incidence and slower beams reduce them; analysing one polarisation at a time removes the crossed ghost but halves the light.</p>
+<p>A coronagraph removes the star's light to about \(10^{-10}\) of its peak to see planets beside it. Its deformable mirrors can correct one wavefront, but the two polarisations carry different ones, and the ghost made from one polarisation of unpolarised starlight is incoherent with the main image of the other. Breckinridge et al. conclude that the ghost "should be very important in imaging applications that require contrast ratios of \(10^8\) or greater". As the rule of thumb shows, smaller angles of incidence and slower beams reduce them.</p>
 <h3>Approximations</h3>
 <p>A star on the axis at one wavelength, 550 nm; the singlet's own scalar aberrations left out so that only polarisation shows, with the angles of an ideal lens (\(\sin\theta = \rho/2N\)) for the focusing; bare metals without oxide or overcoat (Rakić 1995 for aluminium, Johnson &amp; Christy 1972 for silver and gold); scalar diffraction of the transverse field components, without the longitudinal field of very fast cones; a 64 × 64 pupil in a 256 × 256 transform.</p>
 </div></div>`));
@@ -196,7 +187,6 @@ export default function mount(root, meta) {
     'J. P. McGuire &amp; R. A. Chipman, "Polarization aberrations. 1. Rotationally symmetric optical systems", <i>Appl. Opt.</i> <b>33</b>, 5080 (1994).',
     'R. A. Chipman, W. S. T. Lam &amp; G. Young, <i>Polarized Light and Optical Systems</i>, CRC Press (2018).',
     'B. Richards &amp; E. Wolf, "Electromagnetic diffraction in optical systems. II. Structure of the image field in an aplanatic system", <i>Proc. R. Soc. Lond. A</i> <b>253</b>, 358–379 (1959).',
-    'R. M. Anche et al., "Polarization aberrations in next-generation giant segmented mirror telescopes (GSMTs). I. Effect on the coronagraphic performance", <i>Astron. Astrophys.</i> <b>672</b>, A121 (2023).',
     'A. D. Rakić, "Algorithm for the determination of intrinsic optical constants of metal films: application to aluminum", <i>Appl. Opt.</i> <b>34</b>, 4755 (1995); P. B. Johnson &amp; R. W. Christy, "Optical constants of the noble metals", <i>Phys. Rev. B</i> <b>6</b>, 4370 (1972).',
   ]));
 

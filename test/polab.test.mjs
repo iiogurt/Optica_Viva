@@ -49,6 +49,8 @@ test('the fold mirror: perfect conductor gives the identity; the rule of thumb',
   }
   const r = interfaceCoeffs(1, [], METALS.al.n, Math.PI / 4, 550), q = C.div(r.rp, r.rs);
   for (const N of [8, 16]) near(leakShare('fold', { N, beta: Math.PI / 4 }, false, 64) / (C.abs2(C.sub([1, 0], q)) / (16 * N * N)), 1, 0.03, `F_yx at f/${N}`);
+  const b = Math.PI / 6, r30 = interfaceCoeffs(1, [], METALS.al.n, b, 550), q30 = C.div(r30.rp, r30.rs);
+  near(leakShare('fold', { N: 12, beta: b }, false, 64) / (C.abs2(C.sub([1, 0], q30)) / (16 * 144 * Math.tan(b) ** 2)), 1, 0.05, 'F_yx at 30°');
 });
 
 test('focusing alone: cross term ½(cos θ − 1) sin 2φ', () => {

@@ -91,10 +91,13 @@ export const LAM = 550;
 export const SINGLET = { R1: 51.68, t: 8, glass: 'N-BK7' };
 export const COATINGS = { none: [], mgf2: [{ n: 1.38, d: LAM / (4 * 1.38) }] };
 
+const nCache = new Map();
 // Meridional trace of a ray parallel to the axis at height h: the angle of incidence (rad) and the
 // indices at each of the two surfaces.
 export function singletAngles(h, lam = LAM, L = SINGLET) {
-  const n = index(L.glass, lam), R = L.R1;
+  const gk = `${L.glass}|${lam}`;
+  if (!nCache.has(gk)) nCache.set(gk, index(L.glass, lam));
+  const n = nCache.get(gk), R = L.R1;
   const i1 = Math.asin(h / R), r1 = Math.asin(Math.sin(i1) / n);
   // inside: direction angle u (to the axis) = i1 − r1, from the hit point at sag z1
   const z1 = R - Math.sqrt(R * R - h * h), u = i1 - r1;
@@ -104,6 +107,7 @@ export function singletAngles(h, lam = LAM, L = SINGLET) {
   return { i: [i1, u], n: [n, 1], h2, out: Math.asin(Math.min(1, sinOut)), nGlass: n };
 }
 
+const axial = new Map(); // the axial ray's coefficients, per coating and wavelength
 // Jones matrix of the singlet for the ray at normalised pupil point (x, y) at f-number N, relative to the
 // chief (axial) ray. Radial = p, tangential = s; τ = τ1·τ2 through both surfaces.
 export function singletRay(x, y, { N = 2, coat = 'none', lam = LAM } = {}) {
@@ -113,7 +117,9 @@ export function singletRay(x, y, { N = 2, coat = 'none', lam = LAM } = {}) {
     const a = interfaceCoeffs(1, lay, n, th[0], lam), b = interfaceCoeffs(n, lay, 1, th[1], lam);
     return { s: C.mul(a.ts, b.ts), p: C.mul(a.tp, b.tp) };
   };
-  const t = one(A.i), t0 = one([0, 0]);
+  const ck = `${coat}|${lam}`;
+  if (!axial.has(ck)) axial.set(ck, one([0, 0]));
+  const t = one(A.i), t0 = axial.get(ck);
   const as = C.div(t.s, t0.s), ap = C.div(t.p, t0.p), phi = Math.atan2(y, x);
   return { J: sp2xy(as, ap, phi + Math.PI / 2), aoi: A.i, out: A.out };
 }
@@ -182,11 +188,11 @@ export function jonesPupil(kind, opts, m = 64) {
 export function polabPSF(kind, opts, { m = 64, n = 256, vector = true } = {}) {
   const P = jonesPupil(kind, opts, m), off = (n - m) >> 1, N = kind === 'lens' ? opts.N ?? 2 : opts.N ?? 8;
   const F = Array.from({ length: 4 }, () => ({ re: new Float64Array(n * n), im: new Float64Array(n * n) }));
-  let cnt = 0, leakX = 0, leakY = 0, totX = 0, totY = 0;
+  let cnt = 0, leakX = 0, leakY = 0, totX = 0, totY = 0, vxx = 0;
   for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
     const k = j * m + i; if (!P.mask[k]) continue; cnt++;
     let J = [[[P.el[0].re[k], P.el[0].im[k]], [P.el[1].re[k], P.el[1].im[k]]], [[P.el[2].re[k], P.el[2].im[k]], [P.el[3].re[k], P.el[3].im[k]]]];
-    if (vector) { const x = ((i + 0.5) / m) * 2 - 1, y = 1 - ((j + 0.5) / m) * 2, V = focusing(x, y, N); J = mat(V, J); }
+    if (vector) { const x = ((i + 0.5) / m) * 2 - 1, y = 1 - ((j + 0.5) / m) * 2, V = focusing(x, y, N); J = mat(V, J); vxx += V[0][0][0]; } else vxx += 1;
     const q = (j + off) * n + (i + off);
     [J[0][0], J[0][1], J[1][0], J[1][1]].forEach((z, e) => { F[e].re[q] = z[0]; F[e].im[q] = z[1]; });
     leakX += C.abs2(J[1][0]); totX += C.abs2(J[0][0]) + C.abs2(J[1][0]);
@@ -198,7 +204,7 @@ export function polabPSF(kind, opts, { m = 64, n = 256, vector = true } = {}) {
   const totXp = xx.map((v, q) => v + yx[q]), totYp = yy.map((v, q) => v + xy[q]);
   const cen = (a) => { let s = 0, sx = 0, sy = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = a[y * n + x]; s += v; sx += v * (x - n / 2); sy += v * (n / 2 - y); } return [sx / s / (n / m), sy / s / (n / m)]; };
   const peak = (a) => a.reduce((mx, v) => Math.max(mx, v), 0);
-  return { n, scale: n / m, psfX: totXp, ghostX: yx, psfY: totYp, ghostY: xy, cenX: cen(totXp), cenY: cen(totYp), peakX: peak(xx), peakGhost: peak(yx), leakFrac: leakX / totX, leakFracY: leakY / totY, pupil: P };
+  return { n, scale: n / m, psfX: totXp, ghostX: yx, psfY: totYp, ghostY: xy, cenX: cen(totXp), cenY: cen(totYp), peakX: peak(xx), peakIdeal: (vxx / cnt) ** 2, peakGhost: peak(yx), leakFrac: leakX / totX, leakFracY: leakY / totY, pupil: P };
 }
 const mat = (A, B) => [[C.add(C.mul(A[0][0], B[0][0]), C.mul(A[0][1], B[1][0])), C.add(C.mul(A[0][0], B[0][1]), C.mul(A[0][1], B[1][1]))], [C.add(C.mul(A[1][0], B[0][0]), C.mul(A[1][1], B[1][0])), C.add(C.mul(A[1][0], B[0][1]), C.mul(A[1][1], B[1][1]))]];
 
@@ -211,7 +217,7 @@ export function polabLab({ kind, opts, vector = true, m = 64, n = 256, crop = 96
   for (let k = 0; k < m * m; k++) leak[k] = P.el[2].re[k] ** 2 + P.el[2].im[k] ** 2;
   let retMax = 0, diaMax = 0, diaMin = Infinity, retMin = Infinity;
   for (let k = 0; k < m * m; k++) if (P.mask[k]) { retMax = Math.max(retMax, P.ret[k]); retMin = Math.min(retMin, P.ret[k]); diaMax = Math.max(diaMax, P.dia[k]); diaMin = Math.min(diaMin, P.dia[k]); }
-  return { m, crop, scale: R.scale, leak, ret: Float32Array.from(P.ret), dia: Float32Array.from(P.dia), mask: P.mask, psfX: cut(R.psfX), ghostX: cut(R.ghostX), cenX: R.cenX, cenY: R.cenY, peakX: R.peakX, peakGhost: R.peakGhost, leakFrac: R.leakFrac, retMax, retMin, diaMax, diaMin };
+  return { m, crop, scale: R.scale, leak, ret: Float32Array.from(P.ret), dia: Float32Array.from(P.dia), mask: P.mask, psfX: cut(R.psfX), ghostX: cut(R.ghostX), cenX: R.cenX, cenY: R.cenY, peakX: R.peakX, peakIdeal: R.peakIdeal, curves: leakCurves(kind, opts), peakGhost: R.peakGhost, leakFrac: R.leakFrac, retMax, retMin, diaMax, diaMin };
 }
 
 // The cross-polarised share of the light (Parseval: the pupil mean of |J_yx|² over the total), cheaply,
@@ -226,4 +232,14 @@ export function leakShare(kind, opts, vector = true, m = 40) {
     a += C.abs2(J[1][0]); b += C.abs2(J[0][0]) + C.abs2(J[1][0]);
   }
   return a / b;
+}
+
+// The crossed share against f-number for the chart: the system alone, the focusing cone alone and both.
+export function leakCurves(kind, opts, m = 24) {
+  const Ns = kind === 'lens' ? Array.from({ length: 13 }, (_, i) => 1.5 * (8 / 1.5) ** (i / 12)) : Array.from({ length: 13 }, (_, i) => 3 * 10 ** (i / 12));
+  return {
+    sys: Ns.map((N) => [N, leakShare(kind, { ...opts, N }, false, m)]),
+    both: Ns.map((N) => [N, leakShare(kind, { ...opts, N }, true, m)]),
+    foc: Ns.map((N) => [N, leakShare('none', { N }, true, m)]),
+  };
 }

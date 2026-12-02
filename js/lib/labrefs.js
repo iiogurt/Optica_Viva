@@ -446,7 +446,6 @@ export const LAB_REFS = {
     "J. P. McGuire &amp; R. A. Chipman, \"Polarization aberrations. 1. Rotationally symmetric optical systems\", <i>Appl. Opt.</i> <b>33</b>, 5080 (1994).",
     "R. A. Chipman, W. S. T. Lam &amp; G. Young, <i>Polarized Light and Optical Systems</i>, CRC Press (2018).",
     "B. Richards &amp; E. Wolf, \"Electromagnetic diffraction in optical systems. II. Structure of the image field in an aplanatic system\", <i>Proc. R. Soc. Lond. A</i> <b>253</b>, 358–379 (1959).",
-    "R. M. Anche et al., \"Polarization aberrations in next-generation giant segmented mirror telescopes (GSMTs). I. Effect on the coronagraphic performance\", <i>Astron. Astrophys.</i> <b>672</b>, A121 (2023).",
     "A. D. Rakić, \"Algorithm for the determination of intrinsic optical constants of metal films: application to aluminum\", <i>Appl. Opt.</i> <b>34</b>, 4755 (1995); P. B. Johnson &amp; R. W. Christy, \"Optical constants of the noble metals\", <i>Phys. Rev. B</i> <b>6</b>, 4370 (1972)."
   ],
   "polarisation": [
