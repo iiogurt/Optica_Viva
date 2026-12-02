@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.100.0] - 2026-12-02
+
 ### Added
 - **New laboratory: Back-side illumination** (`#/bsi`). Why sensors are turned over and thinned, and what that costs in the near infrared:
   - **The model:** a coherent transfer matrix of absorbing layers at normal incidence (quarter-wave coating, dead layer, collecting silicon) on Green's (2008) table of silicon's n and k at 300 K, newly included with the owner's approval; band averages, and their incoherent limit once a band spans ten fringes; a geometric microlens spot over a front- or back-illuminated photodiode.
@@ -1381,7 +1383,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.99.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.100.0...HEAD
+[1.100.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.99.0...v1.100.0
 [1.99.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.98.0...v1.99.0
 [1.98.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.97.0...v1.98.0
 [1.97.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.96.0...v1.97.0
