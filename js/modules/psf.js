@@ -1,7 +1,8 @@
 import { h, controls, stage, readouts, fmt, texNum, rafThrottle } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { airy, besselJ1 as besselJ1x } from '../lib/pupil.js';
-import { latest } from '../lib/compute.js';
+import { latest, taskTime } from '../lib/compute.js';
+import { fits, observe } from '../lib/budget.js';
 import { linspace } from '../lib/color.js';
 import { paint, catmull, bilinear, toe, encode, edge } from '../lib/pixels.js';
 import { plot } from '../lib/plot.js';
@@ -63,9 +64,11 @@ export default function mount(root, meta) {
   root.append(lab([main.el, v3.el, h('div.grid-3', {}, pup.el, prof.el, ee.el)], [h('div.card', {}, ctl.el), h('div.card', {}, ro), calc.el]));
 
   // Heavy work runs in the compute worker. While controls move, a 256² preview (same field of
-  // view, Q = 2) answers quickly; the full 512² render (Q = 4) follows once input settles.
+  // view, Q = 2) answers quickly; the full 512² render (Q = 4) follows once input settles. Where
+  // the budget predicts the full render within a frame, it is computed at once, without preview.
   const job = latest('psf');
   let fullTimer = 0;
+  const fullCost = (n) => 50 + 21 * n; // ms on the reference machine for n wavelengths at 512²
   const recompute = () => {
     const st = ctl.state, P = PRESETS[st.preset];
     const spec = { ...P.spec };
@@ -74,8 +77,12 @@ export default function mount(root, meta) {
     const args = { spec, lambdas: band.lambdas, ref: band.ref, defocus: st.defocus, falseColor: !!band.falseColor };
     const show = (r, preview) => { data = { ...r, P, spec, band, preview }; update(); if (!preview) show3d(); };
     clearTimeout(fullTimer);
+    const ref = fullCost(band.lambdas.length), full = () => {
+      job('psfLab', { ...args, n: 512, Dpx: 128 }).then((r) => { observe(ref, taskTime('psfLab')); show(r, false); }).catch(console.error);
+    };
+    if (fits(ref)) { full(); return; }
     job('psfLab', { ...args, n: 256, Dpx: 128 }).then((r) => show(r, true)).catch(console.error);
-    fullTimer = setTimeout(() => job('psfLab', { ...args, n: 512, Dpx: 128 }).then((r) => show(r, false)).catch(console.error), 300);
+    fullTimer = setTimeout(full, 300);
   };
 
   function update() {

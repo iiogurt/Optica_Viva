@@ -6,7 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **A measured compute budget** (`js/lib/budget.js`): a probe of two 256² FFTs and 1000 traced rays (`js/lib/probe.js`, 9 ms on the reference machine) runs once in the compute worker and gives the machine's speed, kept for 30 days; pages ask whether a job fits a frame, or how large a grid, count or width may be, never below the sizes they used before. Jobs timed in the worker (`taskTime` in `compute.js`) keep the estimate current through the median of recent jobs. `?budget=<k>` fixes it for tests and screenshots.
+- The PSF laboratory computes the full 512² image at once, without the 256² preview, where the budget says it fits within a frame.
+
 ### Changed
+- **Worker pool sized to the machine**: one worker per core but one, up to eight (four with 4 GB of memory or less), from at most four; workers start when first needed, and `parallel()` gives each job to the least busy worker while the row bands are cut two per worker, so slow cores take fewer bands.
 - `CLAUDE.md` records the owner's standing permission to publish releases without asking, so cloud sessions follow it too.
 - The README's architecture note and milestone table, and the code comments in `page.js`, `pupil.js`, `fieldpsf.js`, `seeing.js` and `starshade.js`, no longer quote Raspberry Pi 4 timings.
 - `ROADMAP.md` plans v1.103, *Performance II*: budgets measured on the visitor's machine in place of the limits tuned for the Raspberry Pi 4, a worker pool sized to the machine, drafts and debounces only where needed, physics limits lifted where speed set them, and the WebGPU path (moved from the Backlog), now testable because the cloud machine's Chrome exposes a WebGPU adapter through SwiftShader.
