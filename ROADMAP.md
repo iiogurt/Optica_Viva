@@ -897,6 +897,7 @@ Candidates, in order of how much the third dimension adds:
 🚧 **In progress.**
 
 - [x] **P3 · S** **The real-ray fit over each telescope's own pupil** (`pupilFit(n, eps, { aperture, rFit })`): JWST's 18 hexagonal segments instead of a circle with the obstruction cut out. *The segment model's collecting area, 26.3 m², is within 3.4 % of the 25.44 m² measured in flight; over the off-axis field the largest RMS drops from 25 to 22 nm, because the circle's rim beyond the hexagons no longer counts.*
+- [x] **P3 · S** **The narrowest petal tip and gap in the starshade optimisation** (`#/starshade`; `optimiseOcculter` takes `N`, `wTip`, `wGap`, `optimisedLab` takes `wMin`): HabEx's 1 mm as the default, linear limits on the ramp variables, and the petals' valley radius chosen among 0.2–0.35 R. *Every tip and gap stays ≥ 1 mm; 1 mm raises the default worst leak from 2 × 10⁻¹¹ to 8 × 10⁻¹¹, 5 mm to 7 × 10⁻⁹, because a gap costs most where the circumference is short.*
 
 ### v2.0 Learning platform
 
@@ -920,7 +921,7 @@ Ideas worth keeping but not yet scheduled:
 - *(from v1.36)* **Wide-gamut output** (Display P3 canvases) for spectral colours: needs the colours kept outside sRGB through the computation (the PSF clips negative components today) and a P3 screen to check it on; gains nothing on sRGB screens.
 
 - *(from v1.67 TLCI)* A mid-scale external check of TLCI and TLMF against the EBU's own software (its download is blocked to automated clients here).
-- *(from v1.9 starshade; petal terms and shape errors done in v1.71, random edge ripple in v1.74, an optimised profile in v1.75, real petals with it in v1.76, edge glint in v1.77, knife-edge diffraction and the optimised 3-D view in v1.78)* Edges of radius close to λ (between reflection and knife-edge diffraction); edge-error spectra taken from a published error budget; minimum petal-tip and gap widths in the optimisation.
+- *(from v1.9 starshade; petal terms and shape errors done in v1.71, random edge ripple in v1.74, an optimised profile in v1.75, real petals with it in v1.76, edge glint in v1.77, knife-edge diffraction and the optimised 3-D view in v1.78, the narrowest tip and gap in v1.105)* Edges of radius close to λ (between reflection and knife-edge diffraction); edge-error spectra taken from a published error budget.
 - *(from v1.9 field-dependent PSF; real-ray Zernike maps of a centred three-mirror anastigmat done in v1.73, JWST's published prescription off axis with PSFs from the traced wavefronts in v1.104, the fit over JWST's segmented pupil in v1.105)* Roman's telescope, once its prescription is published in a citable form.
 - *(from the catalogue explorer; print, references and symbol legends done in v1.72)* Primary sources for each entry rather than for its laboratory or group; translated legends (with the explanations, owner-gated).
 
