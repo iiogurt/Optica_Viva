@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Two-phase release. Nothing is ever pushed to main directly: the version bump travels
-# through a pull request like every other change, and only a tag is pushed afterwards.
+# through a pull request like every other change, and only a tag is created afterwards.
+# GitHub is reached through REST (`gh api`) only, and the tag is created on GitHub with the
+# release, so the script is meant to run in Claude Code cloud sessions too (whose proxy blocks
+# GraphQL and tag pushes; not yet tried there). The tag is lightweight (it was annotated before v1.102.1).
 #
 #   scripts/release.sh prepare X.Y.Z "type(scope): summary"
 #       from an up-to-date main: checks + tests, branch release/vX.Y.Z, turn
@@ -9,10 +12,12 @@
 #
 #   scripts/release.sh publish X.Y.Z
 #       after the release PR is merged (CI green): find its merge commit on main (later
-#       merges are left for the next release), tag it, push the tag, create the GitHub release from CHANGELOG.
+#       merges are left for the next release), create the GitHub release from CHANGELOG with its
+#       tag on that commit, then fetch the tag.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO=https://github.com/iiogurt/Optica_Viva
+API=repos/iiogurt/Optica_Viva
 PHASE="${1:-}"; V="${2:-}"
 [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "usage: $0 prepare X.Y.Z \"message\" | publish X.Y.Z" >&2; exit 1; }
 
@@ -47,7 +52,7 @@ JS
   git commit -q -m "chore(release): v$V" -m "$MSG" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   git push -q -u origin "release/v$V"
   NOTES=$(awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {if (f) exit} f' CHANGELOG.md)
-  gh pr create --base main --title "chore(release): v$V" --body "$(printf 'Release **v%s**: %s\n\nAfter merge, run `scripts/release.sh publish %s` to tag and publish.\n\n%s\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' "$V" "$MSG" "$V" "$NOTES")"
+  gh api "$API/pulls" --jq .html_url -f base=main -f head="release/v$V" -f title="chore(release): v$V" -f body="$(printf 'Release **v%s**: %s\n\nAfter merge, run `scripts/release.sh publish %s` to tag and publish.\n\n%s\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' "$V" "$MSG" "$V" "$NOTES")"
   ;;
 publish)
   on_fresh_main
@@ -56,14 +61,16 @@ publish)
   [ -n "$REL" ] || { echo "no 'chore(release): v$V' commit on main: merge the release PR first" >&2; exit 1; }
   [ "$(wc -l <<<"$REL")" = 1 ] || { echo "more than one 'chore(release): v$V' commit on main" >&2; exit 1; }
   [ "$(git show "$REL:package.json" | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")" = "$V" ] || { echo "the release commit does not carry version $V" >&2; exit 1; }
+  git fetch -q --tags
   git rev-parse -q --verify "refs/tags/v$V" >/dev/null && { echo "tag v$V exists" >&2; exit 1; }
   LATER=$(git rev-list --count "$REL..HEAD")
   [ "$LATER" = 0 ] || echo "note: tagging ${REL:0:7}; the $LATER later commit(s) on main stay unreleased"
-  git tag -a "v$V" -m "v$V" "$REL"
-  git push -q origin "v$V"          # pushes the tag only; main is untouched
   NOTES=$(mktemp)
   git show "$REL:CHANGELOG.md" | awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {if (f) exit} f' > "$NOTES"
-  gh release create "v$V" --title "v$V" --notes-file "$NOTES" --verify-tag
+  # The release creates the tag on GitHub at the release commit; main is untouched.
+  gh api "$API/releases" --jq .html_url -f tag_name="v$V" -f target_commitish="$REL" -f name="v$V" -F body=@"$NOTES"
+  git fetch -q origin "refs/tags/v$V:refs/tags/v$V"
+  [ "$(git rev-parse "v$V^{commit}")" = "$REL" ] || { echo "tag v$V does not point at ${REL:0:7}: check the release on GitHub" >&2; exit 1; }
   rm -f "$NOTES"
   git branch -q -D "release/v$V" 2>/dev/null || true
   ;;

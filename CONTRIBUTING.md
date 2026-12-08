@@ -7,7 +7,7 @@ Thank you for helping. New laboratories, more lens prescriptions, validations ag
 1. **Physics first.** Use the most exact model that runs interactively. Name every approximation on the page, and cite a primary reference in the theory section.
 2. **Verifiable.** Every quantitative claim gets an assertion in `test/` and, if user-facing, a row in the README validation table.
 3. **Zero install.** Static files, vanilla ES modules, no build step, no runtime dependencies (KaTeX is vendored). Must work offline.
-4. **Respect low-power devices.** Debounce heavy work, and check the page on a slow machine if you can (the reference device is a Raspberry Pi 4).
+4. **Keep pages responsive.** Debounce heavy work and run it in the compute workers, so sliders stay fluid on phones and ordinary laptops.
 
 ## Workflow
 
@@ -27,7 +27,7 @@ flowchart LR
 4. **Document** under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) (Keep a Changelog). Tick or add items in [ROADMAP.md](ROADMAP.md), and update the [README](README.md) where affected. Regenerate screenshots if visuals changed: `npm run screenshots -- <page>`.
 5. **Commit** with [Conventional Commits](https://www.conventionalcommits.org/), e.g. `feat(polarisation): add Malus and Brewster lab`. Open a pull request; the template has the checklist.
 6. **Merge and clean up**: squash-merge with `gh pr merge --squash --delete-branch`, then `scripts/worktree.sh finish feat/<topic>`. It checks that the pull request was merged, removes the worktree and the local branch (and the remote branch if GitHub's automatic deletion did not), prunes and fast-forwards `main`. It also warns if GitHub's merge commit records an email that is not a `noreply` address: the merging account must have *Keep my email addresses private* enabled, because the repository is public.
-7. **Releases** also go through a pull request. `scripts/release.sh prepare X.Y.Z "summary"` opens a `release/vX.Y.Z` PR that dates the changelog and bumps the versions. Once it is merged with green CI, `scripts/release.sh publish X.Y.Z` tags the release PR's merge commit (even if `main` has moved on since), pushes only the tag and creates the GitHub release. Nothing is ever pushed to `main` directly. Versions follow [SemVer](https://semver.org/): a new lab or feature is a minor release, and fixes and docs are patch releases.
+7. **Releases** also go through a pull request. `scripts/release.sh prepare X.Y.Z "summary"` opens a `release/vX.Y.Z` PR that dates the changelog and bumps the versions. Once it is merged with green CI, `scripts/release.sh publish X.Y.Z` creates the GitHub release and its tag on the release PR's merge commit (even if `main` has moved on since); it talks to GitHub through REST only (`gh api`), so it is meant to run in Claude Code cloud sessions too (not yet tried there). Nothing is ever pushed to `main` directly. Versions follow [SemVer](https://semver.org/): a new lab or feature is a minor release, and fixes and docs are patch releases.
 
 ## Adding a laboratory
 
