@@ -886,7 +886,7 @@ Candidates, in order of how much the third dimension adds:
 
 ### v1.104 JWST off axis
 
-✅ **Complete** (release pending).
+✅ **Shipped in v1.104.0.**
 
 *Goal: trace a real space telescope from its published prescription over the field it actually uses, rather than a centred design made for this page; compute the PSFs from the traced wavefronts.*
 
