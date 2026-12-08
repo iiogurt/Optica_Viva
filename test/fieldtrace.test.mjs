@@ -104,7 +104,7 @@ test("JWST's published prescription: focal lengths of the table, and the tertiar
 });
 
 test('JWST is an anastigmat across its off-axis field: what is left after refocusing is tens of nanometres', () => {
-  const F = fieldMap({ id: 'jwst', field: 4.5 / 60, centre: [0, -8.2 / 60], G: 5, nc: 4, curved: true, refocus: true, n: 20, eps: 0.11 });
+  const F = fieldMap({ id: 'jwst', field: 4.5 / 60, centre: [0, -8.2 / 60], G: 5, nc: 4, curved: true, refocus: true, n: 20, aperture: { type: 'jwst' }, rFit: 3.3 });
   for (let k = 0; k < 25; k++) {
     assert.ok(F.rms[k] < 30, `RMS ${F.rms[k]} nm at cell ${k}`);
     assert.ok(Math.hypot(...astigOf(F.z, k * J)) < 25 && Math.hypot(...comaOf(F.z, k * J)) < 25, `astigmatism and coma at cell ${k}`);
@@ -128,4 +128,13 @@ test('the fit over an obstructed pupil recovers pure polynomials, and PSFs rebui
   const [p0, pa] = tracedPSFs({ zs: [z0, za], aperture: { type: 'circle', obstruction: 0.11 }, rFit: 1, lam: 2000, n: 128, Dpx: 48, crop: 64 });
   near(p0.strehl, 1, 1e-9, 'unaberrated Strehl');
   near(pa.strehl, Math.exp(-(((2 * Math.PI * 50) / 2000) ** 2)), 0.01, 'Maréchal');
+});
+
+test("the fit over JWST's own segmented pupil samples its collecting area", () => {
+  // pupil.js's 18 segments, obstruction and struts against the 25.44 m² measured with NIRCam's pupil
+  // imaging lens (McElwain et al. 2023); the model omits the vignetting the measurement includes
+  const P = pupilFit(100, 0, { aperture: { type: 'jwst' }, rFit: 3.3 });
+  near((P.m * (6.6 / 100) ** 2) / 25.44, 1, 0.05, 'area / 25.44 m²');
+  // the circle with ε = 0.11 holds more light than the segments: the fit over the segments has fewer samples
+  assert.ok(pupilFit(20, 0, { aperture: { type: 'jwst' }, rFit: 3.3 }).m < pupilFit(20, 0.11).m);
 });

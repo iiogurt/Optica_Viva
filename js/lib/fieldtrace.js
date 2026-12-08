@@ -26,15 +26,16 @@ export function tracedLens(id, err = {}) {
 }
 
 // Pupil samples (a square grid of n × n cells, kept inside the unit circle and outside the
-// central obstruction of radius eps) with the Zernike basis at each and the inverse of the normal
-// matrix, so a fit is one matrix product. Over an annulus the Zernike terms are no longer
+// central obstruction of radius eps, or inside the telescope's own pupil when one is given: mask =
+// { aperture (a pupil.js aperture spec), rFit (the unit circle's radius in its units) }) with the
+// Zernike basis at each and the inverse of the normal matrix, so a fit is one matrix product. Over an annulus the Zernike terms are no longer
 // orthogonal, but the least-squares fit and the RMS of what it leaves are still exact for the
 // light that reaches the detector.
-export function pupilFit(n = 20, eps = 0) {
-  const xs = [], ys = [];
+export function pupilFit(n = 20, eps = 0, mask = null) {
+  const xs = [], ys = [], inside = mask ? apertureFn(mask.aperture).inside : null;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = -1 + (2 * i + 1) / n, y = -1 + (2 * j + 1) / n, r2 = x * x + y * y;
-    if (r2 <= 1 && r2 >= eps * eps) { xs.push(x); ys.push(y); }
+    if (r2 <= 1 && r2 >= eps * eps && (!inside || inside(x * mask.rFit, y * mask.rFit))) { xs.push(x); ys.push(y); }
   }
   const m = xs.length, B = new Float64Array(m * J);
   for (let k = 0; k < m; k++) {
@@ -157,12 +158,13 @@ export function astigZeros(G, half, zz, c = [0, 0]) {
 // The map: o = { id, err, field (degrees, half-width), centre (degrees, default the axis), G (grid),
 // nc (points along the cut), curved (detector on the aligned focal surface), refocus (the detector
 // moved to the best focus at the centre of the field, as JWST's secondary mirror is focused in
-// flight), n (pupil grid), eps (central obstruction left out of the fit) }. Returns per cell (cellH) the 28 coefficients (nm)
+// flight), n (pupil grid), eps (central obstruction left out of the fit) or aperture and rFit (the
+// fit over the telescope's own pupil, as in pupilFit) }. Returns per cell (cellH) the 28 coefficients (nm)
 // and the RMS (nm); the same along a cut from the axis (along +x, or through the centre of an
 // off-axis field) out to 1.5 × field beyond the centre; and the zeros of the astigmatism field
 // (with the share of it a quadratic explains).
 export function fieldMap(o) {
-  const P = pupilFit(o.n || 20, o.eps || 0), sys = prepare(o.id, o.err), G = o.G, half = o.field, nc = o.nc || 0;
+  const P = pupilFit(o.n || 20, o.eps || 0, o.aperture ? { aperture: o.aperture, rFit: o.rFit || 1 } : null), sys = prepare(o.id, o.err), G = o.G, half = o.field, nc = o.nc || 0;
   const c = o.centre || [0, 0], rc = Math.hypot(c[0], c[1]), dir = rc ? [c[0] / rc, c[1] / rc] : [1, 0];
   const xmax = rc + half * 1.5;
   const surf = o.curved ? focalSurface(o.id, xmax, P) : () => 0;

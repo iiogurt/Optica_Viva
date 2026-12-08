@@ -892,6 +892,12 @@ Candidates, in order of how much the third dimension adds:
 
 - [x] **P2 · M** **JWST's own prescription, used off axis** (`#/fieldpsf`, `jwst` in `js/lib/raytrace.js`, `fieldMap` with `centre`, `refocus` and `eps` in `js/lib/fieldtrace.js`): the radii, conics and vertex positions of McElwain et al. (2023, Table 2), unfolded at the flat fine steering mirror; the map centred on the instruments' field 8.2′ from the axis (NIRCam's V3 ≈ −493″, JDox) and refocused there; the central obstruction left out of the Zernike fit; PSFs at the corners and centre of the traced map from the traced wavefronts on each telescope's real pupil (worker task `tracedPSF`, `tracedPSFs`). *Checked against the table's own focal lengths (59.55 m against 59.4 m; 132.8 m against 131.4 m, within the 0.1 mm rounding of the positions) and the tertiary's size (the field's beam needs 660 mm × 452 mm of its 728 mm × 517 mm). Roman's prescription is not published in a citable form (only a WFIRST-like stand-in in a paper and unsourced forum figures), so it stays in the Backlog.*
 
+### v1.105 Backlog items: the real pupil in the fit, starshade manufacturing limits
+
+🚧 **In progress.**
+
+- [x] **P3 · S** **The real-ray fit over each telescope's own pupil** (`pupilFit(n, eps, { aperture, rFit })`): JWST's 18 hexagonal segments instead of a circle with the obstruction cut out. *The segment model's collecting area, 26.3 m², is within 3.4 % of the 25.44 m² measured in flight; over the off-axis field the largest RMS drops from 25 to 22 nm, because the circle's rim beyond the hexagons no longer counts.*
+
 ### v2.0 Learning platform
 
 - [x] **P2 · M** **Catalogue explorer**: groups on their own views, an explanation and worked example for every entry, 56 new phenomena, deep links to single entries (PR #66).
@@ -915,7 +921,7 @@ Ideas worth keeping but not yet scheduled:
 
 - *(from v1.67 TLCI)* A mid-scale external check of TLCI and TLMF against the EBU's own software (its download is blocked to automated clients here).
 - *(from v1.9 starshade; petal terms and shape errors done in v1.71, random edge ripple in v1.74, an optimised profile in v1.75, real petals with it in v1.76, edge glint in v1.77, knife-edge diffraction and the optimised 3-D view in v1.78)* Edges of radius close to λ (between reflection and knife-edge diffraction); edge-error spectra taken from a published error budget; minimum petal-tip and gap widths in the optimisation.
-- *(from v1.9 field-dependent PSF; real-ray Zernike maps of a centred three-mirror anastigmat done in v1.73, JWST's published prescription off axis with PSFs from the traced wavefronts in v1.104)* Roman's telescope, once its prescription is published in a citable form; the hexagonal outline of JWST's pupil in the fit itself (annular Zernikes or a fit over the segments).
+- *(from v1.9 field-dependent PSF; real-ray Zernike maps of a centred three-mirror anastigmat done in v1.73, JWST's published prescription off axis with PSFs from the traced wavefronts in v1.104, the fit over JWST's segmented pupil in v1.105)* Roman's telescope, once its prescription is published in a citable form.
 - *(from the catalogue explorer; print, references and symbol legends done in v1.72)* Primary sources for each entry rather than for its laboratory or group; translated legends (with the explanations, owner-gated).
 
 ---

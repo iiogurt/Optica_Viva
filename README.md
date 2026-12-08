@@ -1611,6 +1611,7 @@ The numerical core was checked against published or analytically known values. E
 | Three-mirror anastigmat (Korsch, JWST layout), real rays | coma ∝ H³, astigmatism ∝ H⁴ (no third-order terms); halving the aperture divides secondary astigmatism by 16 and secondary coma by 32 | fifth-order wavefront expansion; Korsch (1977) |
 | JWST's published prescription (McElwain et al. 2023, Table 2): primary–secondary and telescope focal lengths, focal ratio | 59.55 m; 132.8 m, f/20.1 (the table's 0.1 mm positions: 0.12 mm of secondary spacing gives 131.4 m) | 59.4 m; 131.4 m, f/20 |
 | JWST, real rays over the 18′ × 9′ field centred 8.2′ off the axis: beam footprint on the tertiary; wavefront after refocusing on the curved focal surface | 660 mm × 452 mm; 10–25 nm RMS, astigmatism and coma below 25 nm | tertiary 728 mm × 517 mm; an anastigmat (Korsch 1972) |
+| JWST's segmented pupil (18 hexagons, obstruction, struts) used for the wavefront fit: collecting area | 26.3 m² (the model omits the vignetting the measurement includes) | 25.44 m², measured with NIRCam's pupil imaging lens (McElwain et al. 2023) |
 | Zernike fit over an annulus (ε = 0.33); PSF from 50 nm RMS of astigmatism at 2 µm | astigmatism and coma as over the full pupil (2 %); Strehl within 0.01 of Maréchal | pure polynomials are fitted exactly; exp(−σ²k²) |
 | FFT Strehl vs Maréchal at Strehl ≈ 0.8 | within 3 % | exp(−σ²) |
 | Hypergaussian starshade, a = b = 12.5 m, n = 6, 80 000 km | < 10⁻⁹ within 2 m of the axis at 400–700 nm | Cash (2006) |
