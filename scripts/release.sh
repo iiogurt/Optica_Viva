@@ -2,8 +2,9 @@
 # Two-phase release. Nothing is ever pushed to main directly: the version bump travels
 # through a pull request like every other change, and only a tag is created afterwards.
 # GitHub is reached through REST (`gh api`) only, and the tag is created on GitHub with the
-# release, so the script is meant to run in Claude Code cloud sessions too (whose proxy blocks
-# GraphQL and tag pushes; not yet tried there). The tag is lightweight (it was annotated before v1.102.1).
+# release, so `prepare` runs in Claude Code cloud sessions too (whose proxy blocks GraphQL and tag
+# pushes). Cloud sessions may not create releases: `publish` runs in .github/workflows/release.yml
+# when the release PR merges (or by hand there, or locally). The tag is lightweight (it was annotated before v1.102.1).
 #
 #   scripts/release.sh prepare X.Y.Z "type(scope): summary"
 #       from an up-to-date main: checks + tests, branch release/vX.Y.Z, turn
