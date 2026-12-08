@@ -70,7 +70,7 @@ The optical constants of aluminium, silver and gold at 550 nm in `js/lib/polab.j
 
 The zodiacal-light brightness in `js/lib/nightsky.js` is Table 16 of Ch. Leinert et al., "The 1997 reference of diffuse night sky brightness", A&AS 127, 1 (1998), factual measurement data, transcribed as in the data file of the [m4opt](https://github.com/m4opt/m4opt) project and checked against the paper's ecliptic-pole value.
 
-The Biogon prescription in `js/lib/raytrace.js` is Example 2 of L. Bertele, US patent 2,721,499 (1955), an expired patent; the Hubble Space Telescope and JWST values are published design data (credited on the ray-tracer page).
+The Biogon prescription in `js/lib/raytrace.js` is Example 2 of L. Bertele, US patent 2,721,499 (1955), an expired patent; the Hubble Space Telescope and JWST values are published design data (credited on the ray-tracer page). The JWST prescription traced on the field-dependent PSF page (`jwst` in `js/lib/raytrace.js`: mirror radii, conic constants and vertex positions) is taken from Table 2 of M. W. McElwain et al., “The James Webb Space Telescope Mission: Optical Telescope Element Design, Development, and Performance”, *Publ. Astron. Soc. Pac.* 135, 058001 (2023), [doi:10.1088/1538-3873/acada0](https://doi.org/10.1088/1538-3873/acada0), published under the Creative Commons Attribution 3.0 licence; the position of JWST's field (NIRCam's V2/V3 reference positions) is from STScI's JWST User Documentation, *NIRCam Apertures*.
 
 ## Photographs in *Phenomena in the wild* (`img/gallery/`)
 

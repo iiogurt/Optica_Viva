@@ -186,6 +186,23 @@ export const LENSES = {
       { R: -1358, k: -1.4689008, t: 6406.071, glass: 'mirror' },
     ],
   },
+  'jwst': {
+    // The James Webb Space Telescope's telescope as published (McElwain et al. 2023, PASP 135,
+    // 058001, Table 2, CC BY 3.0): radii, conics and vertex positions along V1 (the axis; the sky is
+    // at +V1, here −z). Primary 0, secondary +7169.0 mm, tertiary −796.3 mm (behind the primary),
+    // fine steering mirror +1047.8 mm. The steering mirror is flat, so the beam is unfolded through
+    // it. The tertiary's 0.19 mm offset along V3 is left out (it changes the coma
+    // by about 1.5 nm).
+    // The detector sits at the paraxial focus; the field the instruments use lies 8.2′ off the axis.
+    name: 'JWST, published prescription: 6.6 m f/20, field 8.2′ off axis',
+    epd: 6600, field: 0.2,
+    surfaces: [
+      { R: -15879.7, k: -0.9967, t: -7169.0, glass: 'mirror', stop: true },
+      { R: -1778.9, k: -1.6598, t: 7965.3, glass: 'mirror' },
+      { R: -3016.2, k: -0.6595, t: -1844.1, glass: 'mirror' },
+      { R: Infinity, t: 3027.6999, glass: 'mirror' },
+    ],
+  },
   'tma': {
     // A Korsch-type three-mirror anastigmat with the first-order layout of the James Webb Space
     // Telescope (6.5 m, f/20.2, primary R = 15.88 m), designed for this project and unfolded (no

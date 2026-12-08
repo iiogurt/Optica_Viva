@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **JWST's own prescription, traced off axis** (`#/fieldpsf`): the mirror radii, conics and positions published by McElwain et al. (2023, Table 2), unfolded at the flat fine steering mirror and traced over the field the instruments use, 8.2′ from the axis, with the detector refocused there. Across the 18′ × 9′ field 10–25 nm RMS remain, about what the table's four-digit conics allow. The table's focal lengths come out at 59.55 m (published 59.4 m) and 132.8 m (131.4 m, within the 0.1 mm rounding of the positions), and the field's beam needs 660 mm × 452 mm of the 728 mm × 517 mm tertiary.
+- **PSFs from the traced wavefronts** (`tracedPSFs` in `js/lib/fieldtrace.js`, worker task `tracedPSF`): at the corners and the centre of the real-ray map, rebuilt on each telescope's real pupil (JWST's 18 segments, obstruction and struts; Hubble's obstruction and spiders), with Strehl.
+- The real-ray Zernike fit leaves out the central obstruction (`pupilFit(n, eps)`), and `fieldMap` takes a field centre off the axis (`centre`) and a refocus (`refocus`).
+
 - A `Release` workflow (`.github/workflows/release.yml`) publishes the GitHub release when a `chore(release): vX.Y.Z` PR merges (or by hand with a version), running `scripts/release.sh publish`. Claude Code cloud sessions may not create releases themselves, so publishing no longer needs the owner's machine.
 
 ### Fixed

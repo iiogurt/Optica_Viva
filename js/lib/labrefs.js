@@ -151,7 +151,9 @@ export const LAB_REFS = {
     "K. P. Thompson, “Description of the third-order optical aberrations of near-circular pupil optical systems without symmetry”, <em>J. Opt. Soc. Am. A</em> 22, 1389 (2005).",
     "L. Allen <em>et al.</em>, <em>The Hubble Space Telescope Optical Systems Failure Report</em>, NASA TM-103443 (1990).",
     "M. D. Perrin <em>et al.</em>, “Updated point spread function simulations for JWST with WebbPSF”, <em>Proc. SPIE</em> 9143, 91433X (2014).",
-    "D. Korsch, “Anastigmatic three-mirror telescope,” <i>Applied Optics</i> 16, 2074–2077 (1977)."
+    "D. Korsch, “Anastigmatic three-mirror telescope,” <i>Applied Optics</i> 16, 2074–2077 (1977).",
+    "M. W. McElwain <em>et al.</em>, “The James Webb Space Telescope Mission: Optical Telescope Element Design, Development, and Performance”, <em>Publ. Astron. Soc. Pac.</em> 135, 058001 (2023), Table 2.",
+    "Space Telescope Science Institute, “NIRCam Apertures”, JWST User Documentation (JDox), V2/V3 reference positions of the NIRCam detectors."
   ],
   "film": [
     "T. H. James (ed.), <em>The Theory of the Photographic Process</em>, 4th ed., Macmillan (1977): latent-image formation, characteristic curve, reciprocity.",

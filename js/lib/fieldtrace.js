@@ -8,7 +8,7 @@
 // the sign of js/lib/fieldpsf.js, so traced and nodal-theory coefficients can be compared
 // directly. Units: mm inside the tracer; wavefronts in nm; field angles in degrees.
 import { LENSES, paraxial, referenceSphere, opd } from './raytrace.js';
-import { zernike } from './pupil.js';
+import { zernike, rasterAperture, apertureFn, psf } from './pupil.js';
 
 export const J = 28; // Noll terms 1–28: radial orders 0–6
 const LAM = 587.56; // nm: mirrors have no dispersion, so the OPD in nm is the same at every λ
@@ -25,13 +25,16 @@ export function tracedLens(id, err = {}) {
   return { ...L, surfaces: s };
 }
 
-// Pupil samples (a square grid of n × n cells, kept inside the unit circle) with the Zernike
-// basis at each and the inverse of the normal matrix, so a fit is one matrix product.
-export function pupilFit(n = 20) {
+// Pupil samples (a square grid of n × n cells, kept inside the unit circle and outside the
+// central obstruction of radius eps) with the Zernike basis at each and the inverse of the normal
+// matrix, so a fit is one matrix product. Over an annulus the Zernike terms are no longer
+// orthogonal, but the least-squares fit and the RMS of what it leaves are still exact for the
+// light that reaches the detector.
+export function pupilFit(n = 20, eps = 0) {
   const xs = [], ys = [];
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = -1 + (2 * i + 1) / n, y = -1 + (2 * j + 1) / n;
-    if (x * x + y * y <= 1) { xs.push(x); ys.push(y); }
+    const x = -1 + (2 * i + 1) / n, y = -1 + (2 * j + 1) / n, r2 = x * x + y * y;
+    if (r2 <= 1 && r2 >= eps * eps) { xs.push(x); ys.push(y); }
   }
   const m = xs.length, B = new Float64Array(m * J);
   for (let k = 0; k < m; k++) {
@@ -112,19 +115,20 @@ function solve3(M, b) {
 export const astigOf = (z, o = 0) => [z[o + 5], z[o + 4]];
 export const comaOf = (z, o = 0) => [z[o + 7], z[o + 6]];
 
-// Field point (degrees) of cell (i, j) of a G × G map spanning ±half: cell centres, row 0 at the
-// top (+θy), so the map can be painted cell for cell.
-export const cellH = (G, half, i, j) => [(-1 + (2 * i + 1) / G) * half, (1 - (2 * j + 1) / G) * half];
+// Field point (degrees) of cell (i, j) of a G × G map spanning ±half about the centre c (degrees;
+// off the axis for telescopes used off axis, like JWST): cell centres, row 0 at the top (+θy), so
+// the map can be painted cell for cell.
+export const cellH = (G, half, i, j, c = [0, 0]) => [c[0] + (-1 + (2 * i + 1) / G) * half, c[1] + (1 - (2 * j + 1) / G) * half];
 
 // The zeros of the astigmatism field: fit A H² + B H + C (H = θx + iθy) to the traced
 // astigmatism by least squares and return its two roots (degrees) and the fraction of the
 // astigmatism's variance the quadratic explains (r2). These are the binodes of nodal aberration
 // theory, found from real rays, with the higher orders averaged into the fit.
-export function astigZeros(G, half, zz) {
+export function astigZeros(G, half, zz, c = [0, 0]) {
   // unknowns: Re/Im of A, B, C. Complex model f = A H² + B H + C.
   const rows = [], rhs = [];
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
-    const [hx, hy] = cellH(G, half, i, j), [ar, ai] = astigOf(zz, (j * G + i) * J), h2 = [hx * hx - hy * hy, 2 * hx * hy];
+    const [hx, hy] = cellH(G, half, i, j, c), [ar, ai] = astigOf(zz, (j * G + i) * J), h2 = [hx * hx - hy * hy, 2 * hx * hy];
     // Re: Ar h2r − Ai h2i + Br hx − Bi hy + Cr ; Im: Ar h2i + Ai h2r + Br hy + Bi hx + Ci
     rows.push([h2[0], -h2[1], hx, -hy, 1, 0]); rhs.push(ar);
     rows.push([h2[1], h2[0], hy, hx, 0, 1]); rhs.push(ai);
@@ -150,24 +154,57 @@ export function astigZeros(G, half, zz) {
   return { roots: [cd([-B[0] + sq[0], -B[1] + sq[1]], den), cd([-B[0] - sq[0], -B[1] - sq[1]], den)], r2 };
 }
 
-// The map: o = { id, err, field (degrees, half-width), G (grid), nc (points along +x),
-// curved (detector on the aligned focal surface), n (pupil grid) }. Returns per cell (cellH) the
-// 28 coefficients (nm) and the RMS (nm), the same along +x out to 1.5 × field, and the zeros of
-// the astigmatism field (with the share of it a quadratic explains).
+// The map: o = { id, err, field (degrees, half-width), centre (degrees, default the axis), G (grid),
+// nc (points along the cut), curved (detector on the aligned focal surface), refocus (the detector
+// moved to the best focus at the centre of the field, as JWST's secondary mirror is focused in
+// flight), n (pupil grid), eps (central obstruction left out of the fit) }. Returns per cell (cellH) the 28 coefficients (nm)
+// and the RMS (nm); the same along a cut from the axis (along +x, or through the centre of an
+// off-axis field) out to 1.5 × field beyond the centre; and the zeros of the astigmatism field
+// (with the share of it a quadratic explains).
 export function fieldMap(o) {
-  const P = pupilFit(o.n || 20), sys = prepare(o.id, o.err), G = o.G, half = o.field, nc = o.nc || 0;
-  const xmax = half * 1.5;
-  const focus = o.curved ? focalSurface(o.id, xmax, P) : () => 0;
+  const P = pupilFit(o.n || 20, o.eps || 0), sys = prepare(o.id, o.err), G = o.G, half = o.field, nc = o.nc || 0;
+  const c = o.centre || [0, 0], rc = Math.hypot(c[0], c[1]), dir = rc ? [c[0] / rc, c[1] / rc] : [1, 0];
+  const xmax = rc + half * 1.5;
+  const surf = o.curved ? focalSurface(o.id, xmax, P) : () => 0;
+  const z4c = o.refocus ? (wavefrontAt(sys, c, P, surf(rc * rc)) || { z: [0, 0, 0, 0] }).z[3] : 0;
+  const focus = (h2) => surf(h2) + z4c;
   const at = (hx, hy) => wavefrontAt(sys, [hx, hy], P, focus(hx * hx + hy * hy)) || { z: new Float64Array(J).fill(NaN), rms: NaN };
   const z = new Float64Array(G * G * J), rms = new Float64Array(G * G);
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
-    const f = at(...cellH(G, half, i, j)), k = j * G + i;
+    const f = at(...cellH(G, half, i, j, c)), k = j * G + i;
     z.set(f.z, k * J); rms[k] = f.rms;
   }
   const cx = new Float64Array(nc), cz = new Float64Array(nc * J), crms = new Float64Array(nc);
   for (let k = 0; k < nc; k++) {
-    const hx = (1.5 * half * (k + 0.5)) / nc, f = at(hx, 0);
-    cx[k] = hx; cz.set(f.z, k * J); crms[k] = f.rms;
+    const r = (xmax * (k + 0.5)) / nc, f = at(r * dir[0], r * dir[1]);
+    cx[k] = r; cz.set(f.z, k * J); crms[k] = f.rms;
   }
-  return { G, half, z, rms, curve: { x: cx, z: cz, rms: crms }, zeros: astigZeros(G, half, z), rays: P.m };
+  return { G, half, centre: c, z, rms, curve: { x: cx, z: cz, rms: crms, dir }, zeros: astigZeros(G, half, z, c), rays: P.m };
+}
+
+// PSFs from traced wavefronts. o = { zs (coefficient arrays, nm, Noll order; piston and tilt are
+// dropped), aperture (a pupil.js aperture spec), rFit (the fit circle's radius in the aperture's
+// units), lam (nm), n, Dpx, crop }. The wavefront is rebuilt from its 28 terms on the real pupil
+// (segments, obstruction, struts) and the PSF is |FFT|²; Strehl is its peak over the unaberrated
+// pupil's. grad: the steepest step of the wavefront between pupil pixels, in waves.
+export function tracedPSFs(o) {
+  const n = o.n, Dpx = o.Dpx, C = o.crop || n, lamUm = o.lam * 1e-3;
+  const amp = rasterAperture(o.aperture, n, Dpx, 3), R = apertureFn(o.aperture).R, ref = psf(amp, null, n, lamUm).peak;
+  const scale = (2 * R) / Dpx / o.rFit, c = n / 2, basis = [];
+  for (let q = 0; q < n; q++) for (let p = 0; p < n; p++) {
+    const k = q * n + p;
+    if (!amp[k]) continue;
+    const x = (p - c) * scale, y = -(q - c) * scale, r = Math.min(Math.hypot(x, y), 1), th = Math.atan2(y, x), b = new Float64Array(J);
+    for (let j = 3; j < J; j++) b[j] = zernike(j + 1, r, th);
+    basis.push([k, b]);
+  }
+  return o.zs.map((z) => {
+    const W = new Float64Array(n * n);
+    for (const [k, b] of basis) { let w = 0; for (let j = 3; j < J; j++) w += z[j] * b[j]; W[k] = w * 1e-3; } // µm
+    let grad = 0;
+    for (let k = n + 1; k < n * n; k++) if (amp[k] && amp[k - 1] && amp[k - n]) grad = Math.max(grad, Math.abs(W[k] - W[k - 1]), Math.abs(W[k] - W[k - n]));
+    const r = psf(amp, W, n, lamUm), I = new Float32Array(C * C), off = (n - C) / 2;
+    for (let q = 0; q < C; q++) for (let p = 0; p < C; p++) I[q * C + p] = r.I[(q + off) * n + p + off] / ref;
+    return { I, C, strehl: r.peak / ref, grad: grad / lamUm };
+  });
 }

@@ -947,6 +947,14 @@ test("real rays through Hubble's mirrors: astigmatism at 0.02° equals the Seide
   assert.ok(Math.abs(tr / z6 - 1) < 0.02, `traced ${tr} nm, Seidel ${z6} nm`);
 });
 
+test("JWST's published prescription: the focal lengths it implies match the published ones", async () => {
+  const { LENSES, paraxial } = await import('../js/lib/raytrace.js');
+  // McElwain et al. (2023), Table 2: primary–secondary 59.4 m, telescope 131.4 m (f/20)
+  const L = LENSES.jwst, two = paraxial({ ...L, surfaces: L.surfaces.slice(0, 2) }), all = paraxial(L);
+  assert.ok(Math.abs(two.efl / 59400 - 1) < 0.004, `primary–secondary ${two.efl} mm`);
+  assert.ok(Math.abs(-all.efl / 131400 - 1) < 0.012, `telescope ${all.efl} mm`);
+});
+
 test('starshade edge ripple: the exact edge integral equals first-order perturbation theory', async () => {
   const { petalOutline, petalField, rippleField } = await import('../js/lib/starshade.js');
   // δE = (i/λz)∮e^{iπs²/λz}δ ds for 0.1 µm RMS of ripple on all 32 edges, 1.9 m off the axis
