@@ -180,7 +180,9 @@ async function route() {
   const page = h('div.page');
   main.append(page);
   try {
-    const mod = await import(`./modules/${meta.id}.js`);
+    // on a first visit the machine's speed is measured in the compute worker while the page loads;
+    // waiting for it (at most 400 ms, once: it is stored) lets the page size its first jobs to it
+    const [mod] = await Promise.all([import(`./modules/${meta.id}.js`), meta.id === 'home' ? null : import('./lib/budget.js').then((b) => b.ready(400), () => null)]);
     if (my !== token) return;
     const done = (await mod.default(page, meta)) || null;
     misconception(page, meta.id, CHECKS);

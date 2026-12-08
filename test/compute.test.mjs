@@ -114,3 +114,21 @@ test('busyFor: the time left on the jobs of a task in flight, from its last meas
     assert.equal(C.busyFor('psfLab'), 0);
   } finally { delete globalThis.Worker; }
 });
+
+test('parallel: once cancelled() is true no further jobs are sent', async () => {
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { hardwareConcurrency: 3 }, configurable: true }); // 2 workers
+  globalThis.Worker = FakeWorker; FakeWorker.all = [];
+  try {
+    const C = await load();
+    let stop = false;
+    const all = C.parallel('waveInit', [0, 1, 2, 3, 4, 5].map((v) => ({ v })), { cancelled: () => stop });
+    const sent = () => FakeWorker.all.reduce((n, w) => n + w.posted.length, 0);
+    assert.equal(sent(), 2);
+    stop = true;
+    for (const w of FakeWorker.all) w.onmessage({ data: { id: w.posted[0].id, result: w.posted[0].args.v, ms: 1 } });
+    const out = await within(all);
+    assert.equal(sent(), 2, 'nothing more was sent');
+    assert.deepEqual(out.slice(0, 2), [0, 1]); assert.equal(out[2], undefined);
+  } finally { Object.defineProperty(globalThis, 'navigator', nav); delete globalThis.Worker; }
+});

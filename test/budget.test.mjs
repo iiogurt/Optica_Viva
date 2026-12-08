@@ -82,3 +82,12 @@ test('budget: wait() keeps the pause for slow or unmeasured tasks and follows fa
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(calls, 1);                               // still debounced to the last call
 });
+
+test('budget: ready() resolves at once with a fixed budget, and after the probe otherwise', async () => {
+  const { ready } = await import('../js/lib/budget.js');
+  setBudget(3); assert.equal(await ready(), 3);
+  setBudget(null);
+  const k = await ready(5000); // no worker in Node: the probe runs on the main thread
+  assert.ok(k > 0 && Number.isFinite(k));
+  setBudget(1);
+});

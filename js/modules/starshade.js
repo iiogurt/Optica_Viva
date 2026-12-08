@@ -2,7 +2,7 @@ import { h, controls, stage, readouts, texNum, fmt } from '../lib/ui.js';
 import { paint, paintMap, keyOf } from '../lib/pixels.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { latest, run } from '../lib/compute.js';
-import { wait } from '../lib/budget.js';
+import { wait, count } from '../lib/budget.js';
 import { plot, range } from '../lib/plot.js';
 import { lut, wavelengthRGB } from '../lib/color.js';
 import { OCCULTERS, fresnelNumber, iwa, apertureGrid, petalEdges, petalMinLam, rippleSpectrum, RIPPLE, glintSpots, glintImage } from '../lib/starshade.js';
@@ -134,7 +134,10 @@ export default function mount(root, meta) {
   // image) and on a coarser grid across the spectrum. A job is too slow to run on every slider step
   // (it runs in the worker that already holds the tasks; starting the pool would cost more),
   // so it runs where a dragged slider pauses.
-  const G = 48, GS = 10, MAXNODES = 30000, specP = specLams.filter((_, i) => i % 2 === 0);
+  // edge nodes: about 36 µs each on the reference machine (8448 nodes, the default shade from
+  // 300 nm, take 303 ms), so 30 000 take 1.1 s; more where the compute budget fits them in 1.5 s
+  const maxNodes = () => count(30000, 1080, { max: 240000, target: 1500 });
+  const G = 48, GS = 10, specP = specLams.filter((_, i) => i % 2 === 0);
   let PR = null, pTimer = 0, pTicket = 0;
   // the error as the library takes it: d in metres; the random ripple's RMS is |d|, its phases set by the draw
   const errOf = (st) => (st.err === 'none' ? null : st.err === 'random' ? { kind: 'random', d: Math.abs(st.d) * 1e-6, seed: st.seed } : { kind: st.err, d: st.d * 1e-6, petal: 0 });
@@ -161,8 +164,8 @@ export default function mount(root, meta) {
       const sh = shadeOf(st), o = sh.o, err = errOf(st);
       const grid = apertureGrid(st.D, G), sg = apertureGrid(st.D, GS), rhoMax = st.D / Math.SQRT2;
       // a work budget: the edge needs more points the more Fresnel zones it crosses (a big shade, a
-      // short distance, short wavelengths); wavelengths that would need more than MAXNODES are left out
-      const lmin = Math.max(specP[0], petalMinLam(o, st.N, z, rhoMax, MAXNODES, err)), sl = specP.filter((l) => l >= lmin);
+      // short distance, short wavelengths); wavelengths that would need more than maxNodes() are left out
+      const lmin = Math.max(specP[0], petalMinLam(o, st.N, z, rhoMax, maxNodes(), err)), sl = specP.filter((l) => l >= lmin);
       if (lam < lmin) { PR = { key, st, z, tooBig: lmin }; show(); return; }
       // the map's grid at the chosen wavelength, then each wavelength of the spectrum on a coarser grid
       const items = [{ lam, x0: grid.x0, dx: grid.dx, nx: G, ys: grid.ys }, ...sl.map((l) => ({ lam: l, x0: sg.x0, dx: sg.dx, nx: GS, ys: sg.ys }))];

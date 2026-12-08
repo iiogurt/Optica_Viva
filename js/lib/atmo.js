@@ -291,6 +291,33 @@ export function sunSmear(p, step) {
   return s ? out : p;
 }
 
+// The refined size average. The radii follow a Gaussian distribution with mean a and standard
+// deviation σ = w a/√2 (the variance of the three radii above), sampled at NR radii spread evenly
+// over ±3σ with Gaussian weights (normalised to 1); each angle bin (CORONA_STEP or ANTI_STEP wide)
+// is averaged over S points instead of read at its centre. Against 41–81 radii × 8 points, 10–58°
+// from the shadow (rainbows, fogbow) is within 3 % of the peak with NR = 17 below 100 µm and NR = 9
+// above (S = 2), where the three radii above miss 5 % (26 % at 20 µm). The glory (0–10°) comes from
+// narrow resonances of single sizes and converges only to 10–20 % with any of these.
+export function radiusNodes(a, w, NR) {
+  if (!(w > 0) || NR < 2) return [[a, 1]];
+  const sig = (w * a) / Math.SQRT2, out = [];
+  let sum = 0;
+  for (let j = 0; j < NR; j++) { const u = -3 + (6 * j) / (NR - 1), wt = Math.exp(-u * u / 2); out.push([a + u * sig, wt]); sum += wt; }
+  return out.map(([r, wt]) => [r, wt / sum]);
+}
+// The share of radius node j: the weighted profiles of one wavelength (they add up over j).
+export function dropRadius(lam, a, w, j, NR, S = 2) {
+  const [r, wt] = radiusNodes(a, w, NR)[j];
+  const m = nWater(lam), k = (2 * Math.PI) / (lam * 1e-3);
+  const cor = coronaAngles(), anti = antiAngles(), nc = cor.length, n = nc + anti.length;
+  const mu = new Float64Array(n * S), off = (s) => (s + 0.5) / S - 0.5;
+  for (let i = 0; i < nc; i++) for (let s = 0; s < S; s++) mu[i * S + s] = Math.cos((cor[i] + off(s) * CORONA_STEP) * D2R);
+  for (let i = 0; i < anti.length; i++) for (let s = 0; s < S; s++) mu[(nc + i) * S + s] = Math.cos(Math.PI - (anti[i] + off(s) * ANTI_STEP) * D2R);
+  const res = mie(k * r, m, mu), norm = wt / (k * k * Math.PI * r * r * S), out = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let v = 0; for (let s = 0; s < S; s++) v += res.I[i * S + s]; out[i] = v * norm; }
+  return { corona: out.slice(0, nc), anti: out.slice(nc), qsca: wt * res.qsca };
+}
+
 // XYZ along a profile from per-wavelength profiles (rows of `prof`, one per DROP_LAMS entry),
 // weighting each wavelength by sunlight (a 5800 K blackbody) and the colour-matching functions.
 export function profileXYZ(prof) {

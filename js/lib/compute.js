@@ -132,13 +132,18 @@ export function runOn(i, task, args, transfer = []) {
   const w = typeof Worker === 'function' ? poolWorker(i) : null;
   return w ? post(w, task, args, transfer) : runLocal(task, args);
 }
-export function parallel(task, jobs) {
+// cancelled(): checked before each job is sent; once it returns true the remaining jobs are not
+// sent (their results stay undefined), so a long list of small jobs can be abandoned.
+export function parallel(task, jobs, { cancelled } = {}) {
   const n = poolSize();
-  if (typeof Worker !== 'function' || n === 1) return Promise.all(jobs.map((args, i) => runOn(i, task, args)));
+  if (typeof Worker !== 'function' || n === 1) {
+    if (!cancelled) return Promise.all(jobs.map((args, i) => runOn(i, task, args)));
+    return (async () => { const out = new Array(jobs.length); for (let i = 0; i < jobs.length && !cancelled(); i++) out[i] = await runOn(i, task, jobs[i]); return out; })();
+  }
   const out = new Array(jobs.length);
   let next = 0;
   const lane = async () => {
-    while (next < jobs.length) {
+    while (next < jobs.length && !(cancelled && cancelled())) {
       const i = next++;
       let k = 0;
       for (let j = 1; j < n; j++) if (busy(j) < busy(k)) k = j;

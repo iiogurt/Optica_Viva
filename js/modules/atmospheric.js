@@ -4,7 +4,8 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot } from '../lib/plot.js';
 import { xyzToLinearRGB } from '../lib/color.js';
 import { parallel, poolSize } from '../lib/compute.js';
-import { nIce, nWater, minDeviation, rainbowAngle, parhelion, circumzenithal, skyDir, HALO_FOV, DROP_LAMS, coronaAngles, antiAngles, CORONA_STEP, ANTI_STEP, CORONA_MAX, ANTI_MAX, sunSmear, profileXYZ } from '../lib/atmo.js';
+import { count } from '../lib/budget.js';
+import { nIce, nWater, minDeviation, rainbowAngle, parhelion, circumzenithal, skyDir, HALO_FOV, DROP_LAMS, coronaAngles, antiAngles, CORONA_STEP, ANTI_STEP, CORONA_MAX, ANTI_MAX, sunSmear, profileXYZ, radiusNodes } from '../lib/atmo.js';
 import { view3d } from '../lib/gl3d.js';
 import { haloScene } from '../lib/halo3d.js';
 import { t, N_ } from '../lib/i18n.js';
@@ -18,6 +19,9 @@ const CLOUDS = {
   cirrus: { random: 0.5, plate: 0.3, column: 0.2 },
 };
 const PASSES = 6, RAYS = 120000; // rays per worker per pass
+// a pass takes 168 ms on the reference machine (one job per worker); more passes, up to 24, where
+// the compute budget fits them in about 1.5 s
+const passes = () => count(PASSES, PASSES * 168, { max: 4 * PASSES, target: 1500 });
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo'] }));
@@ -35,7 +39,7 @@ export default function mount(root, meta) {
     tilt: { type: 'range', label: 'Wobble of oriented crystals', min: 0.1, max: 10, step: 0.1, value: 0.7, unit: '°', log: true },
     exposure: { type: 'range', label: 'Halo exposure', min: -3, max: 3, step: 0.1, value: 0, unit: 'EV' },
     hDrop: { type: 'heading', label: 'Water drops (rainbows, glories, coronas)' },
-    a: { type: 'range', label: 'Drop radius', min: 1, max: 300, step: 0.1, value: 150, unit: 'µm', log: true },
+    a: { type: 'range', label: 'Drop radius', min: 1, max: 1000, step: 0.1, value: 150, unit: 'µm', log: true },
     w: { type: 'range', label: 'Spread of drop sizes', min: 0, max: 20, step: 1, value: 5, unit: '%' },
   }, () => update());
   const ro = h('div');
@@ -53,14 +57,14 @@ export default function mount(root, meta) {
   async function runHalo() {
     const my = ++haloTicket, st = ctl.state, nw = poolSize();
     acc = { X: new Float64Array(N * N), Y: new Float64Array(N * N), Z: new Float64Array(N * N) }; haloRays = 0;
-    for (let pass = 0; pass < PASSES; pass++) {
+    for (let pass = 0, np = passes(); pass < np; pass++) {
       const jobs = Array.from({ length: nw }, (_, i) => ({ N, rays: RAYS, seed: 1 + pass * 64 + i + my * 4096, h: st.elev * D2R, mix: CLOUDS[st.cloud], tilt: st.tilt * D2R }));
       const parts = await parallel('haloRays', jobs);
       if (my !== haloTicket) return;
       for (const p of parts) for (let k = 0; k < N * N; k++) { acc.X[k] += p.X[k]; acc.Y[k] += p.Y[k]; acc.Z[k] += p.Z[k]; }
       haloRays += RAYS * nw;
       paintHalo(); sky.redraw();
-      note.textContent = pass < PASSES - 1 ? t('Tracing rays through ice crystals: {n} so far…', { n: haloRays }) : t('{n} rays traced through ice crystals.', { n: haloRays });
+      note.textContent = pass < np - 1 ? t('Tracing rays through ice crystals: {n} so far…', { n: haloRays }) : t('{n} rays traced through ice crystals.', { n: haloRays });
     }
   }
   // sky (a simple blue-sky gradient, brighter towards the horizon and the Sun), ground, the halo light
@@ -103,16 +107,41 @@ export default function mount(root, meta) {
   }
 
   // ── drops: Mie profiles per wavelength, spread over the workers ──
-  let D = null, dropTicket = 0;
+  // A quick pass with three radii answers each change; once the controls rest for 300 ms the
+  // profiles are refined (nRadii radii of the Gaussian size distribution, S points per angle bin; see
+  // radiusNodes in atmo.js) in small jobs, one per wavelength and radius, abandoned when the
+  // controls move again.
+  // 17 radii below 100 µm, where the rainbow's structure changes fastest with size, 9 above
+  const S = 2, nRadii = (a) => (a < 100 ? 17 : 9);
+  let D = null, dropTicket = 0, refineTimer = 0;
   async function runDrops() {
     const my = ++dropTicket, st = ctl.state, nw = poolSize();
+    clearTimeout(refineTimer);
     const jobs = Array.from({ length: nw }, (_, i) => ({ lams: DROP_LAMS.map((_, li) => li).filter((li) => li % nw === i), a: st.a, w: st.w / 100 }));
     const parts = (await parallel('dropMie', jobs)).flat();
     if (my !== dropTicket) return;
+    showDrops(parts, st, false);
+    refineTimer = setTimeout(() => refineDrops(my).catch(console.error), 300);
+  }
+  async function refineDrops(my) {
+    const st = ctl.state, w = st.w / 100, NR = nRadii(st.a), nr = radiusNodes(st.a, w, NR).length, jobs = [];
+    DROP_LAMS.forEach((_, li) => { for (let j = 0; j < nr; j++) jobs.push({ li, j, a: st.a, w, NR, S }); });
+    const parts = await parallel('dropRadius', jobs, { cancelled: () => my !== dropTicket });
+    if (my !== dropTicket) return;
+    const sum = DROP_LAMS.map((_, li) => ({ li, corona: null, anti: null, qsca: 0 }));
+    for (const p of parts) {
+      const q = sum[p.li];
+      if (!q.corona) { q.corona = Float64Array.from(p.corona); q.anti = Float64Array.from(p.anti); }
+      else { for (let i = 0; i < p.corona.length; i++) q.corona[i] += p.corona[i]; for (let i = 0; i < p.anti.length; i++) q.anti[i] += p.anti[i]; }
+      q.qsca += p.qsca;
+    }
+    showDrops(sum, st, true);
+  }
+  function showDrops(parts, st, refined) {
     const corona = [], antiP = [];
     let qsca = 0;
     for (const p of parts) { corona[p.li] = sunSmear(p.corona, CORONA_STEP); antiP[p.li] = sunSmear(p.anti, ANTI_STEP); qsca += p.qsca / DROP_LAMS.length; }
-    D = { cor: profileXYZ(corona), anti: profileXYZ(antiP), qsca };
+    D = { cor: profileXYZ(corona), anti: profileXYZ(antiP), qsca, refined };
     // the corona view spans about five rings: the first lies near 1.22λ/(2a)
     D.corMax = Math.min(CORONA_MAX, Math.max(2, (5 * 1.22 * 0.55) / (2 * st.a) / D2R));
     D.corImg = radial(D.cor, D.corMax, CORONA_STEP, 0.35);
@@ -242,11 +271,11 @@ export default function mount(root, meta) {
 <h3>Water drops and Lorenz–Mie theory</h3>
 <p>A spherical drop of radius \(a\) and index \(m\) scatters a plane wave exactly as the Lorenz–Mie series describes:</p>
 \[S_1(\theta) = \sum_{n=1}^{\infty}\frac{2n+1}{n(n+1)}\left(a_n\pi_n + b_n\tau_n\right),\qquad S_2 = \sum \frac{2n+1}{n(n+1)}\left(a_n\tau_n + b_n\pi_n\right),\]
-<p>with coefficients \(a_n, b_n\) from Riccati–Bessel functions of the size parameter \(x = 2\pi a/\lambda\) and of \(mx\), and \(\pi_n, \tau_n\) from Legendre functions. About \(x + 4x^{1/3} + 2\) terms are needed: over 3000 for a 200 µm raindrop at 400 nm. The laboratory follows Bohren &amp; Huffman's BHMIE for 16 wavelengths between 405 and 705 nm and three radii of a narrow size distribution, then smears each profile by the 0.53° solar disc and integrates with sunlight (a 5800 K blackbody) and the colour-matching functions. The logarithmic derivative \(D_n(mx) = \psi_n'(mx)/\psi_n(mx)\) is computed by downward recurrence, \(D_{n-1} = n/(mx) - 1/(D_n + n/(mx))\), which is stable. It starts at the last order, \(n_\text{stop}\), from the exact value given by a continued fraction (Lentz's method, iterated until a step changes it by less than \(10^{-15}\)). The common shortcut, starting from \(D = 0\) a fixed 16 orders above \(mx\), leaves errors near \(n \approx mx\) that the recurrence does not damp: the backscatter of a 175 µm drop comes out 65 times too bright. Against an independent 40-digit calculation the intensities agree to \(10^{-10}\) for \(x\) up to 2000, and the continued fraction costs well under a millisecond.</p>
+<p>with coefficients \(a_n, b_n\) from Riccati–Bessel functions of the size parameter \(x = 2\pi a/\lambda\) and of \(mx\), and \(\pi_n, \tau_n\) from Legendre functions. About \(x + 4x^{1/3} + 2\) terms are needed: over 3000 for a 200 µm raindrop at 400 nm. The laboratory follows Bohren &amp; Huffman's BHMIE for 16 wavelengths between 405 and 705 nm and a narrow Gaussian distribution of radii (mean \(a\), standard deviation \(w a/\sqrt2\) for the spread \(w\)). While the controls move it uses three radii, \(a(1\mp w)\) and \(a\) with weights ¼, ½, ¼, at the centre of each angle bin; when they rest it refines with 17 radii (below 100 µm) or 9 radii over \(\pm3\sigma\) and two points in every bin (0.05° around the Sun, 0.1° around the shadow), because a drop of radius \(a\) ripples every \(\lambda/2a\) radians, finer than the bins for drops above about 150 µm. Against 41–81 radii and 8 points per bin, the rainbows, fogbow and Alexander's band (10–58° from the shadow) of the refined profiles are within 3 % of the peak from 20 µm to 1 mm, where three radii miss 5 % (26 % at 20 µm). The glory, within 10° of the shadow, is made by narrow resonances of single drop sizes that only thousands of radii would average: its rings are in place, but its brightness is good to only 10–20 %. It then smears each profile by the 0.53° solar disc and integrates with sunlight (a 5800 K blackbody) and the colour-matching functions. The logarithmic derivative \(D_n(mx) = \psi_n'(mx)/\psi_n(mx)\) is computed by downward recurrence, \(D_{n-1} = n/(mx) - 1/(D_n + n/(mx))\), which is stable. It starts at the last order, \(n_\text{stop}\), from the exact value given by a continued fraction (Lentz's method, iterated until a step changes it by less than \(10^{-15}\)). The common shortcut, starting from \(D = 0\) a fixed 16 orders above \(mx\), leaves errors near \(n \approx mx\) that the recurrence does not damp: the backscatter of a 175 µm drop comes out 65 times too bright. Against an independent 40-digit calculation the intensities agree to \(10^{-10}\) for \(x\) up to 2000, and the continued fraction costs well under a millisecond.</p>
 <h3>One theory, many phenomena</h3>
 <p>For large drops the series reproduces ray optics: the primary bow at about 42° (one internal reflection, minimum deviation where \(\cos^2 i = (n^2-1)/3\)), the secondary at 51°, the dark Alexander's band between them, and inside the primary the supernumerary bows that Airy explained as interference of the two rays leaving at the same angle. As drops shrink below 50 µm the bows widen and their colours overlap into a white <em>fogbow</em>. Near the antisolar point small droplets give the <em>glory</em>, a set of coloured rings from surface waves and edge rays that ray optics cannot produce at all. Around the Sun, forward diffraction by the droplets gives the <em>corona</em>, whose first ring has a radius near \(1.22\lambda/(2a)\): smaller droplets, bigger coronas.</p>
 <h3>Limits</h3>
-<p>Only single scattering is modelled, so thick clouds that wash out coronas and glories are not shown, and the drop sky is shown without the cloud or rain around it. Raindrops larger than about 1 mm flatten and are not spheres, and Mie theory beyond 300 µm is too slow to run interactively here. The halo crystals are ideal prisms without hollows or Parry orientations, and the polarisation of the scattered light is computed but not shown.</p>
+<p>Only single scattering is modelled, so thick clouds that wash out coronas and glories are not shown, and the drop sky is shown without the cloud or rain around it. Raindrops larger than about 1 mm flatten and are not spheres, so the drop radius stops at 1 mm. The halo crystals are ideal prisms without hollows or Parry orientations, and the polarisation of the scattered light is computed but not shown.</p>
 </div></div>`));
   root.append(references([
     'W. Tape, <i>Atmospheric Halos</i>, Antarctic Research Series 64, American Geophysical Union (1994).',
@@ -258,5 +287,5 @@ export default function mount(root, meta) {
     'P. Laven, "Simulation of rainbows, coronas, and glories by use of Mie theory", Applied Optics 42, 436 (2003).',
     'S. G. Warren &amp; R. E. Brandt, "Optical constants of ice from the ultraviolet to the microwave: a revised compilation", J. Geophys. Res. 113, D14220 (2008).',
   ]));
-  return () => { haloTicket++; dropTicket++; [sky, cor, anti, prof, v3].forEach((s) => s.destroy()); };
+  return () => { haloTicket++; dropTicket++; clearTimeout(refineTimer); [sky, cor, anti, prof, v3].forEach((s) => s.destroy()); };
 }
