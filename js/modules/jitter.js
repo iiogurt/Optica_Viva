@@ -6,6 +6,7 @@ import { plot } from '../lib/plot.js';
 import { paint, encode, keyOf } from '../lib/pixels.js';
 import { lut } from '../lib/color.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { strehlGauss, strehlApprox, MAX_MOTION } from '../lib/jitter.js';
 import { t, N_ } from '../lib/i18n.js';
 
@@ -58,7 +59,7 @@ export default function mount(root, meta) {
         words();
         [pic, ee].forEach((x) => x.redraw());
       }, (e) => console.error(e));
-    }, R ? 150 : 0);
+    }, R ? wait('jitter', 150) : 0);
   }
 
   function words() {

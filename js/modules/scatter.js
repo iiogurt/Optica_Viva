@@ -6,6 +6,7 @@ import { plot } from '../lib/plot.js';
 import { paintMap, keyOf } from '../lib/pixels.js';
 import { lut } from '../lib/color.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { phaseFactor, tisSimple, tisScalar, grid } from '../lib/scatter.js';
 import { t, N_ } from '../lib/i18n.js';
 
@@ -53,7 +54,7 @@ export default function mount(root, meta) {
         words();
         [pic, bsdf, tisc].forEach((x) => x.redraw());
       }, (e) => console.error(e));
-    }, R ? 200 : 0);
+    }, R ? wait('scatter', 200) : 0);
   }
 
   function words() {

@@ -6,6 +6,7 @@ import { plot } from '../lib/plot.js';
 import { paint, encode, keyOf } from '../lib/pixels.js';
 import { lut } from '../lib/color.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { METALS, singletRay, foldRay, jonesProps, interfaceCoeffs, leakShare, C } from '../lib/polab.js';
 import { t, N_ } from '../lib/i18n.js';
 
@@ -57,7 +58,7 @@ export default function mount(root, meta) {
         words();
         [pic, lk].forEach((x) => x.redraw());
       }, (e) => console.error(e));
-    }, R ? 150 : 0);
+    }, R ? wait('polab', 150) : 0);
   }
 
   function words() {

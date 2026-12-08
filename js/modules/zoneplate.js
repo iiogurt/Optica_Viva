@@ -6,6 +6,7 @@ import { plot } from '../lib/plot.js';
 import { paintMap } from '../lib/pixels.js';
 import { lut } from '../lib/color.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { axialI, lensPeak, orderFocus, efficiency, focalProfile, talbotLength } from '../lib/zoneplate.js';
 import { t } from '../lib/i18n.js';
 
@@ -63,7 +64,7 @@ export default function mount(root, meta) {
         { const q = ctl.state; words(q, zpOf(q), q.lam * 1e-9); }
         carpetSt.redraw(); corr.redraw();
       }, (e) => console.error(e));
-    }, T ? 150 : 0);
+    }, T ? wait('talbot', 150) : 0);
   }
   function words(st, zp, lam) {
     const rN = Math.sqrt(zp.N * zp.lam0 * zp.f), dr = rN - Math.sqrt((zp.N - 1) * zp.lam0 * zp.f), f1 = orderFocus(zp, lam), zT = talbotLength(st.d * 1e-6, lam);

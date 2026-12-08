@@ -18,6 +18,15 @@ function settle(id, ok, value) {
 // main thread, not waiting in a queue), for js/lib/budget.js.
 const times = new Map();
 export const taskTime = (task) => times.get(task);
+// How long until the jobs of a task already sent to the workers are likely done (from the last
+// measured time of the task): a page that follows a dragged slider waits this long before it
+// sends the next job, so the worker never builds a queue.
+export function busyFor(task) {
+  const c = times.get(task) || 0;
+  let n = 0, first = Infinity;
+  for (const p of pending.values()) if (p.task === task) { n++; first = Math.min(first, p.t0); }
+  return n ? Math.max(0, first + n * c - performance.now()) : 0;
+}
 const onReply = (e) => {
   const { id, result, error, ms } = e.data, p = pending.get(id);
   if (p && !error && ms >= 0) times.set(p.task, ms);
@@ -36,7 +45,7 @@ function rescue(w) {
 function post(w, task, args, transfer = []) {
   const id = ++nextId;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject, task, args, worker: w, transfer });
+    pending.set(id, { resolve, reject, task, args, worker: w, transfer, t0: performance.now() });
     try { w.postMessage({ id, task, args }, transfer); } catch (e) { settle(id, false, e); }
   });
 }

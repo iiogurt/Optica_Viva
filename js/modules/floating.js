@@ -4,6 +4,7 @@ import { h, controls, stage, readouts, fmt, texNum } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { plot } from '../lib/plot.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { autoSemiDiameters, sag, paraxial } from '../lib/raytrace.js';
 import { BASE, FLOAT, M_MAX, LAM } from '../lib/floating.js';
 import { t, N_ } from '../lib/i18n.js';
@@ -47,7 +48,7 @@ export default function mount(root, meta) {
         words();
         [pic, sw, fc].forEach((x) => x.redraw());
       }, (e) => console.error(e));
-    }, R ? 120 : 0);
+    }, R ? wait('floating', 120) : 0);
   }
 
   function words() {

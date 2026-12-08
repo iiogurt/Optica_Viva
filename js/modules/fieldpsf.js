@@ -2,6 +2,7 @@ import { h, controls, stage, readouts, texNum } from '../lib/ui.js';
 import { paintMap, toe, keyOf } from '../lib/pixels.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { plot } from '../lib/plot.js';
 import { lut } from '../lib/color.js';
 import { twoMirror, conics, seidelTwoMirror, fieldPoly, rmsPoly, astigNodes, sum, THREF } from '../lib/fieldpsf.js';
@@ -67,7 +68,7 @@ export default function mount(root, meta) {
         F = { ...r, st: { ...q } };
         showTraced();
       }, (e) => console.error(e));
-    }, F ? 150 : 0);
+    }, F ? wait('fieldMap', 150) : 0);
     if (F && F.st.sys !== st.sys) { F = null; ffd.redraw(); terms.redraw(); }
   }
   function model(st) {

@@ -5,6 +5,7 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot } from '../lib/plot.js';
 import { paint, encode, keyOf } from '../lib/pixels.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { excess2, snrCCD, snrCCDLong, snrEM, snrPC, snrIdeal, histogram, probFor } from '../lib/emccd.js';
 import { t, N_ } from '../lib/i18n.js';
 
@@ -51,7 +52,7 @@ export default function mount(root, meta) {
         note.textContent = t('{M} frames simulated photon by photon: Poisson light, the gain register\'s random multiplication, read noise; added up (photon counting: the share of frames that counted, corrected for coincidences).', { M: Math.round(ctl.state.M) });
         pic.redraw();
       }, (e) => console.error(e));
-    }, R ? 150 : 0);
+    }, R ? wait('emccd', 150) : 0);
   }
 
   function words() {

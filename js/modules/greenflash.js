@@ -5,6 +5,7 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot } from '../lib/plot.js';
 import { paint, encode } from '../lib/pixels.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { sunsetImage, bennett, SUN_R, ARCMIN, ARCSEC, LAMS } from '../lib/greenflash.js';
 import { airRefractivityPT } from '../lib/adc.js';
 import { t, N_ } from '../lib/i18n.js';
@@ -65,7 +66,7 @@ export default function mount(root, meta) {
         words(ctl.state);
         [pic, strip, lum, sep, tmp].forEach((x) => x.redraw());
       }, (e) => console.error(e));
-    }, D ? 250 : 0);
+    }, D ? wait('greenFlash', 250) : 0);
   }
 
   function stopPlay() { cancelAnimationFrame(raf); raf = 0; }

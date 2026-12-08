@@ -4,6 +4,7 @@ import { h, controls, stage, readouts, fmt, texNum } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { plot } from '../lib/plot.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { index } from '../lib/glass.js';
 import { BASE, LAM, flattenerRadius } from '../lib/flattener.js';
 import { paraxial } from '../lib/raytrace.js';
@@ -50,7 +51,7 @@ export default function mount(root, meta) {
         words();
         [pic, curves, blur].forEach((x) => x.redraw());
       }, (e) => console.error(e));
-    }, R ? 250 : 0);
+    }, R ? wait('flattener', 250) : 0);
   }
 
   function words() {

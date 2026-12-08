@@ -68,3 +68,17 @@ test('budget: two passes, a draft only where the final picture does not fit a fr
   assert.ok(seven.full > one.full);
   assert.equal(costAt([360, 100], 720), 400);
 });
+
+test('budget: wait() keeps the pause for slow or unmeasured tasks and follows fast ones', async () => {
+  const { wait, follow, FOLLOW } = await import('../js/lib/budget.js');
+  const { run, taskTime } = await import('../js/lib/compute.js');
+  assert.equal(wait('waveStep', 150), 150);             // never run here: the old pause
+  await run('waveInit', { nx: 30, ny: 30, lam: 8, scene: 'film', p: { w: 0, n: 1 } });
+  assert.ok(taskTime('waveInit') <= FOLLOW);
+  assert.equal(wait('waveInit', 150), 0);               // fast, nothing in flight: at once
+  let calls = 0;
+  const f = follow(() => calls++, 'waveInit', 150);
+  f(); f(); f();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(calls, 1);                               // still debounced to the last call
+});
