@@ -1249,7 +1249,7 @@ flowchart LR
 | Mirages | n − 1 = K P/T (2.77·10⁻⁴ at 15 °C, 1013.25 hPa), hydrostatic pressure; surface layer ΔT·e^(−z/h) plus an optional warm layer; exact stratified ray equation z'' = (1 + z'²)(1/n) dn/dz by RK4 with steps shrinking in thin layers; flat-Earth transformation n(1 + z/R_E); window found by scanning ±12 mrad | mirage |
 | Drop scattering | Lorenz–Mie series (Bohren & Huffman's BHMIE; logarithmic derivative by downward recurrence from its exact top value, Lentz's continued fraction), real water index, 16 wavelengths (32 when the controls rest, where the machine allows), a Gaussian spread of radii (3 radii while controls move; 17 radii below 100 µm, 9 above, and 2 points per angle bin when they rest; the glory's brightness good to 10–20 %), solar-disc smear, 5800 K sunlight | atmospheric |
 | Optics bench | Forward photon tracing, one wavelength per photon (400–700 nm), through convex glass shapes (half-spaces, spheres, a cylinder); Sellmeier index, unpolarised Fresnel by Russian roulette, TIR; CIE 1931 colour on the screen | bench |
-| Black hole | Schwarzschild photon orbits u'' = 3u² − u by RK4 (Δφ = 0.004) for 1100 impact parameters; disk crossings at φ₀ + nπ (Luminet 1979); Page–Thorne flux; I ∝ g⁴F with Keplerian orbits; Gaussian EHT beam; traced again at the canvas's device pixels with 2×2 rays per pixel, crossing radii interpolated between tabulated orbits | blackhole |
+| Black hole | (in the workers, or a WebGPU compute shader at the canvas's pixels) Schwarzschild photon orbits u'' = 3u² − u by RK4 (Δφ = 0.004) for 1100 impact parameters; disk crossings at φ₀ + nπ (Luminet 1979); Page–Thorne flux; I ∝ g⁴F with Keplerian orbits; Gaussian EHT beam; traced again at the canvas's device pixels with 2×2 rays per pixel, crossing radii interpolated between tabulated orbits | blackhole |
 | Waves | 2-D FDTD (Yee 1966), TM<sub>z</sub>, S = 0.5, 280 × 190 cells (1024 × 695 on a GPU, WebGPU compute shaders), matched cubic-graded absorbing layer, perfect conductors and dielectrics per cell; time-averaged ⟨E<sub>z</sub>²⟩; 2-D Huygens–Fresnel integral for comparison | waves |
 | Bokeh | Exact rays of the direct path from point sources (∞ and near) to the defocused sensor, same flux-conserving rasteriser, 8 wavelengths (up to 32 where the kernels take at most 0.6 s) | bokeh |
 | Lens flare | Exact ray tracing of all k(k−1)/2 two-reflection paths per wavelength, rasterised as flux-conserving triangles with a per-pixel aperture gauge; paraxial ghost matrices as the preview | flare |
@@ -1257,7 +1257,7 @@ flowchart LR
 | Interferometry | Point-by-point fringe sums vs van Cittert–Zernike; ENU/ECEF baselines with hour angle and elevation limits; nearest-cell gridding, uniform/natural weights, Högbom CLEAN | interferometry |
 | Adaptive optics | Shack–Hartmann spots by FFT per lenslet (photon + read noise, thresholded windowed centroids, calibrated gains); regularised least-squares Zernike reconstructor; integrator with one frame of delay; Noll/Greenwood/noise-propagation budget; pyramid sensor by focal-plane FFT with a four-face phase mask and circular modulation | wfs |
 | Sensor | Poisson photon statistics, two-stage read noise, PRNU, dark current, FWC, quantisation | noise, sampling |
-| Gravitational lensing | Thin-lens equation, SIE (Kormann et al. 1994) + shear, flat ΛCDM distances | lensing |
+| Gravitational lensing | Thin-lens equation, SIE (Kormann et al. 1994) + shear, flat ΛCDM distances; inverse ray-shooting with 2 × 2 rays per pixel in the workers or a WebGPU compute shader | lensing |
 
 Here is how the core computation runs, using the polychromatic PSF as the example:
 
@@ -1367,6 +1367,8 @@ Optica_Viva/
 │   │   ├── fdtd.js            Maxwell's equations on a Yee grid: scenes, absorbing layer, time stepping, Huygens–Fresnel comparison
 │   │   ├── fdtdgpu.js         the same FDTD as WebGPU compute shaders (the waves page's finer grid)
 │   │   ├── gpu.js             the WebGPU device (null without one, or with ?gpu=0), buffers and read-back
+│   │   ├── bhgpu.js           the black-hole disk image as a WebGPU compute shader
+│   │   ├── lensgpu.js         the lensed image plane as a WebGPU compute shader
 │   │   ├── fft.js             Radix-2 complex FFT, 2-D FFT, fftshift
 │   │   ├── adc.js             Edlén air index, atmospheric refraction/dispersion, two-doublet ADC
 │   │   ├── caustics.js        Pool caustics: waves, vector Snell refraction, floor light; apparent depth
@@ -1691,6 +1693,8 @@ The numerical core was checked against published or analytically known values. E
 | FDTD wavelength in vacuum and in glass (n = 1.5), 16 cells per λ | 16.02, 10.56 cells | 16, 10.67 (numerical dispersion below 1.5 %) |
 | FDTD double slit against the Huygens–Fresnel integral | RMS difference below 0.12, central fringe within 3 cells | 2-D Huygens–Fresnel |
 | FDTD on the GPU (WebGPU, 32-bit) against the CPU, two slits and a lens with a point source, 900 steps | fields within 8 × 10⁻⁷ of the peak, intensity sums within 4 × 10⁻⁷, same step and sample counts | the CPU's `step()` |
+| Black-hole image on the GPU (WebGPU, 32-bit) against the workers' `diskImage`, 17° and 80°, 1 and 2 × 2 rays | L1 difference 4 × 10⁻⁷ of the total, no pixel off by 1 % of the peak | `diskImage` |
+| Lensed image on the GPU against the workers' `lensRows`, point mass, SIS and SIE with shear | within 1 of 255 levels, except a few pixels (at most 0.05 %) on the critical curves, where the magnification amplifies 32-bit rounding | `lensRows` |
 | Portrait photograph: irradiance of a spherical light of angular radius a at the geometric terminator; background blur disc | sin a / 4; disc = planned c_bg | (cos θ + sin a)²/(4 sin a) at cos θ = 0; diameter 2r/px·mm = c_bg |
 | Milky Way photograph: noise of one frame against the planned stack | √(signal + σ²)·√(1 + 1/N) | within 12 % of the measured difference between the two pictures |
 | Pool caustics: depth where a wave h = A sin kx first focuses overhead sunlight; tangential apparent depth at 34° in air | n/((n − 1)Ak²) = 2.28 m for 4 mm, 30 cm waves; d cos³θa/(n cos³θw) | traced rays fold within 1 %; envelope of neighbouring rays within 10⁻⁶ |

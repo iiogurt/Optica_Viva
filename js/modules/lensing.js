@@ -4,6 +4,8 @@ import { angularDiameterDistance as DA, C_KMS as C } from '../lib/optics.js';
 import { FOV, SFOV, deflect, images } from '../lib/lensing.js';
 import { runOn, parallel, rowBands, poolSize } from '../lib/compute.js';
 import { passes } from '../lib/budget.js';
+import { gpuDevice } from '../lib/gpu.js';
+import { gpuLens } from '../lib/lensgpu.js';
 import { view3d } from '../lib/gl3d.js';
 import { lensingScene, comoving } from '../lib/lensing3d.js';
 import { t, localNum } from '../lib/i18n.js';
@@ -103,20 +105,35 @@ export default function mount(root, meta) {
   const sizes = () => passes({ draft: 320, full: Math.max(320, Math.min(900, devSize())), max: Math.max(320, devSize()), cost: [320, 238], workers: poolSize() });
   async function trace(my, N) {
     const st = ctl.state, P = L.P, key = JSON.stringify(P);
-    const bands = parallel('lensRows', rowBands(N).map(([y0, y1]) => ({ p: { P, src: srcPos, R: st.R, light: st.light, N, ss: 2 }, y0, y1 })));
+    // the image plane on the GPU where there is one (at the canvas's device pixels), else in row bands
+    const NG = gpu ? Math.max(320, devSize()) : N, g0 = performance.now();
+    const bands = gpu ? gpu.render({ P, src: srcPos, R: st.R, light: st.light, N: NG, ss: 2 }) : parallel('lensRows', rowBands(N).map(([y0, y1]) => ({ p: { P, src: srcPos, R: st.R, light: st.light, N, ss: 2 }, y0, y1 })));
+    if (gpu) bands.then(() => judge(performance.now() - g0));
     const side = runOn(poolSize() - 1, 'lensSide', { P, src: srcPos, R: st.R, N, curves: curvesFor !== key });
     const [parts, extra] = await Promise.all([bands, side]);
-    if (my !== ticket) return;
-    const rgba = new Uint8ClampedArray(N * N * 4);
-    let off = 0;
-    for (const q of parts) { rgba.set(q, off); off += q.length; }
-    imgCanvas = toCanvas(rgba, N); srcCanvas = toCanvas(extra.img, N); shownN = N;
+    if (my !== ticket || !parts) return;
+    let rgba = parts;
+    if (Array.isArray(parts)) {
+      rgba = new Uint8ClampedArray(N * N * 4);
+      let off = 0;
+      for (const q of parts) { rgba.set(q, off); off += q.length; }
+    }
+    imgCanvas = toCanvas(rgba, NG); srcCanvas = toCanvas(extra.img, N); shownN = N;
     if (extra.crit) { L.crit = extra.crit; L.caus = extra.caus; curvesFor = key; }
     L.mu = extra.mu; L.images = extra.images;
     show3d();
     img.redraw(); src.redraw();
     const dd = ro.querySelectorAll('dd'); if (dd.length) dd[dd.length - 1].textContent = isFinite(L.mu) ? L.mu.toFixed(1) + '×' : '—';
   }
+  // The GPU (WebGPU, lensgpu.js), given up for the workers when its pictures take over 250 ms
+  // (median of the first three)
+  let gpu = null, gpuMs = [];
+  function judge(ms) {
+    if (!gpu || gpuMs.length >= 3) return;
+    gpuMs.push(ms);
+    if (gpuMs.length === 3 && gpuMs.sort((a, b) => a - b)[1] > 250) { gpu.destroy(); gpu = null; render().catch(console.error); }
+  }
+  gpuDevice().then((dev) => { if (!dev || ticket < 0) return; gpu = gpuLens(dev); render().catch(console.error); });
   async function render(fullOnly = false) {
     const my = ++ticket, z = sizes();
     clearTimeout(fullTimer);
@@ -201,7 +218,7 @@ export default function mount(root, meta) {
 <h3>The lens equation</h3>
 <p>In the thin-lens approximation, with angular-diameter distances \(D_l, D_s, D_{ls}\), a source at angular position \(\boldsymbol\beta\) is seen at every \(\boldsymbol\theta\) satisfying</p>
 \[\boldsymbol\beta = \boldsymbol\theta - \boldsymbol\alpha(\boldsymbol\theta),\qquad \boldsymbol\alpha = \frac{D_{ls}}{D_s}\hat{\boldsymbol\alpha} = \nabla\psi,\]
-<p>where \(\psi\) is the lensing potential (the projected \(\Phi\)). The map from \(\boldsymbol\theta\) to \(\boldsymbol\beta\) is single-valued, which makes <em>inverse ray-shooting</em> trivial. Each image pixel looks up the source brightness at \(\boldsymbol\beta(\boldsymbol\theta)\). Because surface brightness is conserved (Liouville's theorem, the gravitational analogue of radiance invariance), the render is photometrically exact.</p>
+<p>where \(\psi\) is the lensing potential (the projected \(\Phi\)). The map from \(\boldsymbol\theta\) to \(\boldsymbol\beta\) is single-valued, which makes <em>inverse ray-shooting</em> trivial. Each image pixel looks up the source brightness at \(\boldsymbol\beta(\boldsymbol\theta)\). Because surface brightness is conserved (Liouville's theorem, the gravitational analogue of radiance invariance), the render is photometrically exact. With 2 × 2 rays per pixel it runs in the compute workers, or, where the browser offers a GPU (WebGPU), in a compute shader at the canvas's device pixels on every change. The shader uses 32-bit floats, and its pixels match the workers' to within one of 255 levels, except a few on the critical curves, where the magnification amplifies the rounding.</p>
 <h3>Einstein radius</h3>
 <p>A source directly behind a circular lens appears as a ring of radius</p>
 \[\theta_E = \sqrt{\frac{4GM(<\theta_E)}{c^2}\frac{D_{ls}}{D_lD_s}},\qquad \theta_E^{SIS} = 4\pi\frac{\sigma_v^2}{c^2}\frac{D_{ls}}{D_s}.\]
@@ -223,5 +240,5 @@ export default function mount(root, meta) {
     'R. Narayan &amp; M. Bartelmann, "Lectures on gravitational lensing", arXiv:astro-ph/9606001 (1996).',
     'T. Treu, "Strong lensing by galaxies", ARA&amp;A 48, 87 (2010).',
   ]));
-  return () => { ticket++; clearTimeout(fullTimer); [img, src, v3].forEach((s) => s.destroy()); };
+  return () => { ticket = -1e9; gpu?.destroy(); clearTimeout(fullTimer); [img, src, v3].forEach((s) => s.destroy()); };
 }
