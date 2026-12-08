@@ -14,7 +14,15 @@ function settle(id, ok, value) {
   pending.delete(id);
   ok ? p.resolve(value) : p.reject(value);
 }
-const onReply = (e) => { const { id, result, error } = e.data; settle(id, !error, error ? new Error(error) : result); };
+// The compute time of the last finished job of each task, in ms (time in the worker or on the
+// main thread, not waiting in a queue), for js/lib/budget.js.
+const times = new Map();
+export const taskTime = (task) => times.get(task);
+const onReply = (e) => {
+  const { id, result, error, ms } = e.data, p = pending.get(id);
+  if (p && !error && ms >= 0) times.set(p.task, ms);
+  settle(id, !error, error ? new Error(error) : result);
+};
 // Jobs of a worker that failed: re-run on the main thread, unless their buffers were handed over
 // (transferred data is gone, so such a job cannot be repeated and is rejected).
 function rescue(w) {
@@ -53,7 +61,9 @@ function getWorker() {
 const runLocal = (task, args) => new Promise((resolve, reject) => setTimeout(() => {
   try {
     if (typeof TASKS[task] !== 'function') throw new Error(`unknown compute task ${task}`);
-    resolve(TASKS[task](args).result);
+    const t0 = performance.now(), r = TASKS[task](args).result;
+    times.set(task, performance.now() - t0);
+    resolve(r);
   } catch (e) { reject(e); }
 }, 0));
 
@@ -74,31 +84,64 @@ export function latest(channel) {
 }
 
 // ── Worker pool for parallel work ─────────────────────────────────────────────────────────
-// Up to four workers (one core is left to the page). runOn(i, …) sends a task to pool worker i,
-// so a task can find there what an earlier task cached (see the tilt–shift tasks); parallel()
-// spreads a list of jobs over the pool. Without workers both run on the main thread.
-let pool;
-export const poolSize = () => (typeof Worker === 'function' ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1);
-function getPool() {
-  if (pool !== undefined) return pool;
+// One worker per core but one (the page keeps it), at most eight, or four where the browser
+// reports 4 GB of memory or less; each is started when first needed. runOn(i, …) sends a task to
+// pool worker i, so a task can find there what an earlier task cached (see the tilt–shift tasks);
+// parallel() hands each job to the least busy worker as the earlier ones finish, so slow cores
+// (the little cores of phones) take fewer jobs. Without workers both run on the main thread.
+let pool; // undefined: not used yet; null: failed (later jobs run on the main thread)
+export const poolSize = () => {
+  if (typeof Worker !== 'function') return 1;
+  const nav = globalThis.navigator || {}, cap = nav.deviceMemory && nav.deviceMemory <= 4 ? 4 : 8;
+  return Math.max(1, Math.min(cap, (nav.hardwareConcurrency || 2) - 1));
+};
+function poolWorker(i) {
+  if (pool === null) return null;
+  if (!pool) pool = [];
+  const k = i % poolSize();
+  if (pool[k]) return pool[k];
   try {
-    const ws = Array.from({ length: poolSize() }, () => new Worker(new URL('../workers/compute.js', import.meta.url), { type: 'module' }));
-    for (const w of ws) {
-      w.onmessage = onReply;
-      // a failed worker is terminated and its jobs rescued; later jobs run on the main thread
-      w.onerror = (e) => { e.preventDefault?.(); pool = null; w.terminate?.(); rescue(w); };
-    }
-    pool = ws;
-  } catch { pool = null; }
-  return pool;
+    const w = new Worker(new URL('../workers/compute.js', import.meta.url), { type: 'module' });
+    w.onmessage = onReply;
+    // a failed worker is terminated and its jobs rescued; later jobs run on the main thread
+    w.onerror = (e) => { e.preventDefault?.(); pool = null; w.terminate?.(); rescue(w); };
+    pool[k] = w;
+    return w;
+  } catch { pool = null; return null; }
+}
+// jobs waiting on each pool slot (an unstarted slot has none)
+function busy(k) {
+  const w = pool && pool[k];
+  if (!w) return 0;
+  let n = 0;
+  for (const p of pending.values()) if (p.worker === w) n++;
+  return n;
 }
 
 // transfer: ArrayBuffers handed to the worker (they become unusable here)
 export function runOn(i, task, args, transfer = []) {
-  const p = typeof Worker === 'function' ? getPool() : null;
-  return p ? post(p[i % p.length], task, args, transfer) : runLocal(task, args);
+  const w = typeof Worker === 'function' ? poolWorker(i) : null;
+  return w ? post(w, task, args, transfer) : runLocal(task, args);
 }
-export const parallel = (task, jobs) => Promise.all(jobs.map((args, i) => runOn(i, task, args)));
+export function parallel(task, jobs) {
+  const n = poolSize();
+  if (typeof Worker !== 'function' || n === 1) return Promise.all(jobs.map((args, i) => runOn(i, task, args)));
+  const out = new Array(jobs.length);
+  let next = 0;
+  const lane = async () => {
+    while (next < jobs.length) {
+      const i = next++;
+      let k = 0;
+      for (let j = 1; j < n; j++) if (busy(j) < busy(k)) k = j;
+      out[i] = await runOn(k, task, jobs[i]);
+    }
+  };
+  return Promise.all(Array.from({ length: Math.min(n, jobs.length) }, lane)).then(() => out);
+}
 
-// Row bands [y0, y1) that split H rows evenly over n workers.
-export const rowBands = (H, n = poolSize()) => Array.from({ length: n }, (_, i) => [Math.round((i * H) / n), Math.round(((i + 1) * H) / n)]);
+// Row bands [y0, y1) that split H rows evenly into n bands: by default two per pool worker, so a
+// worker that finishes early takes another band while a slow one is still busy.
+export function rowBands(H, n = poolSize() > 1 ? 2 * poolSize() : 1) {
+  n = Math.max(1, Math.min(n, H));
+  return Array.from({ length: n }, (_, i) => [Math.round((i * H) / n), Math.round(((i + 1) * H) / n)]);
+}

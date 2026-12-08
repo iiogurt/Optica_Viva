@@ -6,6 +6,8 @@ import { fft2d } from '../js/lib/fft.js';
 import { rasterAperture, psf, zernikeWavefront } from '../js/lib/pupil.js';
 import { LENSES, paraxial, aimRay, trace } from '../js/lib/raytrace.js';
 import { gaussianBlurRGBA } from '../js/lib/blur.js';
+import { probe } from '../js/lib/probe.js';
+import { PROBE_REF } from '../js/lib/budget.js';
 import { autoSemiDiameters } from '../js/lib/raytrace.js';
 import { ghostSystem, renderGhosts } from '../js/lib/ghosts.js';
 import { renderLake } from '../js/lib/polar.js';
@@ -34,6 +36,8 @@ const D = Math.PI / 180;
 rows.push(['Polarised lake render 480×270 (Stokes per pixel)', time(() => renderLake({ W: 480, H: 270, hfov: 90 * D, pitch: -12 * D, height: 1.7, sunEl: 30 * D, sunAz: 160 * D, pmax: 0.75, depth: 1.5, cdom: 0.5, ripple: 0.03, pol: true, polAngle: 90 * D }), 2)]);
 const rgba = new Uint8ClampedArray(640 * 427 * 4).fill(200);
 rows.push(['Gaussian blur 640×427, σ = 8', time(() => gaussianBlurRGBA(rgba, 640, 427, 8))]);
+
+rows.push([`Budget probe (reference ${PROBE_REF} ms)`, probe()]);
 
 const md = ['| Kernel | Time (ms) |', '|---|---:|', ...rows.map(([k, v]) => `| ${k} | ${v.toFixed(1)} |`)].join('\n');
 console.log(md);

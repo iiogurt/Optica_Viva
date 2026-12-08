@@ -6,7 +6,7 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot } from '../lib/plot.js';
 import { paint, paintMap, encode } from '../lib/pixels.js';
 import { lut } from '../lib/color.js';
-import { parallel, poolSize } from '../lib/compute.js';
+import { parallel, poolSize, rowBands } from '../lib/compute.js';
 import { plan, einstein, lenses, images, path, merge, refine, survey, interp, topology, pacz, M_EARTH, DCHI2, SEASON, CADENCE, KAPPA } from '../lib/microlensing.js';
 import { t, N_ } from '../lib/i18n.js';
 
@@ -99,7 +99,7 @@ export default function mount(root, meta) {
   // the caustic maps (point-source magnification) for the whole view and the zoom
   let mapGen = 0;
   async function maps(p, pl, key) {
-    const my = ++mapGen, win = windows(p, pl), bands = (ny) => { const n = Math.max(1, poolSize()); return Array.from({ length: n }, (_, i) => [Math.round((i * ny) / n), Math.round(((i + 1) * ny) / n)]); };
+    const my = ++mapGen, win = windows(p, pl), bands = (ny) => rowBands(ny);
     const one = async (w, n) => {
       const rs = await parallel('mlMap', bands(n).map(([j0, j1]) => ({ s: p.s, q: p.q, win: w, nx: n, ny: n, j0, j1 })));
       // rows come bottom first (y up); the picture wants the top row first

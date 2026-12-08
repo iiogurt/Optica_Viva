@@ -4,8 +4,8 @@ import { TASKS } from '../lib/tasks.js';
 self.onmessage = (e) => {
   const { id, task, args } = e.data;
   try {
-    const { result, transfer } = TASKS[task](args);
-    self.postMessage({ id, result }, transfer);
+    const t0 = performance.now(), { result, transfer } = TASKS[task](args);
+    self.postMessage({ id, result, ms: performance.now() - t0 }, transfer);
   } catch (err) {
     self.postMessage({ id, error: err && err.message ? err.message : String(err) });
   }

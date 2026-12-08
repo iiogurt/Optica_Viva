@@ -54,3 +54,48 @@ test('a message that cannot be posted rejects its job and leaves nothing pending
   FakeWorker.throwOnPost = false;
   delete globalThis.Worker;
 });
+
+test('pool size: one worker per core but one, at most eight, four with little memory', async () => {
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const C = await load();
+  globalThis.Worker = FakeWorker;
+  const size = (o) => { Object.defineProperty(globalThis, 'navigator', { value: o, configurable: true }); return C.poolSize(); };
+  try {
+    assert.equal(size({ hardwareConcurrency: 4 }), 3);
+    assert.equal(size({ hardwareConcurrency: 16 }), 8);
+    assert.equal(size({ hardwareConcurrency: 16, deviceMemory: 4 }), 4);
+    assert.equal(size({ hardwareConcurrency: 1 }), 1);
+  } finally { Object.defineProperty(globalThis, 'navigator', nav); delete globalThis.Worker; }
+});
+
+test('row bands cover every row once, two per worker, never empty', async () => {
+  const C = await load();
+  for (const [H, n] of [[100, 6], [7, 16], [1, 3]]) {
+    const b = C.rowBands(H, n);
+    assert.equal(b[0][0], 0); assert.equal(b.at(-1)[1], H);
+    b.forEach(([y0, y1], i) => { assert.ok(y1 > y0); if (i) assert.equal(y0, b[i - 1][1]); });
+  }
+});
+
+test('parallel: jobs go to the least busy worker, starting workers only as needed, in order', async () => {
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { hardwareConcurrency: 4 }, configurable: true }); // 3 workers
+  globalThis.Worker = FakeWorker; FakeWorker.all = [];
+  try {
+    const C = await load();
+    const reply = (w, k, v) => { const m = w.posted[k]; w.onmessage({ data: { id: m.id, result: v, ms: 1 } }); };
+    const all = C.parallel('waveInit', [0, 1, 2, 3, 4].map((v) => ({ v })));
+    assert.equal(FakeWorker.all.length, 3);
+    assert.deepEqual(FakeWorker.all.map((w) => w.posted.length), [1, 1, 1]);
+    const [w0, w1, w2] = FakeWorker.all;
+    reply(w1, 0, 'b'); await new Promise((r) => setTimeout(r, 0)); // worker 1 is free first: it takes job 3
+    assert.equal(w1.posted.length, 2); assert.equal(w1.posted[1].args.v, 3);
+    reply(w1, 1, 'd'); await new Promise((r) => setTimeout(r, 0));
+    assert.equal(w1.posted[2].args.v, 4);
+    reply(w0, 0, 'a'); reply(w2, 0, 'c'); reply(w1, 2, 'e');
+    assert.deepEqual(await within(all), ['a', 'b', 'c', 'd', 'e']);
+    assert.equal(C.taskTime('waveInit'), 1);
+    // a single job starts a single worker
+    FakeWorker.all = []; const C2 = await load(); C2.parallel('waveInit', [{}]); assert.equal(FakeWorker.all.length, 1);
+  } finally { Object.defineProperty(globalThis, 'navigator', nav); delete globalThis.Worker; }
+});

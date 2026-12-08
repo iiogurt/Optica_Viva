@@ -1307,7 +1307,7 @@ flowchart TB
     LIB --> KATEX["vendor/katex"]
 ```
 
-Heavy FFT and ray work (PSF, Zernike and JWST phasing, MTF, coronagraph, the ray tracer's wavefront PSF, the real-ray flare ghosts and the traced bokeh kernels) runs in a **module Web Worker** (`js/workers/compute.js`), so the page stays responsive: the longest main-thread freeze during a 5-wavelength JWST PSF dropped from about 1 s to 16 ms. `latest(channel)` drops superseded requests while you drag, and the PSF lab shows a 256² preview before the 512² render. The per-pixel ray casters (projection, tilt–shift, perspective, depth of field and gravitational lensing) render in **parallel row bands on a pool of up to four workers**; the tilt–shift town keeps its depth map and blur stack in a worker, so only a focal-length change recomputes them. Dragging a slider on these pages no longer blocks the page while the picture is traced. The seeing animation streams frames from a worker that holds the simulation. Live-calculation equations are typeset when a drag pauses.
+Heavy FFT and ray work (PSF, Zernike and JWST phasing, MTF, coronagraph, the ray tracer's wavefront PSF, the real-ray flare ghosts and the traced bokeh kernels) runs in a **module Web Worker** (`js/workers/compute.js`), so the page stays responsive: the longest main-thread freeze during a 5-wavelength JWST PSF dropped from about 1 s to 16 ms. `latest(channel)` drops superseded requests while you drag, and the PSF lab shows a 256² preview before the 512² render unless the machine can compute the full one within a frame. How fast the machine is gets **measured, not assumed** (`js/lib/budget.js`): a probe of about 9 ms on the reference machine runs once in the worker, and pages ask the budget whether a job fits or how large a grid or ray count may be. The per-pixel ray casters (projection, tilt–shift, perspective, depth of field and gravitational lensing) render in **parallel row bands on a pool of one worker per core but one (at most eight)**, two bands per worker handed to whichever worker is free; the tilt–shift town keeps its depth map and blur stack in a worker, so only a focal-length change recomputes them. Dragging a slider on these pages no longer blocks the page while the picture is traced. The seeing animation streams frames from a worker that holds the simulation. Live-calculation equations are typeset when a drag pauses.
 
 Each laboratory module exports a single `mount(root, meta)` function. It builds controls, canvases, live calculations and theory, and returns a cleanup function. The router calls that cleanup when you navigate away, to stop animations and disconnect `ResizeObserver`s.
 
@@ -1419,7 +1419,9 @@ Optica_Viva/
 │   │   ├── exercises.js       Exercises with checked answers, hints and worked solutions
 │   │   ├── computational.js   Burst merging, super-resolution and synthetic portrait blur
 │   │   ├── corrections.js     In-camera lens corrections: Brown distortion and its inverse, vignetting, lateral colour, resampling
+│   │   ├── budget.js          Compute budget: the machine's measured speed, and the sizes and counts that fit a time
 │   │   ├── compute.js         Worker API: run(task), latest-only channels, a pool for parallel row bands, main-thread fallback
+│   │   ├── probe.js           The speed probe the budget is measured with (FFTs and traced rays)
 │   │   ├── cinema.js          Anamorphic aspect, streak colour, focus breathing models, T-stops
 │   │   ├── colordata.js       CIE tables at 5 nm: 1931 observer, daylight basis, illuminants, CRI test colours
 │   │   ├── cesdata.js         CIE 1964 10° observer and the 99 colour evaluation samples of CIE 224 / TM-30
