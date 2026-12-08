@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.105.0] - 2026-12-08
+
 ### Added
 
 - **The narrowest petal tip and gap in the starshade optimisation** (`#/starshade`; `optimiseOcculter` takes `N`, `wTip`, `wGap`, `optimisedLab` takes `wMin`): a new control, 1 mm by default as in the HabEx design, keeps every tip 2πrA/N and gap 2πr(1 − A)/N at least that wide; the petals' valley radius is chosen among 0.2–0.35 R, because a gap costs most where the circumference is short. For the default shade 1 mm raises the worst leak from 2 × 10⁻¹¹ to 8 × 10⁻¹¹.
@@ -1464,7 +1466,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.104.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.105.0...HEAD
+[1.105.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.104.0...v1.105.0
 [1.104.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.103.0...v1.104.0
 [1.103.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.1...v1.103.0
 [1.102.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.0...v1.102.1
