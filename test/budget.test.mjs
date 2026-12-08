@@ -47,3 +47,24 @@ test('budget: the probe runs the kernel the reference time was measured with', (
   const ms = probe();
   assert.ok(ms > 0 && ms < 50 * PROBE_REF, `${ms} ms`);
 });
+
+test('budget: two passes, a draft only where the final picture does not fit a frame', async () => {
+  const { passes, costAt } = await import('../js/lib/budget.js');
+  // polarisation: 480 px wide in 54 ms on the reference machine
+  setBudget(1);
+  let z = passes({ draft: 240, full: 480, max: 960, cost: [480, 54], step: 16 });
+  assert.equal(z.full, 960);                          // 4 × 54 = 216 ms ≤ 300
+  assert.ok(z.draft >= 240 && z.draft < 480 && costAt([480, 54], z.draft) <= FRAME, `${z.draft}`);
+  setBudget(8);
+  z = passes({ draft: 240, full: 480, max: 960, cost: [480, 54], step: 16 });
+  assert.deepEqual(z, { draft: null, full: 960 });    // 27 ms: no draft
+  setBudget(0.15); // about a Raspberry Pi 4: the old sizes
+  assert.deepEqual(passes({ draft: 240, full: 480, max: 960, cost: [480, 54], step: 16 }), { draft: 240, full: 480 });
+  // a small canvas: the old full size and no draft
+  setBudget(1);
+  assert.deepEqual(passes({ draft: 320, full: 320, max: 320, cost: [320, 238], workers: 3 }), { draft: null, full: 320 });
+  // parallel work is shared by the workers
+  const one = passes({ draft: 320, full: 600, max: 1600, cost: [320, 238] }), seven = passes({ draft: 320, full: 600, max: 1600, cost: [320, 238], workers: 7 });
+  assert.ok(seven.full > one.full);
+  assert.equal(costAt([360, 100], 720), 400);
+});

@@ -6,6 +6,7 @@ import { SENSORS } from '../lib/sensors.js';
 import { plan, FRAMINGS } from '../lib/portrait.js';
 import { t } from '../lib/i18n.js';
 import { latest } from '../lib/compute.js';
+import { passes } from '../lib/budget.js';
 import { paint, bilinear, encode, keyOf } from '../lib/pixels.js';
 import { aces } from '../lib/flarescene.js';
 
@@ -45,14 +46,20 @@ export default function mount(root, meta) {
   // canvas's resolution and drawn through the image pipeline.
   const shotJob = latest('portrait');
   let SHOT = null;
-  // a quick picture at once, the full-resolution one with 2 × 2 rays per pixel once the controls settle
+  // a quick picture at once, the full-resolution one with 2 × 2 rays per pixel once the controls
+  // settle (360 × 540 takes 287 ms on the reference machine); up to the canvas's device pixels where
+  // the compute budget allows, and without the quick picture where the full one fits within a frame
   let refineTimer = 0;
   function renderShot() {
-    const st = P.st, S = P.S, W = Math.max(120, Math.min(360, Math.round(shot.w * shot.dpr))), H = Math.round(W * 1.5);
+    const dev = Math.round((shot.w || 0) * (shot.dpr || 1)), W0 = Math.max(120, Math.min(360, dev));
+    const z = passes({ draft: Math.round(W0 / 2), full: W0, max: Math.max(W0, dev), cost: [360, 287], step: 2 });
+    const st = P.st, S = P.S, W = z.full, H = Math.round(W * 1.5);
     const args = { sw: Math.min(S.w, S.h), sh: Math.max(S.w, S.h), f: P.f * 1000, N: st.N, d: st.d, B: st.B, light: st.light, ld: st.ld, Hf: FRAMINGS[st.framing][1] };
     clearTimeout(refineTimer);
-    shotJob('portraitShot', { ...args, W: Math.round(W / 2), H: Math.round(H / 2) }).then((r) => { SHOT = r; shot.redraw(); }, () => {});
-    refineTimer = setTimeout(() => shotJob('portraitShot', { ...args, W, H, ss: 2 }).then((r) => { SHOT = r; shot.redraw(); }, () => {}), 400);
+    const full = () => shotJob('portraitShot', { ...args, W, H, ss: 2 }).then((r) => { SHOT = r; shot.redraw(); }, () => {});
+    if (!z.draft) { full(); return; }
+    shotJob('portraitShot', { ...args, W: z.draft, H: Math.round(z.draft * 1.5) }).then((r) => { SHOT = r; shot.redraw(); }, () => {});
+    refineTimer = setTimeout(full, 400);
   }
   function drawShot(ctx, w, hh) {
     ctx.fillStyle = '#05060a'; ctx.fillRect(0, 0, w, hh);

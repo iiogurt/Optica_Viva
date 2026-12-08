@@ -1,6 +1,7 @@
 import { h, controls, stage, readouts, imageCanvas, texNum, fmt } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { latest } from '../lib/compute.js';
+import { passes } from '../lib/budget.js';
 import { oetf } from '../lib/color.js';
 import { LENSES, hasMirrors } from '../lib/raytrace.js';
 import { cardinalPoints, disparity } from '../lib/panorama.js';
@@ -42,6 +43,9 @@ export default function mount(root, meta) {
 
   const job = latest('panorama');
   let P = null, draft = null;
+  const sizes = () => passes({ draft: 360, full: 1080, max: Math.max(1080, Math.min(2160, Math.round((pano.w || 0) * (pano.dpr || 1)))), cost: [1080, 126], step: 26 });
+  // laid out or resized: render again when the budget now asks for a different width
+  pano.resized = () => { if (P && P.W !== sizes().full) update(); };
   function params(st, W) { return { W, H: Math.round(W / 2.6), f: st.f, sensor: [36, 24], delta: st.delta * D2R, e: st.e / 1000, lat: st.lat / 1000, height: 1.5, dn: st.dn, df: 60, mode: st.mode }; }
   function update() {
     const st = ctl.state, delta = st.delta * D2R, e = st.e / 1000, disp = disparity(e, delta, st.dn, 60), pxPerRad = st.f / PX;
@@ -61,7 +65,12 @@ export default function mount(root, meta) {
     &= ${texNum(Math.abs(disp) * 1000, 3)}\ \text{mrad}\\
     \Delta\varphi\,f/p &= ${texNum(Math.abs(disp) * pxPerRad, 3)}\ \text{px}
     \end{aligned}`);
-    job('panorama', params(st, 360)).then((r) => { draft = r; P = null; [pano, zoom].forEach((x) => x.redraw()); return job('panorama', params(st, 1080)); }).then((r) => { if (r) { P = r; [pano, zoom].forEach((x) => x.redraw()); } });
+    // 1080 px wide takes 126 ms on the reference machine: wider where the budget and the canvas
+    // allow, and the 360 px draft first only where the final picture does not fit within a frame
+    const z = sizes();
+    const final = (r) => { if (r) { P = r; [pano, zoom].forEach((x) => x.redraw()); } };
+    if (!z.draft) job('panorama', params(st, z.full)).then(final);
+    else job('panorama', params(st, z.draft)).then((r) => { draft = r; P = null; [pano, zoom].forEach((x) => x.redraw()); return job('panorama', params(st, z.full)); }).then(final);
     top.redraw();
   }
   const toCanvas = (R) => {

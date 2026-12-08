@@ -3,7 +3,8 @@ import { paint, catmull } from '../lib/pixels.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { plot } from '../lib/plot.js';
 import { lut } from '../lib/color.js';
-import { parallel, rowBands } from '../lib/compute.js';
+import { parallel, rowBands, poolSize } from '../lib/compute.js';
+import { passes } from '../lib/budget.js';
 import { B_CRIT, R_ISCO, muasPerM, TARGETS } from '../lib/blackhole.js';
 import { view3d } from '../lib/gl3d.js';
 import { blackholeScene } from '../lib/blackhole3d.js';
@@ -36,8 +37,10 @@ export default function mount(root, meta) {
   root.append(lab([h('div.grid-2', {}, model.el, eht.el), cut.el, v3.el], [h('div.card', {}, ctl.el), h('div.card', {}, ro), calc.el]));
   v3.setScene(blackholeScene({ rOut: ctl.state.rOut }));
 
-  // A quick 220-pixel picture answers each change; once the controls settle the disk is traced
-  // again at the canvas's device pixels with 2×2 rays per pixel.
+  // A quick picture (at least 220 pixels, one ray per pixel) answers each change; once the controls
+  // settle the disk is traced again at the canvas's device pixels with 2×2 rays per pixel, as far as
+  // the compute budget allows (600² takes 326 ms of work on the reference machine, shared by the
+  // pool). Where the final picture fits within a frame there is no quick one.
   let img = null, blurred = null, n = N, ticket = 0, ver = 0, fullTimer = 0;
   async function render(fullOnly = false) {
     const my = ++ticket, st = ctl.state;
@@ -50,13 +53,15 @@ export default function mount(root, meta) {
       finish();
     };
     clearTimeout(fullTimer);
-    if (!fullOnly) await trace(N, 1);
-    const full = fullSize();
-    if (my === ticket && full > N * 1.2) fullTimer = setTimeout(() => trace(full, 2).catch(console.error), fullOnly ? 0 : 250);
+    const z = sizes();
+    if (!z.draft) return trace(z.full, 2);
+    if (!fullOnly) await trace(z.draft, 1);
+    if (my === ticket && z.full > z.draft * 1.2) fullTimer = setTimeout(() => trace(z.full, 2).catch(console.error), fullOnly ? 0 : 250);
   }
-  const fullSize = () => Math.min(900, Math.round(Math.min(model.w, model.h) * model.dpr));
+  const devSize = () => Math.round(Math.min(model.w || 0, model.h || 0) * (model.dpr || 1));
+  const sizes = () => passes({ draft: N, full: Math.max(N, Math.min(900, devSize())), max: Math.max(N, devSize()), cost: [600, 326], workers: poolSize() });
   // enlarged or resized: trace again when the canvas holds clearly more (or fewer) pixels
-  model.resized = () => { if (img && n > N && Math.abs(fullSize() - n) > 0.15 * n) render(true).catch(console.error); };
+  model.resized = () => { if (img && n > N && Math.abs(sizes().full - n) > 0.15 * n) render(true).catch(console.error); };
   // the telescope's view: the model blurred by a Gaussian beam of the chosen FWHM (in µas → pixels).
   // A wide beam is applied to a box-averaged copy (it removes the fine detail anyway); the picture
   // is resampled smoothly when drawn.
