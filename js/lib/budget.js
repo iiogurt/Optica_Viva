@@ -74,6 +74,21 @@ export function scale(base, refMs, { max = base, target = SETTLE, exp = 1, step 
   return Math.max(base, Math.floor(lo / step) * step);
 }
 export const grid = (n, refMs, o = {}) => scale(n, refMs, { target: SETTLE, ...o, exp: 2, pow2: true, log: true });
+
+// The two passes of a picture whose cost grows as size^exp: the size to draw while the controls
+// move and the size to draw once they settle. cost = [size, ms]: a measured job on the reference
+// machine; workers: how many share the job (parallel row bands). draft and full are the sizes the
+// page used before (never gone below); max caps both (e.g. the canvas's device pixels). Returns
+// { draft: null } when the final picture itself fits within a frame, so no draft is needed.
+export function passes({ draft, full, max = full, cost: [at, ms], exp = 2, step = 1, workers = 1 }) {
+  const t = (v) => (ms / workers) * (v / at) ** exp;
+  const fin = scale(full, t(full), { max, target: SETTLE, exp, step });
+  if (fits(t(fin), FRAME) || draft >= fin) return { draft: null, full: fin };
+  const q = scale(draft, t(draft), { max: fin, target: FRAME, exp, step });
+  return q >= fin ? { draft: null, full: fin } : { draft: q, full: fin };
+}
+// The reference cost of a job of size v, from one measured at size `at` (for observe()).
+export const costAt = ([at, ms], v, exp = 2) => ms * (v / at) ** exp;
 export const count = (n, refMs, o = {}) => scale(n, refMs, { target: SETTLE, ...o, exp: 1 });
 
 // A page reports that a job of reference cost refMs took ms here. k follows the median ratio of

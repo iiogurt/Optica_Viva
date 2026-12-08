@@ -1,6 +1,7 @@
 import { h, controls, stage, readouts, imageCanvas, texNum } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
-import { run } from '../lib/compute.js';
+import { run, taskTime } from '../lib/compute.js';
+import { passes, costAt, observe } from '../lib/budget.js';
 import { plot, range } from '../lib/plot.js';
 import { oetf, colormap, wavelengthRGB } from '../lib/color.js';
 import { polariser, retarder, mapply, ellipse, fresnelAmp, brewster, rayleighDoP, diskStress, principal, retardation, michelLevy, CRYSTALS, walkOff, maxWalkOff } from '../lib/polar.js';
@@ -41,13 +42,21 @@ export default function mount(root, meta) {
 
   const HFOV = 90 * D2R, N_W = 1.333;
   let img = null, want = null, busy = false, alive = true, lastKey = '';
-  const args = (st, draft) => ({ W: draft ? 240 : 480, H: draft ? 135 : 270, hfov: HFOV, pitch: st.pitch * D2R, height: 1.7, sunEl: st.sunEl * D2R, sunAz: st.sunAz * D2R, pmax: st.pmax, n: N_W, depth: st.depth, cdom: st.cdom, ripple: st.ripple, pol: st.pol, polAngle: st.ang * D2R });
-  // one worker job at a time: a half-resolution draft while controls move, then full resolution
+  // sizes from the compute budget: 480×270 takes 54 ms on the reference machine; a draft (at least
+  // 240 px wide) only where the final picture would not fit within a frame
+  const COST = [480, 54], sizes = () => passes({ draft: 240, full: 480, max: Math.max(480, Math.min(960, Math.round(((scene.w || 0) * (scene.dpr || 1)) / 16) * 16)), cost: COST, step: 16 });
+  const args = (st, draft) => { const z = sizes(), W = draft ? z.draft : z.full; return { W, H: (W * 9) / 16, hfov: HFOV, pitch: st.pitch * D2R, height: 1.7, sunEl: st.sunEl * D2R, sunAz: st.sunAz * D2R, pmax: st.pmax, n: N_W, depth: st.depth, cdom: st.cdom, ripple: st.ripple, pol: st.pol, polAngle: st.ang * D2R }; };
+  // laid out or resized: render again when the budget now asks for a different full size
+  let askedW = 0; // the width of the last full-resolution request
+  scene.resized = () => { if (askedW && askedW !== sizes().full) { lastKey = ''; request(false); } };
+  // one worker job at a time: a draft while controls move (where needed), then full resolution
   function request(draft) {
+    if (draft && !sizes().draft) draft = false;
     const key = JSON.stringify(ctl.state) + (draft ? 'd' : 'f');
     if (key === lastKey) return;
     lastKey = key;
     want = { draft, args: args(ctl.state, draft) };
+    if (!draft) askedW = want.args.W;
     if (!busy) pump();
   }
   function pump() {
@@ -60,6 +69,7 @@ export default function mount(root, meta) {
       busy = false;
       if (!alive) return;
       img = { ...r, draft: job.draft, ms: performance.now() - t0, c: null };
+      observe(costAt(COST, job.args.W), taskTime('polarLake'));
       scene.redraw();
       if (want) pump();
       else if (job.draft) request(false);

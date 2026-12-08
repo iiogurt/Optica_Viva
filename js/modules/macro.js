@@ -1,6 +1,7 @@
 import { h, controls, stage, readouts, imageCanvas, texNum, fmt } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
-import { run } from '../lib/compute.js';
+import { run, taskTime } from '../lib/compute.js';
+import { passes, costAt, observe } from '../lib/budget.js';
 import { plot, logRange } from '../lib/plot.js';
 import { oetf } from '../lib/color.js';
 import { closeUp, macroDoF, airyDiameter, optimalNw, stackFrames } from '../lib/macro.js';
@@ -47,12 +48,20 @@ export default function mount(root, meta) {
   let S = null, imgs = { full: null, crop: null }, want = null, busy = false, alive = true, lastKey = '';
   const lens = () => LENSES[ctl.state.lens];
   // full view: a draft while controls move, then full resolution plus the 1:1 crop
+  // the full view at 480 px wide (with the crop) takes 163 ms on the reference machine: wider where
+  // the budget and the canvas allow, and a draft (at least 240 px) only where it does not fit a frame
+  const COST = [480, 163], sizes = () => passes({ draft: 240, full: 480, max: Math.max(480, Math.min(960, Math.round(((view.w || 0) * (view.dpr || 1)) / 6) * 6)), cost: COST, step: 6 });
+  // laid out or resized: render again when the budget now asks for a different full size
+  let askedW = 0; // the width of the last full-resolution request
+  view.resized = () => { if (askedW && askedW !== sizes().full) { lastKey = ''; request(false); } };
   function request(draft) {
+    if (draft && !sizes().draft) draft = false;
     const st = ctl.state, L = lens(), key = JSON.stringify(st) + (draft ? 'd' : 'f');
     if (key === lastKey) return;
     lastKey = key;
     const base = { f: L.f, N: st.N, mp: L.mp, m: st.m, tilt: st.tilt * D2R, frames: st.frames, lam: LAM };
-    const W = draft ? 240 : 480;
+    const z = sizes(), W = draft ? z.draft : z.full;
+    if (!draft) askedW = W;
     // the crop is centred on the bar-target strip (u = 3 mm on the ruler; the image is inverted)
     want = { draft, args: { full: { ...base, W, H: (W * 2) / 3, mmPerPx: 36 / W, cx: 0, cy: 0 }, crop: draft ? null : { ...base, W: 360, H: 240, mmPerPx: PX, cx: -3 * st.m, cy: 0 } } };
     if (!busy) pump();
@@ -67,6 +76,7 @@ export default function mount(root, meta) {
       busy = false;
       if (!alive) return;
       imgs.full = { ...r.full, c: null };
+      if (!job.draft) observe(costAt(COST, r.full.W), taskTime('macroRuler'));
       if (r.crop) imgs.crop = { ...r.crop, c: null };
       view.redraw(); crop.redraw();
       const s = r.full.stats;

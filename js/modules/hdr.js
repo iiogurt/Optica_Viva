@@ -1,6 +1,7 @@
 import { h, controls, stage, readouts, imageCanvas, texNum } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { latest } from '../lib/compute.js';
+import { passes } from '../lib/budget.js';
 import { plot, logRange } from '../lib/plot.js';
 import { snr, dynamicRange } from '../lib/hdr.js';
 import { t } from '../lib/i18n.js';
@@ -41,6 +42,9 @@ export default function mount(root, meta) {
 
   const job = latest('hdr');
   let R = null;
+  const sizes = () => passes({ draft: 192, full: 384, max: Math.max(384, Math.min(768, Math.round((shot.w || 0) * (shot.dpr || 1)))), cost: [384, 223], step: 16 });
+  // laid out or resized: render again when the budget now asks for a different width
+  shot.resized = () => { if (R && R.W !== sizes().full) update(); };
   const params = (st, W) => ({ W, H: Math.round((W * 9) / 16), cam: CAMS[st.cam], ev0: st.ev0, n: +st.n, step: st.step, grad: st.gnd > 0 ? { stops: st.gnd, y0: st.gy, w: st.gw } : null, nd: 0, fusion: st.fusion });
   function update() {
     const st = ctl.state, cam = CAMS[st.cam], n = +st.n, t0 = Math.pow(2, st.ev0) / 250, times = Array.from({ length: n }, (_, i) => t0 * Math.pow(2, (i - (n - 1) / 2) * st.step));
@@ -59,7 +63,12 @@ export default function mount(root, meta) {
     w_i &= \frac{t_i^2}{S_i+\sigma_r^2}\quad(\text{inverse variance})
     \end{aligned}`);
     snrPlot.redraw();
-    job('hdr', params(st, 192)).then((r) => { R = r; draw(); return job('hdr', params(st, 384)); }).then((r) => { if (r) { R = r; draw(); } });
+    // three panels 384 px wide take 223 ms on the reference machine: wider where the budget and the
+    // canvas allow, and the 192 px draft first only where the final pictures do not fit within a frame
+    const z = sizes();
+    const final = (r) => { if (r) { R = r; draw(); } };
+    if (!z.draft) job('hdr', params(st, z.full)).then(final);
+    else job('hdr', params(st, z.draft)).then((r) => { R = r; draw(); return job('hdr', params(st, z.full)); }).then(final);
   }
   function draw() {
     ['shot', 'merged', 'fused'].forEach((k) => { if (R) R['c_' + k] = null; });

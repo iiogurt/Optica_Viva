@@ -3,6 +3,7 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { angularDiameterDistance as DA, C_KMS as C } from '../lib/optics.js';
 import { FOV, SFOV, deflect, images } from '../lib/lensing.js';
 import { runOn, parallel, rowBands, poolSize } from '../lib/compute.js';
+import { passes } from '../lib/budget.js';
 import { view3d } from '../lib/gl3d.js';
 import { lensingScene, comoving } from '../lib/lensing3d.js';
 import { t, localNum } from '../lib/i18n.js';
@@ -92,11 +93,14 @@ export default function mount(root, meta) {
   // Renders run in the compute workers (js/lib/lensing.js): the image plane in parallel row bands,
   // the source panel and magnification on another worker, and the critical curves and caustics only
   // when the lens changes. A newer request makes older results stale.
-  // A quick 320-pixel picture answers each change; once the controls settle both panels are traced
-  // again at the canvas's device pixels (2×2 rays per pixel) and drawn one to one.
+  // A quick picture (at least 320 pixels) answers each change; once the controls settle both panels
+  // are traced again at the canvas's device pixels (2×2 rays per pixel) and drawn one to one, as far
+  // as the compute budget allows (320² takes 238 ms of work on the reference machine, shared by
+  // the pool). Where the final picture fits within a frame there is no quick one.
   let imgCanvas = null, srcCanvas = null, ticket = 0, curvesFor = '', fullTimer = 0, shownN = 0;
   const toCanvas = (rgba, N) => { const c = imageCanvas(N, N); c.data.set(rgba); c.put(); return c.c; };
-  const fullSize = () => Math.min(900, Math.round(Math.min(img.w, img.h) * img.dpr));
+  const devSize = () => Math.round(Math.min(img.w || 0, img.h || 0) * (img.dpr || 1));
+  const sizes = () => passes({ draft: 320, full: Math.max(320, Math.min(900, devSize())), max: Math.max(320, devSize()), cost: [320, 238], workers: poolSize() });
   async function trace(my, N) {
     const st = ctl.state, P = L.P, key = JSON.stringify(P);
     const bands = parallel('lensRows', rowBands(N).map(([y0, y1]) => ({ p: { P, src: srcPos, R: st.R, light: st.light, N, ss: 2 }, y0, y1 })));
@@ -114,14 +118,14 @@ export default function mount(root, meta) {
     const dd = ro.querySelectorAll('dd'); if (dd.length) dd[dd.length - 1].textContent = isFinite(L.mu) ? L.mu.toFixed(1) + '×' : '—';
   }
   async function render(fullOnly = false) {
-    const my = ++ticket;
+    const my = ++ticket, z = sizes();
     clearTimeout(fullTimer);
-    if (!fullOnly) await trace(my, 320);
-    const full = fullSize();
-    if (my === ticket && full > 320 * 1.2) fullTimer = setTimeout(() => trace(my, full).catch(console.error), fullOnly ? 0 : 250);
+    if (!z.draft) return trace(my, z.full);
+    if (!fullOnly) await trace(my, z.draft);
+    if (my === ticket && z.full > z.draft * 1.2) fullTimer = setTimeout(() => trace(my, z.full).catch(console.error), fullOnly ? 0 : 250);
   }
   // enlarged or resized: trace again when the canvas holds clearly more (or fewer) pixels
-  img.resized = () => { if (shownN > 320 && Math.abs(fullSize() - shownN) > 0.15 * shownN) render(true).catch(console.error); };
+  img.resized = () => { if (shownN && Math.abs(sizes().full - shownN) > 0.15 * shownN) render(true).catch(console.error); };
 
   function update() {
     const st = ctl.state, P = params();

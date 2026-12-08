@@ -2,7 +2,8 @@ import { h, controls, stage, readouts, debounce, imageCanvas, fmt, texNum } from
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { LENSES, paraxial, autoSemiDiameters } from '../lib/raytrace.js';
 import { paraxialGhosts } from '../lib/ghosts.js';
-import { run, latest } from '../lib/compute.js';
+import { run, latest, taskTime } from '../lib/compute.js';
+import { scale, observe } from '../lib/budget.js';
 import { view3d } from '../lib/gl3d.js';
 import { index } from '../lib/glass.js';
 import { fresnel, stackReflectance, COATINGS } from '../lib/thinfilm.js';
@@ -71,13 +72,18 @@ export default function mount(root, meta) {
   let rays = null, want = null, busy = false, alive = true, lastKey = '', toned = null;
   const sdCache = new Map();
   const setKey = () => G && JSON.stringify([G.st.lens, G.st.coat, G.st.stopdown, G.st.blades]);
-  function requestRays(draft) {
+  // the refined picture is 360 px wide (428 ms on the reference machine, growing about as W^1.2),
+  // wider up to the canvas's device pixels where the compute budget allows
+  const refinedW = () => scale(360, 428, { max: Math.max(360, Math.min(720, Math.round((view.w || 0) * (view.dpr || 1)))), exp: 1.2, step: 8 });
+  // laid out or resized: trace again when the budget now asks for a different refined width
+  view.resized = () => { if (rays && !rays.draft && rays.W !== refinedW()) requestRays(false, true); };
+  function requestRays(draft, force = false) {
     if (!G || G.st.model !== 'rays') return;
     const key = setKey() + JSON.stringify(sun) + (draft ? 'd' : 'f');
-    if (key === lastKey || (rays && rays.set === setKey() && rays.sun + '' === sun + '' && (draft || !rays.draft))) return;
+    if (!force && (key === lastKey || (rays && rays.set === setKey() && rays.sun + '' === sun + '' && (draft || !rays.draft)))) return;
     lastKey = key;
     const th = [((sun[0] - 0.5) * 36) / G.par.efl, ((0.5 - sun[1]) * 24) / G.par.efl];
-    want = { set: setKey(), sun: sun.slice(), draft, args: { lens: G.lens, sd: G.sd, coat: G.st.coat, blades: G.st.blades, lambdas: LAMS, theta: th, W: draft ? 240 : 360, grid: draft ? 16 : 32, cull: 1e-6 } };
+    want = { set: setKey(), sun: sun.slice(), draft, args: { lens: G.lens, sd: G.sd, coat: G.st.coat, blades: G.st.blades, lambdas: LAMS, theta: th, W: draft ? 240 : refinedW(), grid: draft ? 16 : 32, cull: 1e-6 } };
     if (!busy) pump();
   }
   function pump() {
@@ -91,6 +97,7 @@ export default function mount(root, meta) {
       busy = false;
       if (!alive) return;
       rays = { ...r, set: job.set, sun: job.sun, draft: job.draft, ms: performance.now() - t0 };
+      if (!job.draft) observe(428 * (job.args.W / 360) ** 1.2, taskTime('flareGhosts'));
       toned = null;
       view.redraw();
       if (want) pump();

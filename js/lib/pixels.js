@@ -4,6 +4,7 @@
 // through a table and is dithered before the 8-bit rounding, so smooth gradients show no bands.
 // A large picture is drawn first at half resolution and refined when the input has settled.
 import { oetf } from './color.js';
+import { speed } from './budget.js';
 
 // Catmull–Rom sample of a w×h field at (x, y) in pixel-centre coordinates (pixel i spans
 // [i − ½, i + ½]); edges are clamped.
@@ -64,10 +65,13 @@ export function renderInto(d, w, h, shade, j0 = 0, j1 = h) {
 
 // Draw shade() into the rectangle rect = { x, y, w, h } (CSS pixels) of a stage at its device
 // pixels. key names what is drawn: the finished picture is kept and reused while key and size stay
-// the same; a stage that shows several pictures gives each its own slot. A picture larger than QUICK device pixels is drawn first at half resolution; REFINE ms
+// the same; a stage that shows several pictures gives each its own slot. A picture larger than quick() device pixels is drawn first at half resolution; REFINE ms
 // after the last change the full picture is computed in slices of about SLICE ms, so input stays
 // responsive, and shown when complete.
-const QUICK = 160000, REFINE = 90, SLICE = 12;
+// QUICK was chosen on a Raspberry Pi 4 (a speed factor of about 0.15 in js/lib/budget.js); it grows
+// with the measured speed of the machine, so fast machines draw the full picture at once.
+const QUICK_PI = 160000, PI_SPEED = 0.15, REFINE = 90, SLICE = 12;
+const quick = () => QUICK_PI * Math.max(1, speed() / PI_SPEED);
 const cache = new WeakMap();
 export function paint(st, rect, shade, key, slot = 0) {
   const { ctx, dpr } = st;
@@ -81,7 +85,7 @@ export function paint(st, rect, shade, key, slot = 0) {
   if (c.k === k && c.img) { ctx.putImageData(c.img, dx, dy); return; }
   clearTimeout(c.timer);
   const job = ++c.job;
-  if (dw * dh <= QUICK) {
+  if (dw * dh <= quick()) {
     const img = new ImageData(dw, dh);
     renderInto(img.data, dw, dh, shade);
     c.k = k; c.img = img;
