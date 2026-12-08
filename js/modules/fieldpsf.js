@@ -77,7 +77,7 @@ export default function mount(root, meta) {
     timer = setTimeout(() => {
       const q = ctl.state, err = { dK: q.dK, dz: q.dz * 1e-6, dx: q.dx * 1e-6, tx: q.tx / 206265 };
       const X = TRACED[q.sys];
-      traceJob('fieldMap', { id: q.sys, err, field: q.field / 60, centre: X.centre, refocus: X.refocus, eps: X.eps, G: 11, nc: 24, curved: q.curved, n: 20 }).then((r) => {
+      traceJob('fieldMap', { id: q.sys, err, field: q.field / 60, centre: X.centre, refocus: X.refocus, aperture: X.aperture, rFit: X.rFit, G: 11, nc: 24, curved: q.curved, n: 20 }).then((r) => {
         F = { ...r, st: { ...q } };
         showTraced();
       }, (e) => console.error(e));
@@ -233,7 +233,7 @@ export default function mount(root, meta) {
       ['Real rays: growth of astigmatism, coma (n in Hⁿ)', `${growth((k) => amp(k, 4, 5))}, ${growth((k) => amp(k, 6, 7))}`],
       ['Real rays: zeros of the astigmatism', zeroText],
     ]));
-    note2.textContent = t('{n} × {n} field points traced with {r} rays each; Zernike fit through sixth order over the pupil without its central obstruction (ε = {e}). Detector: {d}.', { n: F.G, r: F.rays, e: TRACED[st.sys].eps, d: st.curved ? t('on the aligned design’s focal surface') : t('flat, at the nominal focus') })
+    note2.textContent = t('{n} × {n} field points traced with {r} rays each; Zernike fit through sixth order over the telescope’s own pupil: its outline and central obstruction ({o}). Detector: {d}.', { n: F.G, r: F.rays, o: st.sys === 'jwst' ? t('18 hexagonal segments') : `ε = ${TRACED[st.sys].eps}`, d: st.curved ? t('on the aligned design’s focal surface') : t('flat, at the nominal focus') })
       + (st.sys === 'tma' ? ' ' + t('The three-mirror anastigmat is a Korsch design with JWST’s first-order layout, made for this page, centred and unfolded: not JWST’s own prescription or measured field dependence.') : '')
       + (st.sys === 'jwst' ? ' ' + t('JWST as published (McElwain et al. 2023), unfolded at its flat steering mirror. The map is centred on the instruments’ field, {c}′ from the axis, and the detector is refocused there, as the secondary mirror is in flight. The conics are published to four digits, which alone can leave about 10 nm of spherical aberration.', { c: Math.hypot(...F.centre) * 60 }) : '');
     ffd.redraw(); terms.redraw(); tracedPSF();
@@ -331,7 +331,7 @@ export default function mount(root, meta) {
 <p>Two checks come from the table itself. The primary and secondary together have a focal length of 59.55 m against the published 59.4 m. With the tertiary the paraxial focal length is 132.8 m and the focal ratio f/20.1, against the published 131.4 m and f/20. The table gives positions to 0.1 mm, and the three-mirror focal length changes by 8.5 % per millimetre of secondary spacing: moving the secondary 0.12 mm farther out gives 131.4 m. The rounding matters for the wavefront too: a primary conic one step of 5 × 10⁻⁵ away changes spherical aberration by 26 nm, so the 10–25 nm left across the field are as much the table's precision as the design's residual. Field curvature is not removed (\(1/R_1 - 1/R_2 + 1/R_3 \neq 0\)); the instruments' pick-off mirrors sit on the curved focal surface, which the detector toggle imitates, and the detector is refocused at the field centre, as the secondary mirror is focused in flight. STPSF (WebbPSF) does not trace the design: it interpolates measured and modelled Zernike maps across each instrument, which include polishing and alignment errors this page leaves out.</p>
 <p>The PSF stamps beside the map use these traced wavefronts, rebuilt from their 28 terms on the real pupil: JWST's 18 hexagonal segments, its secondary obstruction and three struts; Hubble's obstruction and four spiders; a plain annulus for the Korsch design.</p>
 <h3>Approximations</h3>
-<p>The upper panels are third order only. The real-ray panels include every order, but keep only the 28 Zernike terms fitted over the unobstructed annulus of the pupil's circle (for JWST the hexagonal outline is not followed in the fit, only in the PSFs). The detector is flat at the nominal focus, or follows the aligned design's focal surface, fitted as \(c_1H^2 + c_2H^4 + c_3H^6\). Manufacturing errors of the surfaces are left out. Monochromatic scalar FFT PSFs; distortion and pointing shifts are removed, so every stamp is centred; no detector sampling or jitter.</p>
+<p>The upper panels are third order only. The real-ray panels include every order, but keep only the 28 Zernike terms fitted over the telescope's own pupil, sampled on a 20 × 20 grid: its central obstruction and, for JWST, its outline of 18 hexagonal segments (the 7 mm gaps and the struts are finer than the grid). Over such a pupil the Zernike terms are not orthogonal, but the RMS left by the fit is exact for the sampled light. The detector is flat at the nominal focus, or follows the aligned design's focal surface, fitted as \(c_1H^2 + c_2H^4 + c_3H^6\). Manufacturing errors of the surfaces are left out. Monochromatic scalar FFT PSFs; distortion and pointing shifts are removed, so every stamp is centred; no detector sampling or jitter.</p>
 </div></div>`));
   root.append(references([
     'W. T. Welford, <em>Aberrations of Optical Systems</em>, Adam Hilger (1986), ch. 8.',

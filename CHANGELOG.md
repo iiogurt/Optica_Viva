@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **The real-ray Zernike fit follows each telescope's own pupil** (`#/fieldpsf`; `pupilFit(n, eps, { aperture, rFit })`, `fieldMap` takes `aperture` and `rFit`): JWST's outline of 18 hexagonal segments and Hubble's and the Korsch design's obstructions, instead of a circle with the obstruction cut out. The segment model's collecting area, 26.3 m², is within 3.4 % of the 25.44 m² measured in flight.
+
 ## [1.104.0] - 2026-12-08
 
 ### Added
