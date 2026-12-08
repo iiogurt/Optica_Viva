@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A `Release` workflow (`.github/workflows/release.yml`) publishes the GitHub release when a `chore(release): vX.Y.Z` PR merges (or by hand with a version), running `scripts/release.sh publish`. Claude Code cloud sessions may not create releases themselves, so publishing no longer needs the owner's machine.
+
 ## [1.103.0] - 2026-12-08
 
 ### Added

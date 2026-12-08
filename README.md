@@ -1519,6 +1519,7 @@ Optica_Viva/
 ├── test/                      Physics and blur test suites (node --test)
 ├── .github/workflows/
 │   ├── ci.yml                 CI: syntax & links, physics tests, browser smoke test
+│   ├── release.yml            Publishes the GitHub release when a release PR merges (release.sh publish)
 │   └── pages.yml              Deploys main to GitHub Pages (the site from scripts/site.mjs)
 ├── scripts/
 │   ├── check.mjs              Syntax check + Markdown link/anchor check + offline file list
@@ -1898,7 +1899,7 @@ flowchart LR
     C -- fail --> X["❌ abort"]
     C -- pass --> D["branch release/vX.Y.Z<br/><sub>date CHANGELOG · bump versions</sub>"]
     D --> E["release PR"] --> F{"CI green"} --> G["squash-merge to main"]
-    G --> H["release.sh publish X.Y.Z"] --> I["GitHub release + tag (REST)"]
+    G --> H["release.yml runs<br/>release.sh publish X.Y.Z"] --> I["GitHub release + tag (REST)"]
 ```
 
 ---

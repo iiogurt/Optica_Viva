@@ -1,0 +1,52 @@
+name: Release
+
+# Publishes the GitHub release (and its tag) once a release PR has merged, by running
+# `scripts/release.sh publish X.Y.Z` with the repository's token. Claude Code cloud
+# sessions may not create releases themselves, so this replaces the manual publish step.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish (X.Y.Z); its release PR must already be merged
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find the version
+        id: v
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          INPUT: ${{ github.event.inputs.version }}
+        run: |
+          if [ -n "$INPUT" ]; then V="$INPUT"
+          else V=$(printf '%s\n' "$MSG" | head -1 | sed -nE 's/^chore\(release\): v([0-9]+\.[0-9]+\.[0-9]+)( \(#[0-9]+\))?$/\1/p')
+          fi
+          if [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "version=$V" >> "$GITHUB_OUTPUT"; echo "publishing v$V"
+          else echo "not a release commit: nothing to publish"; fi
+      - if: steps.v.outputs.version
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - if: steps.v.outputs.version
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: steps.v.outputs.version
+        name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: scripts/release.sh publish "$V"
