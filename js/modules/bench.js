@@ -2,6 +2,7 @@ import { h, controls, stage, readouts, imageCanvas, texNum, setControl } from '.
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { xyzToLinearRGB, oetf } from '../lib/color.js';
 import { parallel, poolSize } from '../lib/compute.js';
+import { count } from '../lib/budget.js';
 import { GLASSES, index, abbe } from '../lib/glass.js';
 import { prismDeviation } from '../lib/bench.js';
 import { benchScene } from '../lib/bench3d.js';
@@ -9,6 +10,9 @@ import { view3d } from '../lib/gl3d.js';
 import { t, N_ } from '../lib/i18n.js';
 
 const NY = 120, NZ = 90, PASSES = 8, RAYS = 60000, D2R = Math.PI / 180;
+// a pass takes 48 ms on the reference machine (one job per worker); more passes, up to 32, where
+// the compute budget fits them in about 1.5 s
+const passes = () => count(PASSES, PASSES * 48, { max: 4 * PASSES, target: 1500 });
 const BEAM = { prism: 0.08, lens: 0.5, ball: 0.5 };
 
 export default function mount(root, meta) {
@@ -39,13 +43,13 @@ export default function mount(root, meta) {
     const my = ++ticket, nw = poolSize(), P = params();
     acc = { X: new Float64Array(NY * NZ), Y: new Float64Array(NY * NZ), Z: new Float64Array(NY * NZ) }; rays = 0;
     show(P);
-    for (let pass = 0; pass < PASSES; pass++) {
+    for (let pass = 0, np = passes(); pass < np; pass++) {
       const parts = await parallel('benchRays', Array.from({ length: nw }, (_, i) => ({ ...P, rays: RAYS, seed: 1 + i + pass * 32 + my * 1024 })));
       if (my !== ticket) return;
       for (const q of parts) for (let k = 0; k < NY * NZ; k++) { acc.X[k] += q.X[k]; acc.Y[k] += q.Y[k]; acc.Z[k] += q.Z[k]; }
       rays += RAYS * nw;
       show(P);
-      note.textContent = pass < PASSES - 1 ? t('Tracing photons through the glass: {n} so far…', { n: rays }) : t('{n} photons traced, one wavelength each.', { n: rays });
+      note.textContent = pass < np - 1 ? t('Tracing photons through the glass: {n} so far…', { n: rays }) : t('{n} photons traced, one wavelength each.', { n: rays });
     }
   }
   function gain() { const ys = Array.from(acc.Y).filter((v) => v > 0).sort((a, b) => a - b); return ys.length ? (0.85 * 2 ** ctl.state.exposure) / ys[Math.floor(ys.length * 0.995)] : 1; }

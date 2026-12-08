@@ -55,6 +55,12 @@ function setSpeed(v, store) {
 }
 
 export function speed() { initial(); return k; }
+// Resolves once the speed is known (from the URL, storage or the probe), or after maxMs at most.
+export function ready(maxMs = Infinity) {
+  initial();
+  if (!probing || fixed) return Promise.resolve(k);
+  return Number.isFinite(maxMs) ? Promise.race([probing, new Promise((r) => setTimeout(() => r(k), maxMs))]) : probing;
+}
 // For tests: fix k (null forgets it, so the next speed() reads the URL, storage or probes again).
 export function setBudget(v) { recent = []; if (v === null) { k = null; fixed = false; probing = null; } else { k = clampK(v); fixed = true; } }
 

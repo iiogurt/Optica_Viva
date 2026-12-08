@@ -110,3 +110,20 @@ test('Mie logarithmic derivative: the continued fraction and downward recurrence
   // D_1(z) = −1/z + 1/(1/z − cot z) in closed form
   for (const z of [0.3, 2, 17.5]) near(logDerivCF(1, z), -1 / z + 1 / (1 / z - 1 / Math.tan(z)), 1e-12, `D_1(${z})`);
 });
+
+test('drop size average: nine Gaussian radii and two points per bin converge; three radii are the draft', async () => {
+  const { radiusNodes, dropRadius } = await import('../js/lib/atmo.js');
+  const nodes = radiusNodes(100, 0.1, 9), m = nodes.reduce((s, [r, w]) => s + r * w, 0);
+  near(nodes.reduce((s, [, w]) => s + w, 0), 1, 1e-12, 'weights');
+  near(m, 100, 1e-9, 'mean radius');
+  near(Math.sqrt(nodes.reduce((s, [r, w]) => s + (r - m) ** 2 * w, 0)), 10 / Math.SQRT2, 0.1, 'σ = w a/√2, the three radii\'s variance');
+  assert.deepEqual(radiusNodes(100, 0, 9), [[100, 1]]);
+  const sum = (a, NR, S) => { const A = new Float64Array(antiAngles().length); for (let j = 0; j < radiusNodes(a, 0.05, NR).length; j++) dropRadius(550, a, 0.05, j, NR, S).anti.forEach((v, i) => (A[i] += v)); return sunSmear(A, 0.1); };
+  // rainbows and fogbow, 10–58° from the shadow (the glory's resonances need far more radii)
+  const th = antiAngles(), err = (x, y) => { let e = 0, mx = 0; for (let i = 0; i < y.length; i++) if (th[i] >= 10) { e = Math.max(e, Math.abs(x[i] - y[i])); mx = Math.max(mx, y[i]); } return e / mx; };
+  for (const [a, NR, ref, ok, draftMin] of [[20, 17, 81, 0.04, 0.15], [150, 9, 41, 0.02, 0.03]]) {
+    const fine = sum(a, ref, 8), refined = sum(a, NR, 2), draft = sunSmear(dropProfiles(550, a, 0.05).anti, 0.1);
+    assert.ok(err(refined, fine) < ok, `${a} µm refined: ${err(refined, fine)}`);
+    assert.ok(err(draft, fine) > draftMin && err(draft, fine) < 0.4, `${a} µm draft: ${err(draft, fine)}`);
+  }
+});

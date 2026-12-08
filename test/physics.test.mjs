@@ -1119,3 +1119,21 @@ test('Floating elements: the Double-Gauss at 1:5 blurs 45 µm rms when moved as 
   near(focusState('unit', 0.2).rmsTot * 1000, 44.6, 1.5, 'unit focusing');
   near(focusState('float', 0.2).rmsTot * 1000, 10.3, 0.5, 'floating');
 });
+
+test('Mie rainbows: the brightest part of the bow approaches the geometric angle as a^(-2/3) (Airy), 100 µm to 1 mm', async () => {
+  const { radiusNodes, dropRadius, antiAngles, sunSmear, ANTI_STEP, rainbowAngle, nWater } = await import('../js/lib/atmo.js');
+  const th = antiAngles(), geom = rainbowAngle(nWater(550));
+  const peak = (a) => {
+    const nr = radiusNodes(a, 0.05, 9).length, A = new Float64Array(th.length);
+    for (let j = 0; j < nr; j++) dropRadius(550, a, 0.05, j, 9, 2).anti.forEach((v, i) => (A[i] += v));
+    const s = sunSmear(A, ANTI_STEP);
+    let k = 0;
+    for (let i = 0; i < th.length; i++) if (th[i] > 30 && th[i] < 47 && s[i] > s[k]) k = i;
+    return th[k];
+  };
+  const d100 = geom - peak(100), d1000 = geom - peak(1000);
+  assert.ok(d100 > 0.6 && d100 < 1.1, `100 µm: ${d100}° inside`);
+  assert.ok(d1000 > 0 && d1000 < 0.3, `1 mm: ${d1000}° inside`);
+  const ratio = d100 / d1000;
+  assert.ok(ratio > 3.5 && ratio < 6.5, `ratio ${ratio}, Airy 10^(2/3) = 4.64`);
+});
