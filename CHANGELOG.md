@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.104.0] - 2026-12-08
+
 ### Added
 
 - **JWST's own prescription, traced off axis** (`#/fieldpsf`): the mirror radii, conics and positions published by McElwain et al. (2023, Table 2), unfolded at the flat fine steering mirror and traced over the field the instruments use, 8.2′ from the axis, with the detector refocused there. Across the 18′ × 9′ field 10–25 nm RMS remain, about what the table's four-digit conics allow. The table's focal lengths come out at 59.55 m (published 59.4 m) and 132.8 m (131.4 m, within the 0.1 mm rounding of the positions), and the field's beam needs 660 mm × 452 mm of the 728 mm × 517 mm tertiary.
@@ -1454,7 +1456,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.103.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.104.0...HEAD
+[1.104.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.103.0...v1.104.0
 [1.103.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.1...v1.103.0
 [1.102.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.0...v1.102.1
 [1.102.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.101.0...v1.102.0
