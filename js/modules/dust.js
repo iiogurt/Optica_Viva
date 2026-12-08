@@ -5,6 +5,7 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot } from '../lib/plot.js';
 import { paint, encode } from '../lib/pixels.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { coneRadius, frontLoss } from '../lib/dust.js';
 import { t, N_ } from '../lib/i18n.js';
 
@@ -51,7 +52,7 @@ export default function mount(root, meta) {
         words(ctl.state, ctl.state.hmm * 1e-3, coneRadius(ctl.state.hmm * 1e-3, ctl.state.N));
         [photo, prof, depth].forEach((x) => x.redraw());
       }, (e) => console.error(e));
-    }, R ? 200 : 0);
+    }, R ? wait('dust', 200) : 0);
   }
 
   function words(st, hm, rc) {

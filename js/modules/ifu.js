@@ -6,6 +6,7 @@ import { plot } from '../lib/plot.js';
 import { paint, paintMap, keyOf, bilinear, encode } from '../lib/pixels.js';
 import { lut } from '../lib/color.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { FOV, NALONG, NLAM, GAP, LINES, C_KMS, resolvingPower } from '../lib/ifu.js';
 import { t, N_ } from '../lib/i18n.js';
 
@@ -65,7 +66,7 @@ export default function mount(root, meta) {
     timer = setTimeout(() => {
       const q = ctl.state;
       job('ifu', { R0: +q.R0, w: +q.w, seeing: q.seeing, incl: q.incl, vmax: q.vmax, fluxHa: 10 ** q.flux * 1e-3, t: q.t, z: Z }).then((r) => { D = { ...r, st: { ...q } }; show(); }, (e) => console.error(e));
-    }, D ? 150 : 0);
+    }, D ? wait('ifu', 150) : 0);
     if (D) show(); else { calc.say(t('Tracing the light through the slicer…')); [sky, det, mFlux, mVel, mSig, specSt].forEach((s) => s.redraw()); }
   }
   const spaxelOf = (st, d) => {

@@ -6,6 +6,7 @@ import { plot } from '../lib/plot.js';
 import { paint, encode } from '../lib/pixels.js';
 import { wavelengthCSS } from '../lib/color.js';
 import { latest } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { LAM, SENS, filterTR, edgeAt, microlensOrders, landing, criticalN, dotDiameter } from '../lib/sensorflare.js';
 import { t, N_ } from '../lib/i18n.js';
 
@@ -65,7 +66,7 @@ export default function mount(root, meta) {
         words(ctl.state, optOf(ctl.state));
         photo.redraw();
       }, (e) => console.error(e));
-    }, R ? 200 : 0);
+    }, R ? wait('sensorFlare', 200) : 0);
   }
 
   function words(st, o) {

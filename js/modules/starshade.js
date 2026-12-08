@@ -2,6 +2,7 @@ import { h, controls, stage, readouts, texNum, fmt } from '../lib/ui.js';
 import { paint, paintMap, keyOf } from '../lib/pixels.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { latest, run } from '../lib/compute.js';
+import { wait } from '../lib/budget.js';
 import { plot, range } from '../lib/plot.js';
 import { lut, wavelengthRGB } from '../lib/color.js';
 import { OCCULTERS, fresnelNumber, iwa, apertureGrid, petalEdges, petalMinLam, rippleSpectrum, RIPPLE, glintSpots, glintImage } from '../lib/starshade.js';
@@ -119,7 +120,7 @@ export default function mount(root, meta) {
       const st = { ...ctl.state }, key = ripKey(st), px = [], py = [];
       for (const f of [0.35, 0.8]) for (let k = 0; k < 4; k++) { const th = ((k + 0.5) * Math.PI) / 2; px.push((f * st.D * Math.cos(th)) / 2); py.push((f * st.D * Math.sin(th)) / 2); }
       ripJob('rippleSens', { o: { a: st.a, b: st.b, n: st.n }, N: st.N, lam: st.lam * 1e-9, z: st.z * 1e3, px, py, periods: ripPeriods }).then((S) => { RS = { key, S }; show(); }, (e) => console.error(e));
-    }, RS ? 150 : 0);
+    }, RS ? wait('rippleSens', 150) : 0);
     rip.redraw();
   }
   // expected added leak of the ripple on the page, over all draws: σ² Σ (cₘ²/2) S(ℓₘ)
@@ -178,7 +179,7 @@ export default function mount(root, meta) {
           show();
         });
       }).catch((e) => console.error(e));
-    }, PR ? 150 : 0);
+    }, PR ? wait('petals', 150) : 0);
   }
   // the brightest leak in the image between the inner working angle and twice the tip radius
   function leak(P) {

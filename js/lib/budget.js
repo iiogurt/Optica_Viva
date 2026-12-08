@@ -16,7 +16,7 @@
 // their own jobs report them with observe(refMs, ms), and k follows the median of the recent
 // ratios, so a throttled or busy machine scales down by itself. ?budget=<k> in the URL fixes k
 // (tests, screenshots).
-import { run } from './compute.js';
+import { run, taskTime, busyFor } from './compute.js';
 
 export const FRAME = 50;    // a draft is worth drawing only if the full job takes longer than this
 export const SETTLE = 300;  // a full render after a pause should take at most about this
@@ -90,6 +90,21 @@ export function passes({ draft, full, max = full, cost: [at, ms], exp = 2, step 
 // The reference cost of a job of size v, from one measured at size `at` (for observe()).
 export const costAt = ([at, ms], v, exp = 2) => ms * (v / at) ** exp;
 export const count = (n, refMs, o = {}) => scale(n, refMs, { target: SETTLE, ...o, exp: 1 });
+
+// Where a page used to wait for a dragged slider to pause (ms) before sending a job of this task,
+// wait(task, ms) gives the delay to use instead: once the task has run here in at most FOLLOW ms,
+// only until its job in flight is likely done, so the picture follows the slider; otherwise ms.
+export const FOLLOW = 100;
+export function wait(task, ms) {
+  const c = taskTime(task);
+  return c === undefined || c > FOLLOW ? ms : busyFor(task);
+}
+
+// debounce(fn, ms) for a function that sends a job of this task: it waits wait(task, ms).
+export function follow(fn, task, ms = 60) {
+  let timer = 0;
+  return (...a) => { clearTimeout(timer); timer = setTimeout(() => fn(...a), wait(task, ms)); };
+}
 
 // A page reports that a job of reference cost refMs took ms here. k follows the median ratio of
 // the last nine reports (a single slow job, e.g. while the browser is busy, does not move it).

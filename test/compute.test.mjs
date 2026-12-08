@@ -99,3 +99,18 @@ test('parallel: jobs go to the least busy worker, starting workers only as neede
     FakeWorker.all = []; const C2 = await load(); C2.parallel('waveInit', [{}]); assert.equal(FakeWorker.all.length, 1);
   } finally { Object.defineProperty(globalThis, 'navigator', nav); delete globalThis.Worker; }
 });
+
+test('busyFor: the time left on the jobs of a task in flight, from its last measured duration', async () => {
+  globalThis.Worker = FakeWorker; FakeWorker.all = [];
+  try {
+    const C = await load();
+    assert.equal(C.busyFor('waveInit'), 0);
+    const a = C.run('waveInit', SIM), w = FakeWorker.all[0];
+    w.onmessage({ data: { id: w.posted[0].id, result: 1, ms: 80 } }); await a;
+    assert.equal(C.taskTime('waveInit'), 80);
+    C.run('waveInit', SIM); C.run('waveInit', SIM);
+    const left = C.busyFor('waveInit');
+    assert.ok(left > 150 && left <= 160, `${left}`); // two jobs of 80 ms just sent
+    assert.equal(C.busyFor('psfLab'), 0);
+  } finally { delete globalThis.Worker; }
+});

@@ -1,10 +1,11 @@
 // Radial-velocity precision: the photon-noise limit of a stellar spectrum, and which planets it reveals.
-import { h, controls, stage, readouts, fmt, texNum, debounce } from '../lib/ui.js';
+import { h, controls, stage, readouts, fmt, texNum } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { plot } from '../lib/plot.js';
 import { paint, encode } from '../lib/pixels.js';
 import { wavelengthRGB } from '../lib/color.js';
 import { latest } from '../lib/compute.js';
+import { follow } from '../lib/budget.js';
 import { makeRng } from '../lib/random.js';
 import { C, PLANETS, semiAmplitude, observe } from '../lib/rv.js';
 import { t, N_ } from '../lib/i18n.js';
@@ -48,13 +49,13 @@ export default function mount(root, meta) {
   const job = latest('rv'), mcJob = latest('rvmc');
   let S = null, rows = null, mc = [], mcKey = '', alive = true;
   const specOf = (st) => ({ type: st.type, R: Math.round(st.R), vsini: Math.round(st.vsini * 1000) });
-  const request = debounce(() => {
+  const request = follow(() => {
     const spec = specOf(ctl.state), key = JSON.stringify(spec);
     job('rv', spec).then((r) => {
       S = { ...r, key }; rows = echelleRows(r); refresh(); pic.redraw(); zoom.redraw();
       if (mcKey !== key) { mcKey = key; mc = []; runMC(spec, key); }
     }, () => {});
-  }, 80);
+  }, 'rv', 80);
   function runMC(spec, key) {
     if (!alive || mcKey !== key || mc.length >= MC_MAX) return;
     mcJob('rvMC', { spec, trials: MC_BATCH, seed: 100 + mc.length }).then((e) => {

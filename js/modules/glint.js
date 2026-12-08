@@ -1,10 +1,11 @@
 // Phase angle and sun glint: how bright a lit sphere looks as the Sun moves round it, and the Sun's
 // mirror image on a wind-roughened sea seen from orbit.
-import { h, controls, stage, readouts, fmt, texNum, debounce } from '../lib/ui.js';
+import { h, controls, stage, readouts, fmt, texNum } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { plot } from '../lib/plot.js';
 import { paint, encode } from '../lib/pixels.js';
 import { latest } from '../lib/compute.js';
+import { follow } from '../lib/budget.js';
 import { RAD, WATER_DIFFUSE, slopeVar, lambertPhase, lsPhase, moonPhase, moonMag, fresnel, glint, reflectance, principalPlane } from '../lib/glint.js';
 import { t, N_ } from '../lib/i18n.js';
 
@@ -37,7 +38,7 @@ export default function mount(root, meta) {
 
   const job = latest('glint');
   let P = null, lastU = NaN;
-  const request = debounce(() => { const U = ctl.state.U; job('glint', { U }).then((r) => { P = r; lastU = U; words(); phase.redraw(); }, () => {}); }, 80);
+  const request = follow(() => { const U = ctl.state.U; job('glint', { U }).then((r) => { P = r; lastU = U; words(); phase.redraw(); }, () => {}); }, 'glint', 80);
   function update() { pic.redraw(); pp.redraw(); phase.redraw(); words(); if (ctl.state.U !== lastU) request(); }
   const curveAt = (c, d) => { if (!c) return NaN; const i = Math.min(c.length - 2, Math.floor(d / (c[1][0] - c[0][0]))), f = (d - c[i][0]) / (c[1][0] - c[0][0]); return c[i][1] * (1 - f) + c[i + 1][1] * f; };
 

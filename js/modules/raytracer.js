@@ -7,6 +7,7 @@ import { openGlassMap } from '../lib/glassmap.js';
 import { wavelengthCSS } from '../lib/color.js';
 import { plot, range } from '../lib/plot.js';
 import { latest } from '../lib/compute.js';
+import { follow } from '../lib/budget.js';
 import { mtfDiffraction } from '../lib/pupil.js';
 import { lut } from '../lib/color.js';
 import { paintMap, toe, keyOf } from '../lib/pixels.js';
@@ -472,11 +473,11 @@ export default function mount(root, meta) {
   // MTF across the field (worker): 7 field positions × traced pupil → PSF → OTF
   const mtfJob = latest('lensMTF');
   let mtfData = null;
-  const computeMTF = debounce(() => {
+  const computeMTF = follow(() => {
     const m = model; if (!m) return;
     mtfJob('lensMTF', { lens: { ...m.lens, field: m.base.field }, sd: m.sd, zImg: m.zImg, N: Math.abs(m.pd.efl) / m.lens.epd, efl: Math.abs(m.pd.efl), freqs: [10, 30], fields: 7 })
       .then((r) => { mtfData = r; mtfSt.redraw(); }).catch(console.error);
-  }, 250);
+  }, 'lensMTF', 250);
   function drawMTFField(ctx, w, hh) {
     if (!mtfData || !model) { ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '12px Inter, sans-serif'; ctx.fillText(t('computing MTF across the field…'), 20, 30); return; }
     const rows = mtfData.rows, hmax = Math.max(1, ...rows.map((r) => r.h));
@@ -509,11 +510,11 @@ export default function mount(root, meta) {
   }, 150);
 
   const psfJob = latest('lensPSF');
-  const computePSF = debounce(() => {
+  const computePSF = follow(() => {
     const m = model; if (!m) return;
     psfJob('lensPSF', { lens: m.lens, sd: m.sd, theta: m.theta, zImg: m.zImg, N: Math.abs(m.pd.efl) / m.lens.epd })
       .then((r) => { psfData = r; psfStage.redraw(); }).catch(console.error);
-  }, 120);
+  }, 'lensPSF', 120);
 
   const infer = lut('inferno'), div = lut('diverging');
   function drawPSF(ctx, w, hh, st) {
