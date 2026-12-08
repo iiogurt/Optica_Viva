@@ -1103,7 +1103,7 @@ The **CCD equation for stacks**: a faint galaxy behind a sky set by the **Bortle
 **Field-dependent PSF** · `#/fieldpsf`<br>
 <img src="docs/screenshots/fieldpsf.webp" alt="A 5 by 5 mosaic of PSFs across the field of a Ritchey–Chrétien telescope, a map of RMS wavefront error with astigmatic nodes, and RMS vs field for three designs" width="70%">
 
-**Seidel sums traced mirror by mirror** for Cassegrain, **Ritchey–Chrétien** and Dall–Kirkham telescopes, with FFT PSFs on a 5 × 5 grid across the field. A decentred or tilted secondary shows **nodal aberration theory** at work: field-constant coma and binodal astigmatism. The despace and conic-error sliders reproduce **Hubble's 1990 spherical aberration** (K₁ = −1.0139). Below, **real rays** traced through Hubble's mirrors or a **three-mirror anastigmat** with JWST's first-order layout give a **full-field display**: Zernike astigmatism and coma at 11 × 11 field points, the traced zeros of the astigmatism beside the nodes of the theory, and the Zernike terms against field angle, where the anastigmat's fifth-order coma and astigmatism grow as H³ and H⁴.
+**Seidel sums traced mirror by mirror** for Cassegrain, **Ritchey–Chrétien** and Dall–Kirkham telescopes, with FFT PSFs on a 5 × 5 grid across the field. A decentred or tilted secondary shows **nodal aberration theory** at work: field-constant coma and binodal astigmatism. The despace and conic-error sliders reproduce **Hubble's 1990 spherical aberration** (K₁ = −1.0139). Below, **real rays** traced through Hubble's mirrors, a **three-mirror anastigmat** with JWST's first-order layout or **JWST's own published prescription** give a **full-field display**: Zernike astigmatism and coma at 11 × 11 field points, the traced zeros of the astigmatism beside the nodes of the theory, and the Zernike terms against field angle, where the anastigmat's fifth-order coma and astigmatism grow as H³ and H⁴. JWST is traced over the field its instruments use, 8.2′ off the axis, with the central obstruction left out of the fit, and **PSFs are computed from the traced wavefronts** on each telescope's real pupil (JWST's 18 segments and struts).
 
 </td>
 </tr>
@@ -1354,7 +1354,7 @@ Optica_Viva/
 │   │   ├── irphoto.js         Infrared and ultraviolet photography: spectra, filters, camera signal, achromat focus, the scene
 │   │   ├── halation.js        Halation in the film base and diffusion filters: kernels, night street, FFT convolution
 │   │   ├── fieldpsf.js        Two-mirror telescopes: Seidel sums through mirrors, RC/DK conics, nodal aberrations, PSFs across the field
-│   │   ├── fieldtrace.js      Real-ray field maps: Zernike fits through sixth order across the field of Hubble and a three-mirror anastigmat
+│   │   ├── fieldtrace.js      Real-ray field maps: Zernike fits through sixth order across the field of Hubble, a three-mirror anastigmat and JWST (off axis); PSFs from the traced wavefronts
 │   │   ├── earthobs.js        Earth observation: GSD, push-broom and TDI, Q, MTF, rendered ground
 │   │   ├── flattener.js       Field flatteners: a lens near the image cancelling the Petzval sum of the Hubble RC layout; best flat focus, spots, field curves
 │   │   ├── tir.js             Total internal reflection: complex Fresnel amplitudes, TIR phases, frustrated TIR (Airy sum), Porro-prism pupils
@@ -1609,6 +1609,9 @@ The numerical core was checked against published or analytically known values. E
 | Decentred RC secondary | coma constant over the field; two astigmatic nodes | Thompson (2005) |
 | Real rays through Hubble's mirrors against third order: astigmatism at 0.02°, coma of a secondary moved 100 µm or tilted 30″, spherical aberration of the 1990 primary | Zernike coefficients within 3 % (the traced prescription and the first-order model differ by about 1 %); astigmatism zeros on the nodal-theory nodes to 0.01′ | Seidel sums; Thompson (2005) |
 | Three-mirror anastigmat (Korsch, JWST layout), real rays | coma ∝ H³, astigmatism ∝ H⁴ (no third-order terms); halving the aperture divides secondary astigmatism by 16 and secondary coma by 32 | fifth-order wavefront expansion; Korsch (1977) |
+| JWST's published prescription (McElwain et al. 2023, Table 2): primary–secondary and telescope focal lengths, focal ratio | 59.55 m; 132.8 m, f/20.1 (the table's 0.1 mm positions: 0.12 mm of secondary spacing gives 131.4 m) | 59.4 m; 131.4 m, f/20 |
+| JWST, real rays over the 18′ × 9′ field centred 8.2′ off the axis: beam footprint on the tertiary; wavefront after refocusing on the curved focal surface | 660 mm × 452 mm; 10–25 nm RMS, astigmatism and coma below 25 nm | tertiary 728 mm × 517 mm; an anastigmat (Korsch 1972) |
+| Zernike fit over an annulus (ε = 0.33); PSF from 50 nm RMS of astigmatism at 2 µm | astigmatism and coma as over the full pupil (2 %); Strehl within 0.01 of Maréchal | pure polynomials are fitted exactly; exp(−σ²k²) |
 | FFT Strehl vs Maréchal at Strehl ≈ 0.8 | within 3 % | exp(−σ²) |
 | Hypergaussian starshade, a = b = 12.5 m, n = 6, 80 000 km | < 10⁻⁹ within 2 m of the axis at 400–700 nm | Cash (2006) |
 | Real petals: edge integral against the Bessel series of the petal terms (8 petals, up to 6 m off the axis) | agree to 10⁻¹² in field; on the axis and in azimuthal mean equal to the radial model | Fourier series of the petals in angle; Cady (2012) |

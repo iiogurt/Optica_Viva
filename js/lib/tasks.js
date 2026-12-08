@@ -39,7 +39,7 @@ import { tiltMaps } from './shimmer.js';
 import { sceneMap, convolveBand, psfKernel, SW, SH } from './spectral.js';
 import { shadowLab, petalOutline, petalFieldGrid, petalImage, rippleSensitivity, optimisedLab } from './starshade.js';
 import { fieldPSFs } from './fieldpsf.js';
-import { fieldMap } from './fieldtrace.js';
+import { fieldMap, tracedPSFs } from './fieldtrace.js';
 import { sweep as pinholeSweep, photograph as pinholePhoto } from './pinhole.js';
 import { beamLab } from './gaussbeam.js';
 import { lgsLab } from './lgs.js';
@@ -637,6 +637,12 @@ function fieldMapTask(p) {
   return { result: r, transfer: [r.z.buffer, r.rms.buffer, r.curve.x.buffer, r.curve.z.buffer, r.curve.rms.buffer] };
 }
 
+// PSFs from traced wavefronts on a telescope's real pupil (see js/lib/fieldtrace.js).
+function tracedPSFTask(p) {
+  const pts = tracedPSFs(p);
+  return { result: pts, transfer: pts.map((q) => q.I.buffer) };
+}
+
 // Lighting: the head-sized sphere and the wall lit by a round area light (see js/lib/lighting.js).
 function lighting(p) {
   const r = renderScene({ ...p, light: makeLight(p.dist, p.az, p.el, p.size) });
@@ -826,4 +832,4 @@ function trailsTask(p) {
   return { result, transfer: [outs.mean.buffer, outs.median.buffer, outs.clip.buffer] };
 }
 
-export const TASKS = { probe: () => ({ result: { ms: speedProbe() } }), speckleLooks: speckleLooksTask, speckleIncoh: speckleIncohTask, lfRender: lfRenderTask, mlEval: mlEvalTask, mlMap: mlMapTask, nightsky: nightskyTask, glint: glintTask, startracker: startrackerTask, lasercom: lasercomTask, rv: rvTask, rvMC: rvMCTask, ligo: ligoTask, trails: trailsTask, corrections: correctionsTask, sky: skyTask, halation: halationTask, caustics: causticsTask, ifu: ifuTask, relIllum: relIllumTask, mirage: mirageTask, portraitShot: portraitShotTask, benchRays, bhRows, waveInit, waveStep, haloRays, dropMie, dropRadius: dropRadiusTask, psfLab, zernikeLab, otfCurves, coronagraph, segPhasing, lensPSF, lensMTF, optimiseLens, tolerance, flareGhosts, flareScene3d, bokehTraced, bokehScene3d, defocusPSF, polarLake, macroRuler, aoLoop, pyramid, panorama, hdr, shake, eye, film, aperture, lucky, starshade, petals, petalImage: petalImageTask, rippleSens, occulterLP, pinholeSweep: pinholeSweepTask, pinholePhoto: pinholePhotoTask, gaussBeam: gaussBeamTask, lgs: lgsTask, talbot: talbotTask, sensorFlare: sensorFlareTask, greenFlash: (p) => ({ result: greenFlashLab(p) }), dust: (p) => ({ result: dustLab(p) }), scatter: (p) => ({ result: scatterLab(p) }), flattener: (p) => ({ result: flattenerLab(p) }), emccd: (p) => ({ result: emccdSim(p) }), jitter: (p) => ({ result: jitterLab(p) }), polab: (p) => ({ result: polabLab(p) }), floating: (p) => ({ result: floatingLab(p) }), fieldPSF, fieldMap: fieldMapTask, lighting, autofocus, tiltScene: tiltSceneTask, blurLevels, tiltStore, tiltBlend: tiltBlendTask, shiftRows: shiftTask, dofGround, diskBlur: diskBlurTask, projectionRows: projectionTask, lensRows: lensRowsTask, lensSide, perspectiveRows: perspectiveTask, seeingReset, seeingStep, shimmerMaps, camBokeh, spectralBand };
+export const TASKS = { probe: () => ({ result: { ms: speedProbe() } }), speckleLooks: speckleLooksTask, speckleIncoh: speckleIncohTask, lfRender: lfRenderTask, mlEval: mlEvalTask, mlMap: mlMapTask, nightsky: nightskyTask, glint: glintTask, startracker: startrackerTask, lasercom: lasercomTask, rv: rvTask, rvMC: rvMCTask, ligo: ligoTask, trails: trailsTask, corrections: correctionsTask, sky: skyTask, halation: halationTask, caustics: causticsTask, ifu: ifuTask, relIllum: relIllumTask, mirage: mirageTask, portraitShot: portraitShotTask, benchRays, bhRows, waveInit, waveStep, haloRays, dropMie, dropRadius: dropRadiusTask, psfLab, zernikeLab, otfCurves, coronagraph, segPhasing, lensPSF, lensMTF, optimiseLens, tolerance, flareGhosts, flareScene3d, bokehTraced, bokehScene3d, defocusPSF, polarLake, macroRuler, aoLoop, pyramid, panorama, hdr, shake, eye, film, aperture, lucky, starshade, petals, petalImage: petalImageTask, rippleSens, occulterLP, pinholeSweep: pinholeSweepTask, pinholePhoto: pinholePhotoTask, gaussBeam: gaussBeamTask, lgs: lgsTask, talbot: talbotTask, sensorFlare: sensorFlareTask, greenFlash: (p) => ({ result: greenFlashLab(p) }), dust: (p) => ({ result: dustLab(p) }), scatter: (p) => ({ result: scatterLab(p) }), flattener: (p) => ({ result: flattenerLab(p) }), emccd: (p) => ({ result: emccdSim(p) }), jitter: (p) => ({ result: jitterLab(p) }), polab: (p) => ({ result: polabLab(p) }), floating: (p) => ({ result: floatingLab(p) }), fieldPSF, fieldMap: fieldMapTask, tracedPSF: tracedPSFTask, lighting, autofocus, tiltScene: tiltSceneTask, blurLevels, tiltStore, tiltBlend: tiltBlendTask, shiftRows: shiftTask, dofGround, diskBlur: diskBlurTask, projectionRows: projectionTask, lensRows: lensRowsTask, lensSide, perspectiveRows: perspectiveTask, seeingReset, seeingStep, shimmerMaps, camBokeh, spectralBand };

@@ -6,7 +6,7 @@ import { wait } from '../lib/budget.js';
 import { plot } from '../lib/plot.js';
 import { lut } from '../lib/color.js';
 import { twoMirror, conics, seidelTwoMirror, fieldPoly, rmsPoly, astigNodes, sum, THREF } from '../lib/fieldpsf.js';
-import { J, cellH, astigOf, comaOf } from '../lib/fieldtrace.js';
+import { J, astigOf, comaOf } from '../lib/fieldtrace.js';
 import { t, N_ } from '../lib/i18n.js';
 
 const INF = lut('inferno'), VIR = lut('viridis');
@@ -16,14 +16,24 @@ const TELS = {
 };
 const FORMS = { cassegrain: N_('Classical Cassegrain'), rc: 'Ritchey–Chrétien', dk: 'Dall–Kirkham' };
 const ARCMIN = Math.PI / 180 / 60;
+// Traced telescopes: the obstruction left out of the wavefront fit, the pupil the PSFs are computed
+// on (rFit: the fit circle's radius in the aperture's units) and, for JWST, the off-axis field the
+// instruments use (centre in degrees; NIRCam's detectors are centred at V3 ≈ −493″) with the
+// detector refocused there.
+const TRACED = {
+  hubble: { eps: 0.33, aperture: { type: 'circle', obstruction: 0.33, spiders: 4, spiderWidth: 0.012, rotation: 45 }, rFit: 1 },
+  tma: { eps: 0.11, aperture: { type: 'circle', obstruction: 0.11 }, rFit: 1 },
+  jwst: { eps: 0.11, aperture: { type: 'jwst' }, rFit: 3.3, centre: [0, -8.2 / 60], refocus: true },
+};
+const PSFCELLS = [0, 5, 10]; // rows and columns of the 11 × 11 map whose PSFs are computed
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['space'] }));
   root.append(idea(String.raw`<p>A telescope is sharpest in the middle of its view. Away from the centre, stars gradually turn into small comets, crosses or blobs, because mirrors that are perfect on the axis cannot also be perfect at an angle. Designers choose mirror shapes that keep the sharp area as large as possible.</p>
 <p>The mirrors must also stay in place to within a few thousandths of a millimetre. Shift the small secondary mirror slightly and the sharpest spot moves away from the centre, or splits in two. Hubble's famous flaw was a main mirror polished to a very slightly wrong shape.</p>`, [
     "Compare <strong>Classical Cassegrain</strong> and <strong>Ritchey–Chrétien</strong>: the RC keeps stars round much farther from the centre.",
-    "Set the <strong>Secondary decentre</strong> to 100 µm: the best-corrected point moves off centre and the astigmatism splits around two points.",
     "Press the <strong>Hubble 1990</strong> button: every star in the field is blurred by the primary mirror's wrong shape.",
+    "Choose <strong>JWST</strong> as the traced telescope and predict: will its stars, 8 arcminutes from the axis, be as sharp as on the axis? Check the Strehl numbers under the traced PSFs.",
   ]));
 
   const ctl = controls({
@@ -38,7 +48,7 @@ export default function mount(root, meta) {
     dx: { type: 'range', label: 'Secondary decentre', min: -200, max: 200, step: 2, value: 0, unit: 'µm' },
     tx: { type: 'range', label: 'Secondary tilt', min: -60, max: 60, step: 1, value: 0, unit: '″' },
     hr: { type: 'heading', label: 'Real rays' },
-    sys: { type: 'select', label: 'Traced telescope', value: 'hubble', options: [['hubble', 'Hubble (as designed)'], ['tma', 'Three-mirror anastigmat (JWST layout)']], hint: 'The same field and errors, traced exactly through the mirrors' },
+    sys: { type: 'select', label: 'Traced telescope', value: 'hubble', options: [['hubble', 'Hubble (as designed)'], ['tma', 'Three-mirror anastigmat (JWST layout)'], ['jwst', 'JWST (published prescription, off-axis field)']], hint: 'The same field and errors, traced exactly through the mirrors' },
   }, () => update());
   const hubble = h('button.btn', { type: 'button', onclick: () => { ctl.set.tel('hubble'); ctl.set.form('rc'); ctl.set.dK(-0.0116); ctl.set.dz(0); ctl.set.dx(0); ctl.set.tx(0); update(); } }, t('Hubble in 1990: K₁ = −1.0139'));
   const ro = h('div'), ro2 = h('div');
@@ -50,10 +60,12 @@ export default function mount(root, meta) {
   const ffd = stage({ aspect: 1, label: 'Full-field display from real rays', draw: drawFFD, minH: 260 });
   const terms = stage({ aspect: 1, label: '', draw: drawTerms, cls: 'plain', minH: 260 });
   const note2 = h('p.note', {}, t('Tracing rays across the field…'));
-  root.append(lab([h('div.grid-2', {}, mosaic.el, map.el), note, h('div.card', { style: { padding: '6px' } }, curve.el), h('div.grid-2', {}, ffd.el, h('div.card', { style: { padding: '6px' } }, terms.el)), note2], [h('div.card', {}, ctl.el, h('div', { style: { marginTop: '8px' } }, hubble)), h('div.card', {}, ro, ro2), calc.el]));
+  const tpsf = stage({ aspect: 1, label: 'PSFs from the traced wavefronts, with Strehl', draw: drawTraced, minH: 260 });
+  const note3 = h('p.note', {});
+  root.append(lab([h('div.grid-2', {}, mosaic.el, map.el), note, h('div.card', { style: { padding: '6px' } }, curve.el), h('div.grid-2', {}, ffd.el, h('div.card', { style: { padding: '6px' } }, terms.el)), note2, h('div.grid-2', {}, tpsf.el, h('div', {}, note3))], [h('div.card', {}, ctl.el, h('div', { style: { marginTop: '8px' } }, hubble)), h('div.card', {}, ro, ro2), calc.el]));
 
-  const job = latest('fieldPSF'), traceJob = latest('fieldMap');
-  let R = null, S = null, F = null, timer = 0;
+  const job = latest('fieldPSF'), traceJob = latest('fieldMap'), psfJob = latest('tracedPSF');
+  let R = null, S = null, F = null, T2 = null, timer = 0, psfKey = '';
   // real rays: the slowest part of the page, so only where a dragged slider pauses
   let lastKey = '';
   function traceMap() {
@@ -64,12 +76,38 @@ export default function mount(root, meta) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       const q = ctl.state, err = { dK: q.dK, dz: q.dz * 1e-6, dx: q.dx * 1e-6, tx: q.tx / 206265 };
-      traceJob('fieldMap', { id: q.sys, err, field: q.field / 60, G: 11, nc: 24, curved: q.curved, n: 20 }).then((r) => {
+      const X = TRACED[q.sys];
+      traceJob('fieldMap', { id: q.sys, err, field: q.field / 60, centre: X.centre, refocus: X.refocus, eps: X.eps, G: 11, nc: 24, curved: q.curved, n: 20 }).then((r) => {
         F = { ...r, st: { ...q } };
         showTraced();
       }, (e) => console.error(e));
     }, F ? wait('fieldMap', 150) : 0);
-    if (F && F.st.sys !== st.sys) { F = null; ffd.redraw(); terms.redraw(); }
+    if (F && F.st.sys !== st.sys) { F = null; T2 = null; psfKey = ''; ffd.redraw(); terms.redraw(); tpsf.redraw(); }
+  }
+  // PSFs at the corners and the centre of the traced map, at the page's wavelength
+  function tracedPSF() {
+    if (!F) return;
+    const lam = ctl.state.lam, key = `${keyOf(F)}|${lam}`;
+    if (key === psfKey) return;
+    psfKey = key;
+    const X = TRACED[F.st.sys], zs = PSFCELLS.flatMap((j) => PSFCELLS.map((i) => F.z.slice((j * F.G + i) * J, (j * F.G + i + 1) * J)));
+    psfJob('tracedPSF', { zs, aperture: X.aperture, rFit: X.rFit, lam, n: 128, Dpx: 48, crop: 64 }).then((pts) => {
+      T2 = { pts, F, lam };
+      const alias = Math.max(...pts.map((p) => p.grad)) > 0.5;
+      note3.textContent = t('Corners and centre of the traced map: the wavefronts are rebuilt from their 28 Zernike terms on the telescope’s real pupil, at {lam} nm. Each stamp spans {s} λ/D.', { lam, s: (64 * 48 / 128).toFixed(0) }) + (alias ? ' ' + t('Some wavefronts are too steep to sample even at 96 pupil pixels (over half a wave per pixel): those PSFs are only indicative.') : '');
+      tpsf.redraw();
+    }, (e) => console.error(e));
+  }
+  function drawTraced(ctx, w, hh) {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, hh);
+    if (!T2) return;
+    const g = PSFCELLS.length, C = T2.pts[0].C, sz = Math.min(w, hh) - 4, x0 = (w - sz) / 2, y0 = (hh - sz) / 2, cs = sz / g;
+    T2.pts.forEach((p, k) => paintMap(tpsf, { x: x0 + (k % g) * cs, y: y0 + Math.floor(k / g) * cs, w: cs, h: cs },
+      { a: p.I, w: C, h: C, lut: INF, pre: (v) => Math.log10(Math.max(v, 1e-6)), value: (v) => toe(1 + v / 4) }, keyOf(T2), k));
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    for (let k = 1; k < g; k++) { ctx.beginPath(); ctx.moveTo(x0 + k * cs, y0); ctx.lineTo(x0 + k * cs, y0 + sz); ctx.moveTo(x0, y0 + k * cs); ctx.lineTo(x0 + sz, y0 + k * cs); ctx.stroke(); }
+    ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    T2.pts.forEach((p, k) => ctx.fillText(p.strehl.toFixed(2), x0 + (k % g) * cs + 4, y0 + Math.floor(k / g) * cs + cs - 5));
   }
   function model(st) {
     const T = TELS[st.tel], t = twoMirror(T), c = conics(t, st.form), K1 = c.K1 + st.dK, sd = seidelTwoMirror(t, K1, c.K2, st.dz * 1e-6);
@@ -195,9 +233,10 @@ export default function mount(root, meta) {
       ['Real rays: growth of astigmatism, coma (n in Hⁿ)', `${growth((k) => amp(k, 4, 5))}, ${growth((k) => amp(k, 6, 7))}`],
       ['Real rays: zeros of the astigmatism', zeroText],
     ]));
-    note2.textContent = t('{n} × {n} field points traced with {r} rays each; Zernike fit through sixth order over the full circular pupil (no central obstruction). Detector: {d}.', { n: F.G, r: F.rays, d: st.curved ? t('on the aligned design’s focal surface') : t('flat, at the nominal focus') })
-      + (st.sys === 'tma' ? ' ' + t('The three-mirror anastigmat is a Korsch design with JWST’s first-order layout, made for this page, centred and unfolded: not JWST’s own prescription or measured field dependence.') : '');
-    ffd.redraw(); terms.redraw();
+    note2.textContent = t('{n} × {n} field points traced with {r} rays each; Zernike fit through sixth order over the pupil without its central obstruction (ε = {e}). Detector: {d}.', { n: F.G, r: F.rays, e: TRACED[st.sys].eps, d: st.curved ? t('on the aligned design’s focal surface') : t('flat, at the nominal focus') })
+      + (st.sys === 'tma' ? ' ' + t('The three-mirror anastigmat is a Korsch design with JWST’s first-order layout, made for this page, centred and unfolded: not JWST’s own prescription or measured field dependence.') : '')
+      + (st.sys === 'jwst' ? ' ' + t('JWST as published (McElwain et al. 2023), unfolded at its flat steering mirror. The map is centred on the instruments’ field, {c}′ from the axis, and the detector is refocused there, as the secondary mirror is in flight. The conics are published to four digits, which alone can leave about 10 nm of spherical aberration.', { c: Math.hypot(...F.centre) * 60 }) : '');
+    ffd.redraw(); terms.redraw(); tracedPSF();
   }
   function drawFFD(ctx, w, hh) {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, hh);
@@ -224,7 +263,7 @@ export default function mount(root, meta) {
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Lc * Math.cos(pc), cy - Lc * Math.sin(pc)); ctx.stroke();
       ctx.fillStyle = '#6ad7ff'; ctx.beginPath(); ctx.arc(cx, cy, 1.6, 0, 2 * Math.PI); ctx.fill();
     }
-    const P = (H) => [x0 + sz / 2 + (H[0] / half) * (sz / 2), y0 + sz / 2 - (H[1] / half) * (sz / 2)];
+    const P = (H) => [x0 + sz / 2 + ((H[0] - F.centre[0]) / half) * (sz / 2), y0 + sz / 2 - ((H[1] - F.centre[1]) / half) * (sz / 2)];
     const inside = ([px, py]) => px > x0 - 4 && px < x0 + sz + 4 && py > y0 - 4 && py < y0 + sz + 4;
     if (F.zeros.r2 > 0.9) {
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
@@ -259,9 +298,10 @@ export default function mount(root, meta) {
       return { data, color, width: width || 1.4, label };
     });
     const ymax = 10 ** Math.ceil(Math.log10(Math.max(top, 1e-3))), lam = ctl.state.lam;
+    const rc = Math.hypot(...F.centre) * 60, edges = rc ? [rc - F.st.field, rc + F.st.field].filter((x) => x > 0) : [F.st.field];
     plot(ctx, w, hh, {
-      title: 'Zernike terms along the field (+x), real rays', x: { min: xs[0], max: xs[nc - 1], log: true, label: 'field angle (arcmin)' }, y: { min: ymax * 1e-5, max: ymax, log: true, label: 'amplitude (nm)' },
-      series, hlines: lam / 14 < ymax ? [{ y: lam / 14, color: 'rgba(120,230,160,0.6)' }] : [], vlines: [{ x: F.st.field, color: 'rgba(255,255,255,0.25)' }], legend: true,
+      title: rc ? N_('Zernike terms from the axis outwards, real rays') : N_('Zernike terms along the field (+x), real rays'), x: { min: xs[0], max: xs[nc - 1], log: true, label: 'field angle (arcmin)' }, y: { min: ymax * 1e-5, max: ymax, log: true, label: 'amplitude (nm)' },
+      series, hlines: lam / 14 < ymax ? [{ y: lam / 14, color: 'rgba(120,230,160,0.6)' }] : [], vlines: edges.map((x) => ({ x, color: 'rgba(255,255,255,0.25)' })), legend: true,
     });
   }
 
@@ -285,9 +325,13 @@ export default function mount(root, meta) {
 <p>Hubble's primary was polished to \(K_1 = -1.0139\) instead of \(-1.0023\): 2.2 µm too flat at the edge. Doubled on reflection, this gives \(W_{040}\approx 4.5\) µm, about 0.3 µm RMS at best focus, and the core of the PSF lost most of its light. Press the button and refocus with the despace slider (best focus is near +190 µm, where defocus balances \(W_{040}\)): the Strehl never recovers. COSTAR and WFPC2 corrected it in 1993 with optics that had the opposite spherical aberration.</p>
 <h3>Real rays and the three-mirror anastigmat</h3>
 <p>The lower panels do not use the expansion. At each of 11 × 11 field points, 316 rays are aimed through a grid on the primary mirror (the aperture stop) and traced exactly through the conic mirrors. Their optical paths are compared with the reference sphere centred where the chief ray meets the detector, and a least-squares fit of the 28 Zernike polynomials through sixth radial order gives defocus \(Z_4\), astigmatism \(Z_5, Z_6\), coma \(Z_7, Z_8\) and the higher terms. In the full-field display each white line has the length of the astigmatism and lies along its axis, at half the angle of \(Z_6 + iZ_5\); each cyan arrow shows the coma \(Z_8 + iZ_7\). For Hubble the traced coefficients agree with the third-order values above to about 1 %, and a quadratic fitted to the traced astigmatism has its zeros on the nodes of nodal aberration theory.</p>
-<p>A three-mirror anastigmat (Korsch 1977) uses its third mirror to make \(S_I = S_{II} = S_{III} = 0\), and radii with \(1/R_1 - 1/R_2 + 1/R_3 = 0\) flatten its field. What remains is of fifth order: terms of total degree six in field and aperture, such as elliptical coma \(W_{331}H^3\rho^3\cos\theta\) and \(W_{422}H^4\rho^2\cos^2\theta\). The traced coma therefore grows as \(H^3\) rather than \(H\), and the astigmatism about as \(H^4\) rather than \(H^2\), so the sharp field is much wider. The design here is centred and unfolded. JWST and Roman use their mirrors off axis and fold the beam, and STPSF interpolates measured and modelled Zernike maps across each of their instruments.</p>
+<p>A three-mirror anastigmat (Korsch 1977) uses its third mirror to make \(S_I = S_{II} = S_{III} = 0\), and radii with \(1/R_1 - 1/R_2 + 1/R_3 = 0\) flatten its field. What remains is of fifth order: terms of total degree six in field and aperture, such as elliptical coma \(W_{331}H^3\rho^3\cos\theta\) and \(W_{422}H^4\rho^2\cos^2\theta\). The traced coma therefore grows as \(H^3\) rather than \(H\), and the astigmatism about as \(H^4\) rather than \(H^2\), so the sharp field is much wider. That design is centred and made for this page.</p>
+<h3>JWST's own prescription, used off axis</h3>
+<p>The third traced telescope is JWST as published: the radii, conics and vertex positions of its primary, secondary and tertiary mirrors and its flat fine steering mirror (McElwain et al. 2023, Table 2). A flat mirror only folds the beam, so the trace unfolds it there without changing any wavefront. The mirrors are coaxial, but the instruments look \(8.2'\) off the axis: NIRCam's detectors are centred near \(V_3 = -493''\) on the sky. The intermediate image lies close to the tertiary, so on the axis the beam fills only a 121 mm circle there, while the 18′ × 9′ science field lands on one side of the mirror in a patch 660 mm × 452 mm, inside the tertiary's 728 mm × 517 mm.</p>
+<p>Two checks come from the table itself. The primary and secondary together have a focal length of 59.55 m against the published 59.4 m. With the tertiary the paraxial focal length is 132.8 m and the focal ratio f/20.1, against the published 131.4 m and f/20. The table gives positions to 0.1 mm, and the three-mirror focal length changes by 8.5 % per millimetre of secondary spacing: moving the secondary 0.12 mm farther out gives 131.4 m. The rounding matters for the wavefront too: a primary conic one step of 5 × 10⁻⁵ away changes spherical aberration by 26 nm, so the 10–25 nm left across the field are as much the table's precision as the design's residual. Field curvature is not removed (\(1/R_1 - 1/R_2 + 1/R_3 \neq 0\)); the instruments' pick-off mirrors sit on the curved focal surface, which the detector toggle imitates, and the detector is refocused at the field centre, as the secondary mirror is focused in flight. STPSF (WebbPSF) does not trace the design: it interpolates measured and modelled Zernike maps across each instrument, which include polishing and alignment errors this page leaves out.</p>
+<p>The PSF stamps beside the map use these traced wavefronts, rebuilt from their 28 terms on the real pupil: JWST's 18 hexagonal segments, its secondary obstruction and three struts; Hubble's obstruction and four spiders; a plain annulus for the Korsch design.</p>
 <h3>Approximations</h3>
-<p>The upper panels are third order only. The real-ray panels include every order, but fit 28 Zernike terms over the full circular pupil (the central obstruction is ignored there). The detector is flat at the nominal focus, or follows the aligned design's focal surface, fitted as \(c_1H^2 + c_2H^4 + c_3H^6\). Manufacturing errors of the surfaces are left out. Monochromatic scalar FFT PSFs; distortion and pointing shifts are removed, so every stamp is centred; no detector sampling or jitter.</p>
+<p>The upper panels are third order only. The real-ray panels include every order, but keep only the 28 Zernike terms fitted over the unobstructed annulus of the pupil's circle (for JWST the hexagonal outline is not followed in the fit, only in the PSFs). The detector is flat at the nominal focus, or follows the aligned design's focal surface, fitted as \(c_1H^2 + c_2H^4 + c_3H^6\). Manufacturing errors of the surfaces are left out. Monochromatic scalar FFT PSFs; distortion and pointing shifts are removed, so every stamp is centred; no detector sampling or jitter.</p>
 </div></div>`));
   root.append(references([
     'W. T. Welford, <em>Aberrations of Optical Systems</em>, Adam Hilger (1986), ch. 8.',
@@ -296,7 +340,9 @@ export default function mount(root, meta) {
     'L. Allen <em>et al.</em>, <em>The Hubble Space Telescope Optical Systems Failure Report</em>, NASA TM-103443 (1990).',
     'M. D. Perrin <em>et al.</em>, “Updated point spread function simulations for JWST with WebbPSF”, <em>Proc. SPIE</em> 9143, 91433X (2014).',
     'D. Korsch, “Anastigmatic three-mirror telescope,” <i>Applied Optics</i> 16, 2074–2077 (1977).',
+    'M. W. McElwain <em>et al.</em>, “The James Webb Space Telescope Mission: Optical Telescope Element Design, Development, and Performance”, <em>Publ. Astron. Soc. Pac.</em> 135, 058001 (2023), Table 2.',
+    'Space Telescope Science Institute, “NIRCam Apertures”, JWST User Documentation (JDox), V2/V3 reference positions of the NIRCam detectors.',
   ]));
 
-  return () => { clearTimeout(timer); [mosaic, map, curve, ffd, terms].forEach((x) => x.destroy()); };
+  return () => { clearTimeout(timer); [mosaic, map, curve, ffd, terms, tpsf].forEach((x) => x.destroy()); };
 }
