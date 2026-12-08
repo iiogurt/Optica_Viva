@@ -35,6 +35,7 @@ Use the most precise model that runs interactively, and state every approximatio
   - **README.md** wherever it is affected (lab gallery, models, validation, structure);
   - **ROADMAP.md**: move shipped items to *Completed*; put new ideas in a milestone or the *Backlog*.
 - Releases are two-phase. (1) `scripts/release.sh prepare X.Y.Z "type(scope): summary"` on an up-to-date `main`: runs checks and tests, creates `release/vX.Y.Z`, turns `[Unreleased]` into `[X.Y.Z] - date` (with compare links), bumps the versions, and opens a release PR. (2) After that PR merges with green CI: `scripts/release.sh publish X.Y.Z` creates the GitHub release with its tag on the release PR's merge commit (PRs merged after it stay for the next release); nothing is pushed.
+- **Publish releases without asking** (owner, 2026-10-29; restated 2026-12-08): after a release PR merges with green CI, run `scripts/release.sh publish X.Y.Z` straight away and report the release URL. Prepare, merge and publish in one flow; the two-phase script and the no-push-to-`main` rule still apply.
 - Regenerate README screenshots (`docs/screenshots/*.webp`) when visuals change.
 
 ## Cloud sessions (Claude Code on the web)
