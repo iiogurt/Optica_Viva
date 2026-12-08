@@ -5,7 +5,9 @@ import { plot } from '../lib/plot.js';
 import { lut } from '../lib/color.js';
 import { parallel, rowBands, poolSize } from '../lib/compute.js';
 import { passes } from '../lib/budget.js';
-import { B_CRIT, R_ISCO, muasPerM, TARGETS } from '../lib/blackhole.js';
+import { B_CRIT, R_ISCO, muasPerM, TARGETS, orbitTable } from '../lib/blackhole.js';
+import { gpuDevice } from '../lib/gpu.js';
+import { gpuDisk } from '../lib/bhgpu.js';
 import { view3d } from '../lib/gl3d.js';
 import { blackholeScene } from '../lib/blackhole3d.js';
 import { t, N_, localNum } from '../lib/i18n.js';
@@ -53,15 +55,33 @@ export default function mount(root, meta) {
       finish();
     };
     clearTimeout(fullTimer);
+    // on the GPU: straight to the canvas's device pixels with 2 × 2 rays each, every change
+    if (gpu) {
+      const size = Math.max(N, devSize()), t0 = performance.now();
+      const a = await gpu.render({ N: size, fov: FOV, incl: (st.incl * Math.PI) / 180, rOut: st.rOut, maxOrder: +st.order, ss: 2 });
+      if (my !== ticket || !a) return;
+      img = a; n = size; finish();
+      judge(performance.now() - t0);
+      return;
+    }
     const z = sizes();
     if (!z.draft) return trace(z.full, 2);
     if (!fullOnly) await trace(z.draft, 1);
     if (my === ticket && z.full > z.draft * 1.2) fullTimer = setTimeout(() => trace(z.full, 2).catch(console.error), fullOnly ? 0 : 250);
   }
+  // The GPU (WebGPU, bhgpu.js), where there is one, once the orbit table is built; given up for the
+  // workers when its pictures take over 250 ms (median of the first three)
+  let gpu = null, gpuMs = [];
+  function judge(ms) {
+    if (gpuMs.length >= 3) return;
+    gpuMs.push(ms);
+    if (gpuMs.length === 3 && gpuMs.sort((a, b) => a - b)[1] > 250) { gpu.destroy(); gpu = null; render().catch(console.error); }
+  }
+  gpuDevice().then((dev) => { if (!dev || ticket < 0) return; gpu = gpuDisk(dev, orbitTable()); render().catch(console.error); });
   const devSize = () => Math.round(Math.min(model.w || 0, model.h || 0) * (model.dpr || 1));
   const sizes = () => passes({ draft: N, full: Math.max(N, Math.min(900, devSize())), max: Math.max(N, devSize()), cost: [600, 326], workers: poolSize() });
   // enlarged or resized: trace again when the canvas holds clearly more (or fewer) pixels
-  model.resized = () => { if (img && n > N && Math.abs(sizes().full - n) > 0.15 * n) render(true).catch(console.error); };
+  model.resized = () => { if (!img) return; if (gpu ? Math.abs(Math.max(N, devSize()) - n) > 0.15 * n : n > N && Math.abs(sizes().full - n) > 0.15 * n) render(true).catch(console.error); };
   // the telescope's view: the model blurred by a Gaussian beam of the chosen FWHM (in µas → pixels).
   // A wide beam is applied to a box-averaged copy (it removes the fine detail anyway); the picture
   // is resampled smoothly when drawn.
@@ -188,7 +208,7 @@ export default function mount(root, meta) {
 \[\frac{d^2u}{d\varphi^2} + u = 3u^2,\qquad \left(\frac{du}{d\varphi}\right)^2 = \frac{1}{b^2} - u^2 + 2u^3,\]
 <p>where \(b\) is the impact parameter, the photon's offset from the hole as seen by the distant observer. Far away the \(3u^2\) term is tiny and the deflection is \(4M/b\), twice Newton's value. At \(r = 3M\) light can orbit (the photon sphere); photons with \(b < 3\sqrt3\,M\) spiral in, those slightly above it wind around several times before escaping. The laboratory integrates the orbit by fourth-order Runge–Kutta in \(\varphi\) (step 0.004 rad) for about 1100 impact parameters, densest near \(3\sqrt3\), and checks the weak-field deflection \(4/b + 15\pi/(4b^2) + 128/(3b^3)\) and the capture threshold.</p>
 <h3>Imaging a disk</h3>
-<p>Following Luminet (1979), each pixel of the image is a ray traced back from the observer with impact parameter \(b\) and a direction on the sky. Its orbit plane cuts the disk plane along a line, so the ray crosses the disk at \(\varphi = \varphi_0, \varphi_0 + \pi, \dots\): the first crossing is the direct image, the next the lensed image of the disk's far side, and the following ones the thin photon ring. The first crossing between \(r = 6M\) (the innermost stable circular orbit) and the outer edge emits.</p>
+<p>Following Luminet (1979), each pixel of the image is a ray traced back from the observer with impact parameter \(b\) and a direction on the sky. Its orbit plane cuts the disk plane along a line, so the ray crosses the disk at \(\varphi = \varphi_0, \varphi_0 + \pi, \dots\): the first crossing is the direct image, the next the lensed image of the disk's far side, and the following ones the thin photon ring. The first crossing between \(r = 6M\) (the innermost stable circular orbit) and the outer edge emits. The orbits depend only on \(b\), so they are tabulated once for 1131 impact parameters. The picture is then cheap per pixel: in the compute workers, a quick picture while the controls move and the canvas's device pixels with 2 × 2 rays once they rest. Where the browser offers a GPU (WebGPU), a compute shader reads the same table and draws the full picture at every change, in 32-bit floats; it agrees with the workers' image to \(10^{-6}\).</p>
 </div><div>
 <h3>Brightness: redshift and beaming</h3>
 <p>The disk radiates the Page–Thorne flux \(F(r)\) of a thin disk around a Schwarzschild hole. Gas on circular orbits moves at \(\Omega = r^{-3/2}\); a photon of angular momentum \(\lambda\) about the disk axis reaches us with frequency ratio \(g = 1/[u^t(1 - \Omega\lambda)]\), \(u^t = (1 - 3/r)^{-1/2}\), combining gravitational redshift and the Doppler shift. Since \(I_\nu/\nu^3\) is conserved along a ray, the bolometric intensity scales as \(g^4\): the approaching side is much brighter.</p>
@@ -204,5 +224,5 @@ export default function mount(root, meta) {
     'Event Horizon Telescope Collaboration, "First Sagittarius A* Event Horizon Telescope results. I.", ApJL 930, L12 (2022).',
     'S. Chandrasekhar, <i>The Mathematical Theory of Black Holes</i>, Oxford University Press (1983).',
   ]));
-  return () => { ticket++; clearTimeout(fullTimer); [model, eht, cut, v3].forEach((s) => s.destroy()); };
+  return () => { ticket = -1e9; gpu?.destroy(); clearTimeout(fullTimer); [model, eht, cut, v3].forEach((s) => s.destroy()); };
 }

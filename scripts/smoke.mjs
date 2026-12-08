@@ -235,6 +235,43 @@ try {
     const bad = r.err || r.out.filter((q) => !(q.dE < 1e-5 && q.dI < 1e-5 && q.same)).map((q) => `${q.scene}: ΔE ${q.dE.toExponential(1)}, ΔI ${q.dI.toExponential(1)}`).join(' | ');
     console.log(`${bad ? '✗' : '✓'} GPU FDTD matches the CPU${bad ? '  ' + bad : r.out.map((q) => `  ${q.scene} ${q.dE.toExponential(1)}`).join('')}`);
     if (bad) failed++;
+    // the black-hole picture (js/lib/bhgpu.js) against diskImage
+    const bh = await page.eval(`(async () => {
+      const { gpuDevice } = await import('./js/lib/gpu.js');
+      const { gpuDisk } = await import('./js/lib/bhgpu.js');
+      const { orbitTable, diskImage } = await import('./js/lib/blackhole.js');
+      const dev = await gpuDevice(); if (!dev) return 'no WebGPU adapter';
+      const table = orbitTable(), g = gpuDisk(dev, table), bad = [];
+      for (const [incl, ss, maxOrder] of [[0.3, 1, 3], [1.4, 2, 2]]) {
+        const o = { N: 160, fov: 25, incl, rOut: 20, maxOrder, ss }, cpu = diskImage({ ...o, table }), gp = await g.render(o);
+        let s = 0, d = 0;
+        for (let k = 0; k < cpu.length; k++) { s += cpu[k]; d += Math.abs(cpu[k] - gp[k]); }
+        if (!(d / s < 1e-4)) bad.push('incl ' + incl + ': L1 ' + (d / s).toExponential(1));
+      }
+      g.destroy();
+      return bad.join(' | ');
+    })()`);
+    console.log(`${bh ? '✗' : '✓'} GPU black-hole image matches diskImage${bh ? '  ' + bh : ''}`);
+    if (bh) failed++;
+    // the lensed image plane (js/lib/lensgpu.js) against lensRows, byte by byte
+    const le = await page.eval(`(async () => {
+      const { gpuDevice } = await import('./js/lib/gpu.js');
+      const { gpuLens } = await import('./js/lib/lensgpu.js');
+      const { lensRows } = await import('./js/lib/lensing.js');
+      const dev = await gpuDevice(); if (!dev) return 'no WebGPU adapter';
+      const g = gpuLens(dev), bad = [];
+      for (const P of [{ model: 'sie', b: 1.2, q: 0.7, pa: 0.5, gamma: 0.05, gpa: 1.7 }, { model: 'point', b: 1, q: 1, pa: 0, gamma: 0, gpa: 0 }, { model: 'sis', b: 1.1, q: 1, pa: 0, gamma: 0, gpa: 0 }]) {
+        const o = { P, src: [0.1, -0.05], R: 0.6, light: true, N: 160, ss: 2 }, cpu = lensRows(o, 0, 160), gp = await g.render(o);
+        // near the critical curves the magnification amplifies 32-bit rounding, and the source's
+        // knots switch on at a threshold: a few pixels there may differ, none elsewhere
+        let off = 0; for (let k = 0; k < cpu.length; k++) if (Math.abs(cpu[k] - gp[k]) > 2) off++;
+        if (off > 5e-4 * cpu.length) bad.push(P.model + ': ' + off + ' bytes off by more than 2 levels');
+      }
+      g.destroy();
+      return bad.join(' | ');
+    })()`);
+    console.log(`${le ? '✗' : '✓'} GPU lensed image matches lensRows${le ? '  ' + le : ''}`);
+    if (le) failed++;
     await page.goto(site.url + '#/waves', 1000);
     const on = `[...document.querySelectorAll('dl.readouts dd')].some((d) => d.textContent === 'the GPU (WebGPU)')`;
     const steps = () => page.eval(`+(document.querySelector('p.note[role=status]')?.textContent.match(/(\\d+) time steps/)?.[1] || 0)`);

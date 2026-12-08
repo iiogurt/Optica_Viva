@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - The grid's phase error stays within the 2 % target at every setting (at most 1.2 %, where the CPU grid reaches 27 %, at 8 cells and n = 2.5).
   - A slow GPU gets a grid twice as fine, then the CPU. `?gpu=0` keeps the CPU path.
   - The browser tests check the GPU fields against the CPU's within 10⁻⁶ of the peak.
+- **The black hole and gravitational lensing on the GPU**: where the browser offers WebGPU, compute shaders (`js/lib/bhgpu.js`, `js/lib/lensgpu.js`) draw both pictures at the canvas's device pixels with 2 × 2 rays on every change, with no quick picture first. The browser tests compare them with the workers' images: within 4 × 10⁻⁷ for the black hole and within one of 255 levels for lensing, except a few pixels on the critical curves.
 - `npm run bench` gains the v1.103 kernels; `--gpu` times a GPU frame in headless Chrome (`--swiftshader` without a GPU).
 
 ### Changed
