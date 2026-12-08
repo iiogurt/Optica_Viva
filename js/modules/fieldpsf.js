@@ -53,7 +53,7 @@ export default function mount(root, meta) {
 
   const job = latest('fieldPSF'), traceJob = latest('fieldMap');
   let R = null, S = null, F = null, timer = 0;
-  // real rays: about a second on a Raspberry Pi 4, so only where a dragged slider pauses
+  // real rays: the slowest part of the page, so only where a dragged slider pauses
   let lastKey = '';
   function traceMap() {
     const st = ctl.state, key = JSON.stringify([st.sys, st.dK, st.dz, st.dx, st.tx, st.field, st.curved]);
