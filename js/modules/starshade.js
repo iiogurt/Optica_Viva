@@ -107,7 +107,7 @@ export default function mount(root, meta) {
 
   // Which ripple periods matter: the leak added per unit RMS² at each period of the ripple's
   // spectrum, by first-order perturbation theory (averaged over the random phases, so no draw is
-  // needed), at 8 points over the aperture. About a second and a half on a Raspberry Pi 4.
+  // needed), at 8 points over the aperture. The slowest job on the page.
   const ripJob = latest('rippleSens'), ripPeriods = Array.from(rippleSpectrum().periods);
   const ripKey = (st) => JSON.stringify([st.a, st.b, st.n, st.N, st.z, st.D, st.lam]);
   let RS = null, rTimer = 0;
@@ -130,8 +130,8 @@ export default function mount(root, meta) {
   }
 
   // Real petals: the exact two-dimensional field over the aperture (a G×G grid, for the map and the
-  // image) and on a coarser grid across the spectrum. A job takes about a second and a half on a
-  // Raspberry Pi 4 (in the worker that already holds the tasks; starting the pool would cost more),
+  // image) and on a coarser grid across the spectrum. A job is too slow to run on every slider step
+  // (it runs in the worker that already holds the tasks; starting the pool would cost more),
   // so it runs where a dragged slider pauses.
   const G = 48, GS = 10, MAXNODES = 30000, specP = specLams.filter((_, i) => i % 2 === 0);
   let PR = null, pTimer = 0, pTicket = 0;
@@ -190,8 +190,8 @@ export default function mount(root, meta) {
     }
     return { best, at };
   }
-  // Sunlight glinting off the edges: cheap (a fifth of a second on a Raspberry Pi 4), so computed
-  // here whenever the shade or the sunlight changes
+  // Sunlight glinting off the edges: cheap enough to be computed here whenever the shade or the
+  // sunlight changes
   let GLT = null;
   const glintKey = (st) => JSON.stringify([st.a, st.b, st.n, st.N, st.z, st.D, st.lam, st.beta, st.phis, st.ae, st.refl, st.dpc, usesOpt(st) ? OP.key + OP.tbl.c : 0]);
   function glintNow(st) {

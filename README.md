@@ -1307,7 +1307,7 @@ flowchart TB
     LIB --> KATEX["vendor/katex"]
 ```
 
-Heavy FFT and ray work (PSF, Zernike and JWST phasing, MTF, coronagraph, the ray tracer's wavefront PSF, the real-ray flare ghosts and the traced bokeh kernels) runs in a **module Web Worker** (`js/workers/compute.js`), so the page stays responsive: the longest main-thread freeze during a 5-wavelength JWST PSF dropped from about 1 s to 16 ms. `latest(channel)` drops superseded requests while you drag, and the PSF lab shows a 256² preview before the 512² render. The per-pixel ray casters (projection, tilt–shift, perspective, depth of field and gravitational lensing) render in **parallel row bands on a pool of up to four workers**; the tilt–shift town keeps its depth map and blur stack in a worker, so only a focal-length change recomputes them. On the Raspberry Pi 4 the median main-thread freeze while dragging a slider fell from 3.2 s to 0.12 s (tilt–shift), 1.1 s to 0.27 s (depth of field), 0.94 s to 0.12 s (projection), 0.92 s to 0.10 s (lensing) and 0.54 s to 0.10 s (perspective). The seeing animation streams frames from a worker that holds the simulation. Live-calculation equations are typeset when a drag pauses.
+Heavy FFT and ray work (PSF, Zernike and JWST phasing, MTF, coronagraph, the ray tracer's wavefront PSF, the real-ray flare ghosts and the traced bokeh kernels) runs in a **module Web Worker** (`js/workers/compute.js`), so the page stays responsive: the longest main-thread freeze during a 5-wavelength JWST PSF dropped from about 1 s to 16 ms. `latest(channel)` drops superseded requests while you drag, and the PSF lab shows a 256² preview before the 512² render. The per-pixel ray casters (projection, tilt–shift, perspective, depth of field and gravitational lensing) render in **parallel row bands on a pool of up to four workers**; the tilt–shift town keeps its depth map and blur stack in a worker, so only a focal-length change recomputes them. Dragging a slider on these pages no longer blocks the page while the picture is traced. The seeing animation streams frames from a worker that holds the simulation. Live-calculation equations are typeset when a drag pauses.
 
 Each laboratory module exports a single `mount(root, meta)` function. It builds controls, canvases, live calculations and theory, and returns a cleanup function. The router calls that cleanup when you navigate away, to stop animations and disconnect `ResizeObserver`s.
 
@@ -1857,7 +1857,7 @@ Completed and planned milestones are tracked in **[ROADMAP.md](ROADMAP.md)**, to
 | ✅ **v1.16** | Learning platform: guided tours, exercises with checked answers, export, embed mode, installable offline app |
 | ✅ **v1.17** | Lens design in depth: Tessar, Petzval, telephoto, retrofocus and Biogon; mirrors, Hubble and a JWST-style three-mirror anastigmat; exact off-axis diffraction pupil |
 | ✅ **v1.18** | 431-glass SCHOTT, OHARA and CDGM catalogue with a glass-map picker, decenter and tilt tolerancing, interface in German, French and Spanish |
-| ✅ **v1.19** | Controls, readouts and captions in German, French and Spanish; parallel ray casters and a streamed seeing animation (no more freezes on a Raspberry Pi 4) |
+| ✅ **v1.19** | Controls, readouts and captions in German, French and Spanish; parallel ray casters and a streamed seeing animation (no more freezes while dragging) |
 | ✅ **v1.20** | 3-D views (WebGL 2): skew rays through real lenses, wavefront and PSF reliefs, electric field and Poincaré sphere, Scheimpflug planes |
 | **v2.0** | Translated explanations |
 

@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - `CLAUDE.md` records the owner's standing permission to publish releases without asking, so cloud sessions follow it too.
+- The README's architecture note and milestone table, and the code comments in `page.js`, `pupil.js`, `fieldpsf.js`, `seeing.js` and `starshade.js`, no longer quote Raspberry Pi 4 timings.
+- `ROADMAP.md` plans v1.103, *Performance II*: budgets measured on the visitor's machine in place of the limits tuned for the Raspberry Pi 4, a worker pool sized to the machine, drafts and debounces only where needed, physics limits lifted where speed set them, and the WebGPU path (moved from the Backlog), now testable because the cloud machine's Chrome exposes a WebGPU adapter through SwiftShader.
 
 ## [1.102.1] - 2026-12-08
 

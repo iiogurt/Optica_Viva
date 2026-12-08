@@ -177,7 +177,7 @@ export function ladder(page) {
 // Live-calculation card: returns {el, set(tex)}
 import { setTex } from './ui.js';
 // say(html) puts the result in plain words above the equations.
-// The equations are typeset 80 ms after the last set(): KaTeX costs 60–90 ms on a Raspberry Pi 4,
+// The equations are typeset 80 ms after the last set(): KaTeX costs tens of milliseconds per set,
 // so while a slider is dragged only the sentence updates, and the equations follow when it pauses.
 export function liveCalc(title = N_('Live calculation')) {
   const words = h('p.calc-say'), body = h('div');
