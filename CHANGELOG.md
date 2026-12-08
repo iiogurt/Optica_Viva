@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- `CLAUDE.md` records the owner's standing permission to publish releases without asking, so cloud sessions follow it too.
+
 ## [1.102.1] - 2026-12-08
 
 ### Changed
