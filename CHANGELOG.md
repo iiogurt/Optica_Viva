@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **The narrowest petal tip and gap in the starshade optimisation** (`#/starshade`; `optimiseOcculter` takes `N`, `wTip`, `wGap`, `optimisedLab` takes `wMin`): a new control, 1 mm by default as in the HabEx design, keeps every tip 2πrA/N and gap 2πr(1 − A)/N at least that wide; the petals' valley radius is chosen among 0.2–0.35 R, because a gap costs most where the circumference is short. For the default shade 1 mm raises the worst leak from 2 × 10⁻¹¹ to 8 × 10⁻¹¹.
+
 ### Changed
 
 - **The real-ray Zernike fit follows each telescope's own pupil** (`#/fieldpsf`; `pupilFit(n, eps, { aperture, rFit })`, `fieldMap` takes `aperture` and `rFit`): JWST's outline of 18 hexagonal segments and Hubble's and the Korsch design's obstructions, instead of a circle with the obstruction cut out. The segment model's collecting area, 26.3 m², is within 3.4 % of the 25.44 m² measured in flight.

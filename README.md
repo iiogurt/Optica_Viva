@@ -1413,7 +1413,7 @@ Optica_Viva/
 │   │   ├── lasercom.js        Laser links: Gaussian gain, link budget, PPM capacity of the Poisson channel, Ka-band comparison
 │   │   ├── rv.js              Radial velocities: synthetic spectra, photon-noise limit, Monte Carlo, planet semi-amplitudes
 │   │   ├── stacking.js        CCD equation for stacks, sky brightness from Bortle class, sky-limited sub length
-│   │   ├── starshade.js       Fresnel shadow of an apodised occulter (Filon quadrature, Bessel J₀), suppression spectrum; real petals by the edge integral; edge ripple; profiles optimised by linear programming
+│   │   ├── starshade.js       Fresnel shadow of an apodised occulter (Filon quadrature, Bessel J₀), suppression spectrum; real petals by the edge integral; edge ripple; profiles optimised by linear programming, with the narrowest petal tip and gap
 │   │   ├── lp.js              Dense primal simplex (Harris ratio test, Bland's rule against cycling) for small linear programs
 │   │   ├── spectro.js         Gratings, blaze, prisms, resolving power, line lists, instrument profile
 │   │   ├── virtual.js         LED-wall moiré (grid frequency, MTFs, aliasing) and PWM refresh banding
@@ -1620,6 +1620,7 @@ The numerical core was checked against published or analytically known values. E
 | Leak per ripple period, 16 petals, 4 m telescope, 80 000 and 40 000 km | peaks at λz/(a+b) within 25 %; 100× lower at a fifth of that period | stationary phase against the Fresnel zones |
 | Simplex solver on 100 random minimax programs | primal and dual objectives equal and both feasible to 10⁻¹² | linear-programming duality |
 | Optimised starshade profile (linear program, tip radius 0.8 × the default hypergaussian's, curvature no sharper than it), checked with the radial integral off the program's samples | worst leak over a 4 m telescope at 400–1000 nm ≈ 2 × 10⁻¹¹, against 2.4 × 10⁻⁷ for the full-size hypergaussian; within 4 × the program's own bound | Vanderbei, Cady &amp; Kasdin (2007) |
+| Optimised starshade profile with 1 mm petal tips and gaps (HabEx), 16 petals from 0.3 R, 40 nodes | every tip 2πrA/N and gap 2πr(1 − A)/N ≥ 1 mm, still monotone and within the curvature limit; worst leak 1.2 × 10⁻¹⁰ (free widths from 0.2 R: 1.5 × 10⁻¹¹) | Gaudi <em>et al.</em> (2020), HabEx final report §7.1 |
 | Real petals with a tabulated (piecewise-linear) profile, 16 petals | edge integral equals the radial integral on the axis and the Bessel series off it to 3 × 10⁻¹⁰ in field; unchanged to 10⁻¹² with twice the panels | panel boundaries at the profile's nodes |
 | Edge glint: a reflecting torus (tube radius a, ring radius R_c), patch-by-patch brute force at Sun angles 35°, 60°, 85° | J = S a (R_c + a cos(β/2))/(4 cos(β/2)) to 1 % | geometrical optics, J = S/4K |
 | Edge glint averaged over the Sun's azimuth (Sun's disc included) | the glinting radii add up to the free edge length / 2π to 0.3 % | conservation of reflected light |

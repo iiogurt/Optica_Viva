@@ -518,7 +518,14 @@ export function petalImage(p) {
 // wavelengths in [lamMin, lamMax], with the curvature |A″| ≤ K (|dᵢ₊₁ − dᵢ| ≤ K dr²). Samples are
 // added where a dense check finds the field largest (constraint generation), until the dense
 // maximum of |E|² is within `slack` of 2c² (the bound on |E|² the box gives) or `rounds` run out.
-// o = { R, r0, nr, K, z, lamMin, lamMax, rhoMax, steps, rounds, slack }.
+// Smallest features that can be made (HabEx Final Report §7.1: 1 mm tips and gaps): with N petals the
+// tips are 2πrA/N wide and the gaps 2πr(1 − A)/N, so a tip of at least wTip and gaps of at least wGap
+// are linear in the profile: A(rᵢ) ≥ N·wTip/2πrᵢ at every node (the petals are cut off at R, so the
+// tip is truncated there), and A(rᵢ) ≤ 1 − N·wGap/2πrᵢ from the first node past r0. The profile only
+// falls, so the gap rows all follow from the first, d₀ ≥ N·wGap/2πr₁; the program is solved for
+// d₀ less that amount, which keeps its right-hand sides non-negative for the simplex's start. With
+// gaps the valley at r0 may be a corner (no limit on the first ramp or on the bend after it).
+// o = { R, r0, nr, K, z, lamMin, lamMax, rhoMax, steps, rounds, slack, N, wTip, wGap (m) }.
 // The columns with one Richardson step (steps and 2·steps), as in shadowField: the midpoint rule's
 // O(Δu²) error off the axis would otherwise reach 10⁻⁵ in field, which the program would exploit.
 export function occulterColumns(o, lam, rho) {
@@ -553,11 +560,15 @@ function columnsAt(o, lam, rho, steps) {
 }
 export function optimiseOcculter(o) {
   const { nr, K, rhoMax, lamMin, lamMax } = o, dr = (o.R - o.r0) / (nr - 1), kap = K * dr * dr, n = nr + 1;
-  const base = [], bh = [];
+  const base = [], bh = [], gap = o.wGap > 0, tip = o.wTip > 0, perR = (w) => (o.N * w) / (2 * Math.PI);
   const row = (pairs) => { const a = new Float64Array(n); for (const [i, v] of pairs) a[i] = v; return a; };
-  for (let i = 0; i + 1 < nr; i++) { base.push(row([[i + 1, 1], [i, -1]]), row([[i + 1, -1], [i, 1]])); bh.push(kap, kap); }
+  for (let i = gap ? 1 : 0; i + 1 < nr; i++) { base.push(row([[i + 1, 1], [i, -1]]), row([[i + 1, -1], [i, 1]])); bh.push(kap, kap); }
   // the slope starts and ends within the curvature limit too, and the profile reaches no lower than 0
-  base.push(row([[0, 1]]), row([[nr - 1, 1]]), row(Array.from({ length: nr }, (_, i) => [i, 1]))); bh.push(kap, kap, 1);
+  if (!gap) { base.push(row([[0, 1]])); bh.push(kap); }
+  base.push(row([[nr - 1, 1]]), row(Array.from({ length: nr }, (_, i) => [i, 1]))); bh.push(kap, 1);
+  // A(rᵢ) = 1 − Σ_{j<i} dⱼ: the narrowest tip, Σ_{j<i} dⱼ ≤ 1 − N·wTip/2πrᵢ
+  if (tip) for (let i = 1; i < nr; i++) { base.push(row(Array.from({ length: i }, (_, j) => [j, 1]))); bh.push(1 - perR(o.wTip) / (o.r0 + i * dr)); }
+  const d0 = gap ? perR(o.wGap) / (o.r0 + dr) : 0, shifted = (G, h) => h.map((v, k) => v - G[k][0] * d0);
   const rows = [], rh = [], seen = new Set();
   const add = (lam, rho) => {
     const key = `${lam}|${rho}`;
@@ -579,7 +590,9 @@ export function optimiseOcculter(o) {
   const cost = new Float64Array(n); cost[nr] = 1;
   let res = null, worst = 0, rounds = 0, pivots = 0;
   for (; rounds < (o.rounds || 12); rounds++) {
-    res = simplex([...rows, ...base], [...rh, ...bh], cost, { enter: nr });
+    const G = [...rows, ...base];
+    res = simplex(G, shifted(G, [...rh, ...bh]), cost, { enter: nr });
+    res.x[0] += d0;
     pivots += res.pivots;
     const I = cols.map((s) => { let er = s.D[0], ei = s.D[1]; for (let i = 0; i < nr; i++) { er += res.x[i] * s.C[2 * i]; ei += res.x[i] * s.C[2 * i + 1]; } return er * er + ei * ei; });
     worst = Math.max(...I);
@@ -600,12 +613,21 @@ export function optimiseOcculter(o) {
 // The page's optimised shade: the program above for a tip radius `frac` × the hypergaussian's, over
 // the telescope (ρ ≤ D/2) and 400–1000 nm, then checked independently with shadowField (finer steps,
 // a dense grid in ρ and in 1/λ): the aperture-averaged suppression across the spectrum, the profile
-// of the shadow at lamC, and the worst |E|² over the band for both shades.
-// p = { a, b, n, z, D, frac, K, nr, rounds, specLams, lamC, rhos }.
+// of the shadow at lamC, and the worst |E|² over the band for both shades. With a smallest feature
+// wMin (m, the narrowest tip and gap, for N petals) the petals' valley radius r0 is a design choice
+// as well: a gap costs most where the circumference is short, while a larger disc leaves the petals
+// less room. The program is then solved for r0 = 0.2, 0.25, 0.3 and 0.35 R and the shade with the
+// smallest dense maximum is kept.
+// p = { a, b, n, z, D, frac, K, nr, rounds, specLams, lamC, rhos, N, wMin }.
 export const OPT_BAND = [400e-9, 1000e-9];
 export function optimisedLab(p) {
   const hy = { a: p.a, b: p.b, n: p.n }, R = p.frac * OCCULTERS.hyper.Rmax(hy), st = 8000;
-  const t = optimiseOcculter({ R, r0: 0.2 * R, nr: p.nr || 60, K: p.K, z: p.z, lamMin: OPT_BAND[0], lamMax: OPT_BAND[1], rhoMax: p.D / 2, rounds: p.rounds || 3 });
+  const w = p.wMin || 0, valleys = w > 0 ? [0.2, 0.25, 0.3, 0.35] : [0.2];
+  let t = null;
+  for (const f of valleys) {
+    const q = optimiseOcculter({ R, r0: f * R, nr: p.nr || 60, K: p.K, z: p.z, lamMin: OPT_BAND[0], lamMax: OPT_BAND[1], rhoMax: p.D / 2, rounds: p.rounds || 3, N: p.N, wTip: w, wGap: w });
+    if (!t || q.worst < t.worst) t = q;
+  }
   const na = 8, ar = Array.from({ length: na }, (_, i) => ((i + 0.5) / na) * (p.D / 2)), wsum = ar.reduce((a, r) => a + r, 0);
   const spec = p.specLams.map((l) => intensity(shadowField('table', t, l, p.z, ar, st)).reduce((a, v, i) => a + v * ar[i], 0) / wsum);
   const prof = intensity(shadowField('table', t, p.lamC, p.z, p.rhos, st));

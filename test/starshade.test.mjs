@@ -248,6 +248,29 @@ test('a tabulated profile reproduces the hypergaussian, and an optimised one bea
   assert.ok(worst < 1e-10 && worst < hyper / 1000, `optimised ${worst}, hypergaussian ${hyper}`);
 });
 
+test('the optimised profile keeps its petal tips and gaps at least the narrowest width wide', async () => {
+  const { OCCULTERS, shadowField, intensity, optimiseOcculter } = await import('../js/lib/starshade.js');
+  const hy = { a: 12.5, b: 12.5, n: 6 }, R = 0.8 * OCCULTERS.hyper.Rmax(hy), K = 0.059, z = 8e7, N = 16, w = 1e-3;
+  const base = { R, nr: 40, K, z, lamMin: 400e-9, lamMax: 1000e-9, rhoMax: 2, rounds: 3, N };
+  const o = optimiseOcculter({ ...base, r0: 0.3 * R, wTip: w, wGap: w });
+  // tip width 2πrA/N wherever the petal is open (inside, A = 1: no tip); gap 2πr(1 − A)/N from the first node out
+  for (let i = 1; i < o.A.length; i++) {
+    const r = o.r0 + i * o.dr;
+    assert.ok((2 * Math.PI * r * o.A[i]) / N >= w * (1 - 1e-6), `tip at ${r.toFixed(2)} m: ${((2e3 * Math.PI * r * o.A[i]) / N).toFixed(3)} mm`);
+    assert.ok((2 * Math.PI * r * (1 - o.A[i])) / N >= w * (1 - 1e-6), `gap at ${r.toFixed(2)} m`);
+  }
+  // still monotone and within the curvature limit
+  for (let i = 0; i + 1 < o.A.length; i++) assert.ok(o.A[i + 1] <= o.A[i] + 1e-12 && o.A[i + 1] >= -1e-12, `monotone at ${i}`);
+  for (let i = 1; i + 1 < o.A.length; i++) assert.ok(Math.abs(o.A[i + 1] - 2 * o.A[i] + o.A[i - 1]) <= K * o.dr ** 2 * (1 + 1e-6) + 1e-12, `curvature at ${i}`);
+  // the price: a millimetre costs little with the petals starting at 0.3 R, and it is far darker than the hypergaussian
+  let worst = 0;
+  for (let i = 0; i <= 20; i++) {
+    const lam = 1 / (1 / 1000e-9 + ((1 / 400e-9 - 1 / 1000e-9) * i) / 20);
+    worst = Math.max(worst, ...intensity(shadowField('table', o, lam, z, [0, 0.5, 1, 1.5, 2], 12000)));
+  }
+  assert.ok(worst < 1e-9, `1 mm tips and gaps: worst ${worst}`);
+});
+
 test('real petals with a tabulated profile: the edge integral against the radial integral and the Bessel series', async () => {
   const { OCCULTERS, shadowField, petalOutline, petalField, petalSeriesField } = await import('../js/lib/starshade.js');
   // a coarse table (30 nodes) of the hypergaussian, so the petal edges have kinks at the nodes

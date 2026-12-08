@@ -37,6 +37,7 @@ export default function mount(root, meta) {
     seed: { type: 'range', label: 'Random draw', min: 1, max: 20, step: 1, value: 1, when: (st) => st.err === 'random' },
     ho: { type: 'heading', label: 'Optimised profile' },
     frac: { type: 'range', label: 'Tip radius of the optimised shade (share of this one’s)', min: 60, max: 100, step: 5, value: 80, unit: '%' },
+    wmin: { type: 'range', label: 'Narrowest petal tip and gap of the optimised shade', min: 0, max: 10, step: 1, value: 1, unit: 'mm', hint: 'HabEx asked for 1 mm; 0 leaves the widths free' },
     hs: { type: 'heading', label: 'Sunlight on the edges' },
     beta: { type: 'range', label: 'Sun angle from the line of sight', min: 40, max: 90, step: 1, value: 60, unit: '°', hint: 'The Sun is behind the shade, which keeps the side facing the telescope dark' },
     phis: { type: 'range', label: 'Direction of the Sun in the shade’s plane', min: 0, max: 355, step: 5, value: 30, unit: '°' },
@@ -374,14 +375,14 @@ export default function mount(root, meta) {
   // radius, over the telescope and 400–1000 nm, with the hypergaussian's own sharpest bend as the
   // limit on |A″|; then checked with the exact radial integral. Run on request.
   const optJob = latest('occulterLP'), K_HYPER = (st) => { let m = 0; const A = (r) => OCCULTERS.hyper.A(r, st), hstep = 1e-3; for (let r = st.a; r < OCCULTERS.hyper.Rmax(st); r += 0.02) m = Math.max(m, Math.abs((A(r + hstep) - 2 * A(r) + A(r - hstep)) / hstep ** 2)); return m; };
-  const optKey = (st) => JSON.stringify([st.a, st.b, st.n, st.z, st.D, st.lam, st.frac]);
+  const optKey = (st) => JSON.stringify([st.a, st.b, st.n, st.z, st.D, st.lam, st.frac, st.wmin, st.N]);
   function runOpt() {
     if (!R) return;
     const st = { ...ctl.state }, key = optKey(st), K = K_HYPER(st);
     optBusy = true; optBtn.disabled = true;
     optNote.textContent = t('Solving the linear program and checking the result…');
     opt.redraw();
-    optJob('occulterLP', { a: st.a, b: st.b, n: st.n, z: st.z * 1e3, D: st.D, frac: st.frac / 100, K, specLams, lamC: st.lam * 1e-9, rhos: R.rhos }).then((r) => {
+    optJob('occulterLP', { a: st.a, b: st.b, n: st.n, z: st.z * 1e3, D: st.D, frac: st.frac / 100, K, N: st.N, wMin: st.wmin * 1e-3, specLams, lamC: st.lam * 1e-9, rhos: R.rhos }).then((r) => {
       OP = { key, st, K, ...r };
       optBusy = false; optBtn.disabled = false;
       show();
@@ -393,7 +394,7 @@ export default function mount(root, meta) {
     const O = optNow(st);
     if (optBusy) return;
     if (!O) { optNote.textContent = OP ? t('The settings have changed: press the button to optimise again.') : t('Press the button to find the best profile for a shade of this size by linear programming (a few seconds).'); return; }
-    optNote.innerHTML = t('Optimised profile, tip radius {R} m (this hypergaussian: {H} m), monotone and no more sharply curved than the hypergaussian (|A″| ≤ {K} m⁻²). Worst leak over the {D} m telescope at 400–1000 nm, from the exact radial integral: <strong>{o}</strong>, against {h} for the hypergaussian. Switch on “Real petals with the optimised profile” to see its exact shadow and image.', { R: O.tbl.R.toFixed(1), H: OCCULTERS.hyper.Rmax(st).toFixed(1), K: O.K.toFixed(3), D: st.D, o: O.worst.opt.toExponential(1), h: O.worst.hyper.toExponential(1) });
+    optNote.innerHTML = t('Optimised profile, tip radius {R} m (this hypergaussian: {H} m), monotone, no more sharply curved than the hypergaussian (|A″| ≤ {K} m⁻²), with petals starting at {v} m and tips and gaps at least {w} mm wide. Worst leak over the {D} m telescope at 400–1000 nm, from the exact radial integral: <strong>{o}</strong>, against {h} for the hypergaussian. Switch on “Real petals with the optimised profile” to see its exact shadow and image.', { R: O.tbl.R.toFixed(1), H: OCCULTERS.hyper.Rmax(st).toFixed(1), K: O.K.toFixed(3), v: O.tbl.r0.toFixed(1), w: st.wmin, D: st.D, o: O.worst.opt.toExponential(1), h: O.worst.hyper.toExponential(1) });
   }
   function drawOpt(ctx, w, hh) {
     const st = ctl.state, O = optNow(st), Rm = OCCULTERS.hyper.Rmax(st), xs = Array.from({ length: 200 }, (_, i) => (Rm * 1.02 * i) / 199);
@@ -442,7 +443,8 @@ export default function mount(root, meta) {
 \[A(r) = \exp\!\left[-\left(\frac{r-a}{b}\right)^n\right]\quad(r > a),\qquad A = 1\ (r\le a)\]
 <p>gives suppression below \(10^{-10}\) over a broad band when \(a\), \(b\) and \(z\) are chosen so that \(F\lesssim 15\) at the longest wavelength. Numerically optimised profiles (Vanderbei, Cady and Kasdin) do better with smaller shades.</p>
 <h3>An optimised profile</h3>
-<p>The field is linear in the profile \(A(r)\), so the profile that keeps the shadow darkest is the solution of a linear program, the approach of Vanderbei, Cady and Kasdin (2007). On this page \(A\) is piecewise linear on 60 nodes from \(0.2R\) to the tip radius \(R\), written as \(A = 1 - \sum_i d_i\,\mathrm{ramp}_i(r)\) with \(d_i \ge 0\) and \(\sum_i d_i \le 1\). It therefore falls monotonically from 1 and never below 0. Its bend is limited to \(|A''| \le K\), with \(K\) the hypergaussian's own sharpest bend, so the result is no harder to make. The program minimises a bound \(c\) on \(|\mathrm{Re}\,E|\) and \(|\mathrm{Im}\,E|\) at sample radii over the telescope and at wavelengths from 400 to 1000 nm, evenly spaced in \(1/\lambda\) (the Fresnel number). A dense check then adds the worst points and the program is solved again, three times over. A simplex method (Harris's ratio test, which avoids the tiny pivots that would wreck a dense tableau) takes a few seconds. The profile is then checked independently with the radial integral above, on a finer grid. For the default shade, a 4 m telescope and 80 000 km, a profile with a 20 % smaller tip radius keeps the worst leak over the band near \(2\times10^{-11}\), where the hypergaussian reaches \(2\times10^{-7}\) at 1000 nm. At full size it stays below \(10^{-13}\). Outside the band it is worse, because the program optimised only what it was asked to. Real designs add limits this page leaves out, such as the narrowest petal tip and gap that can be made, and tolerances for deployment and manufacturing.</p>
+<p>The field is linear in the profile \(A(r)\), so the profile that keeps the shadow darkest is the solution of a linear program, the approach of Vanderbei, Cady and Kasdin (2007). On this page \(A\) is piecewise linear on 60 nodes from the petals' valley radius \(r_0\) to the tip radius \(R\), written as \(A = 1 - \sum_i d_i\,\mathrm{ramp}_i(r)\) with \(d_i \ge 0\) and \(\sum_i d_i \le 1\). It therefore falls monotonically from 1 and never below 0. Its bend is limited to \(|A''| \le K\), with \(K\) the hypergaussian's own sharpest bend, so the result is no harder to make. The program minimises a bound \(c\) on \(|\mathrm{Re}\,E|\) and \(|\mathrm{Im}\,E|\) at sample radii over the telescope and at wavelengths from 400 to 1000 nm, evenly spaced in \(1/\lambda\) (the Fresnel number). A dense check then adds the worst points and the program is solved again, three times over. A simplex method (Harris's ratio test, which avoids the tiny pivots that would wreck a dense tableau) takes a few seconds. The profile is then checked independently with the radial integral above, on a finer grid. </p>
+<p>A petal cannot end in a mathematical point, nor can two petals touch: the HabEx design asked for tips and gaps no narrower than 1 mm (Gaudi <em>et al.</em> 2020, §7.1). With \(N\) petals the tip at radius \(r\) is \(2\pi r A/N\) wide and the gap \(2\pi r(1-A)/N\), so both limits are linear too: \(\sum_{j<i} d_j \le 1 - N w/2\pi r_i\) for the tips, and for the gaps \(d_0 \ge N w/2\pi r_1\) (a step down at the valley, after which the gap only widens). The step costs most where the circumference is short, so the program is solved for \(r_0 = 0.2,\ 0.25,\ 0.3\) and \(0.35\,R\) and the darkest shade is kept. For the default shade, a 4 m telescope and 80 000 km, a profile with a 20 % smaller tip radius keeps the worst leak over the band near \(2\times10^{-11}\) with free widths and near \(8\times10^{-11}\) with 1 mm tips and gaps (petals from \(0.3R\)); 5 mm costs a factor of a hundred more. The hypergaussian reaches \(2\times10^{-7}\) at 1000 nm. At full size the free profile stays below \(10^{-13}\). Outside the band it is worse, because the program optimised only what it was asked to. Real designs add tolerances for deployment and manufacturing, which the petal error controls above explore.</p>
 </div><div>
 <h3>Real petals: the shadow in two dimensions</h3>
 <p>For a binary screen the area integral collapses onto its edge. With \(\mathbf s\) the vector from the field point \(\mathbf p\) to the edge and \(\alpha\) its direction, \(\nabla\cdot\big[\mathbf s\,(e^{iks^2}-1)/(2iks^2)\big] = e^{iks^2}\) with \(k=\pi/\lambda z\), so</p>
@@ -482,6 +484,7 @@ export default function mount(root, meta) {
     'S. B. Shaklan <em>et al.</em>, “Error budgeting and tolerancing of starshades for exoplanet detection”, <em>Proc. SPIE</em> 7731 (2010).',
     'E. Cady, “Boundary diffraction wave integrals for diffraction modeling of external occulters”, <em>Opt. Express</em> 20, 15196 (2012).',
     'S. Seager <em>et al.</em>, “Exo-S: Starshade probe-class exoplanet direct imaging mission concept”, final report, NASA/JPL (2015).',
+    'B. S. Gaudi <em>et al.</em>, “The Habitable Exoplanet Observatory (HabEx) mission concept study final report”, arXiv:2001.06683 (2020), §7.1 (starshade design).',
     'M. Born &amp; E. Wolf, <em>Principles of Optics</em>, 7th ed., §8.8 (Fresnel diffraction, Lommel functions).',
   ]));
 
