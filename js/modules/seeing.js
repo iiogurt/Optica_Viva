@@ -44,7 +44,7 @@ export default function mount(root, meta) {
   const WK = poolSize() - 1; // the worker that holds the session
   let seed = 7, sid = 0, P = null, screenImg = null, idealImg = null, frame = null, busy = false, raf = 0;
   // 3-D: the screen band arrives with each reset, the residual with each frame; while animating the
-  // view is rebuilt at most every 300 ms (the Pi would otherwise spend its time on vertex buffers)
+  // view is rebuilt at most every 300 ms (rebuilding the vertex buffers every frame would cost frames)
   let strip = null, last3d = 0, framed3d = false;
   function show3d(f) {
     if (!strip) return;

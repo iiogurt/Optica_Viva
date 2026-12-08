@@ -97,6 +97,7 @@ This file records **what has been delivered** and **what is planned** for Optica
   - [v1.100 Back-side illumination](#v1100-back-side-illumination)
   - [v1.101 Polarisation aberrations](#v1101-polarisation-aberrations)
   - [v1.102 Floating elements](#v1102-floating-elements)
+  - [v1.103 Performance II: measured budgets and the GPU](#v1103-performance-ii-measured-budgets-and-the-gpu)
   - [v2.0 Learning platform](#v20-learning-platform)
 - [Backlog](#backlog)
 - [Research notes and sources](#research-notes-and-sources)
@@ -866,6 +867,21 @@ Candidates, in order of how much the third dimension adds:
 
 - [x] **P3 · M** **Floating elements** (`#/floating`): the ray tracer's Double-Gauss traced exactly from a finite object, focused by moving it as a whole against a floating rear doublet on a cam solved for the page; spot diagrams, rms blur against magnification and tangential and sagittal field curves. With it every entry of the catalogue has a laboratory.
 
+### v1.103 Performance II: measured budgets and the GPU
+
+*Goal: replace the sizes, sample counts and drafts tuned for the Raspberry Pi 4 (the reference device until December 2026) with budgets measured on the visitor's own machine, so laptops get sharper pictures and more exact physics while phones stay fluid; and open the GPU path that was deferred because the Pi and the CI runners had no WebGPU adapter.*
+
+*Why now.* Most of the app's fixed limits were chosen so that a Pi 4 (about a quarter of a 2024 laptop core, three worker threads) stayed responsive: a four-worker pool cap, 256² previews before 512² renders, half-resolution drafts (polarisation, flare, macro, HDR, panorama, lensing, black hole, portrait), picture widths capped at 240–480 px, jobs that wait for a dragged slider to pause (field PSF, IFU, starshade), Mie theory stopped at 300 µm drops, a 280 × 190 FDTD grid on the CPU, 2.2 M halo rays and a starshade edge budget of 30 000 nodes. Raising them all by hand would trade the Pi's problem for the phone's. The cloud development machine's Chrome (158, headless) exposes a WebGPU adapter and WebGL 2 float render targets through SwiftShader (`--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`), so GPU code can now be checked for correctness in CI, though not timed.
+
+- [ ] **P1 · M** **A measured compute budget** (`js/lib/budget.js`). On first use the worker times a reference kernel (a 256² FFT and 1000 traced rays, about 20 ms on a laptop) and stores a speed factor `k` (1 = a mid-range 2024 laptop) with the browser's version in `localStorage`; `?budget=` overrides it for tests and screenshots. Laboratories ask for sizes rather than hard-coding them: `grid(256, { max: 1024 })` returns the largest power of two that fits a time target, `count(120000, { max: 1e6 })` scales a ray, photon or sample count, `width(480)` a picture width (capped by the canvas's device pixels). Every `latest()` job also reports its duration, and the budget follows a running median so a throttled or busy machine scales down on its own. *Replaces the constants listed above; the physics tests keep their fixed sizes.*
+- [ ] **P1 · S** **Worker pool sized to the machine**: `poolSize = clamp(hardwareConcurrency − 1, 1, 8)` (from at most 4), workers started on demand rather than all at once, and `rowBands` cut into more bands than workers (work stealing) so the slower cores of phones do not hold the last band. *About 1.75× on 8-thread laptops for black hole, lensing, halos, the optical bench, projection, perspective, depth of field, tilt–shift and microlensing.*
+- [ ] **P1 · S** **Drafts only where they are needed**: a page renders its draft only when the budget predicts that the full picture would take longer than one frame (about 50 ms); otherwise it goes straight to full resolution, and the full resolution itself rises with the budget (PSF 512² → up to 1024², polarisation 480 × 270 → 960 × 540, flare ghosts 360 → 720 px, the 900 px caps of lensing and the black hole lifted to the canvas's device pixels). `pixels.js` scales `QUICK` with the budget instead of a fixed 160 000 px.
+- [ ] **P2 · S** **Adaptive debounce** (`ui.js`): `adaptive(fn, channel)` runs a job throttled during a drag when its last measured duration fits the budget, and only when the drag pauses otherwise. Replaces the fixed 60–250 ms debounces of about 20 pages; the field PSF's traced map, the IFU and the starshade petals follow the slider on fast machines.
+- [ ] **P2 · M** **Physics limits lifted where speed, not physics, set them**: Mie drops up to 1 mm (larger drops flatten, which stays stated), halo and optical-bench ray counts and the spectral sampling (16 → 32 wavelengths for drops and the green flash, 8 → 16 for flare and bokeh) from `count()`, the starshade's `MAXNODES` and petal grid from the budget (with the "computed from {l} nm upwards" note shown only when it still applies), the traced lens PSF at 512² with a finer pupil grid. Each raised limit gets a test that the coarser and finer results agree where both are valid.
+- [ ] **P2 · L** **WebGPU compute path** (`js/lib/gpu.js`), with the CPU path kept and always used for numbers that reach readouts or tests. In order: (1) the live FDTD (`#/waves`) on the GPU, so the grid grows from 280 × 190 to about 1024 × 700 cells (10× the area at the same frame rate); (2) a Stockham FFT in WGSL for pictures (PSF, seeing frames, bokeh and jitter kernels), in 32-bit floats, so it serves displays whose dynamic range is above about 10⁻⁶ but not the coronagraph's contrast; (3) per-pixel ray casting (black hole, lensing) as compute shaders. CI runs the GPU path in Chrome with SwiftShader and checks it against the CPU within single-precision tolerance; pages detect an adapter at run time and fall back silently. *Moved here from the Backlog.*
+- [ ] **P3 · S** **Benchmarks on the cloud machine**: re-measure `npm run bench` in the cloud session and on CI and record the new baseline below (the Pi figures stay as history); add the budget probe and the GPU kernels to the bench.
+- [ ] **P3 · S** **Test timeouts** tuned for the Pi (browser start 40 s, offline re-cache 30 s, page settles of 2.5–6 s in `scripts/smoke.mjs`) shortened where CI timings allow, to speed up `npm run smoke`.
+
 ### v2.0 Learning platform
 
 - [x] **P2 · M** **Catalogue explorer**: groups on their own views, an explanation and worked example for every entry, 56 new phenomena, deep links to single entries (PR #66).
@@ -883,7 +899,6 @@ Candidates, in order of how much the third dimension adds:
 
 Ideas worth keeping but not yet scheduled:
 
-- *(from v1.2)* **WebGPU compute path** for FFTs, phase screens and per-pixel ray casting, with a mandatory CPU fallback; waits until the CI runners or the cloud development machine expose a WebGPU adapter to test it on.
 - *(from v1.36)* **Soft shadows and tighter framing in the 3-D views**: the scenes have no ground to cast onto, and shadow maps are heavy on phones; framing would fit the camera to the meshes rather than to every ray.
 - *(from v1.36)* **Wide-gamut output** (Display P3 canvases) for spectral colours: needs the colours kept outside sRGB through the computation (the PSF clips negative components today) and a P3 screen to check it on; gains nothing on sRGB screens.
 
