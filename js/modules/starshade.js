@@ -59,7 +59,7 @@ export default function mount(root, meta) {
   const glNote = h('p.note', {});
   const note2 = h('p.note', {}, t('Computing the exact shadow of the petals…'));
   const opt = stage({ aspect: 2.1, label: '', draw: drawOpt, cls: 'plain', minH: 220 });
-  const optNote = h('p.note', {}, t('Press the button to find the best profile for a shade of this size by linear programming (about five seconds on a Raspberry Pi 4).'));
+  const optNote = h('p.note', {}, t('Press the button to find the best profile for a shade of this size by linear programming (a few seconds).'));
   const optBtn = h('button.btn', { type: 'button', onclick: () => runOpt() }, t('Optimise the profile'));
   const rip = stage({ aspect: 2.1, label: '', draw: drawRip, cls: 'plain', minH: 220 });
   const v3 = view3d({ label: '3-D: the telescope, the starshade tens of thousands of kilometres away, and its shadow on the telescope', aspect: 1.9, minH: 260, yaw: -0.7, pitch: 0.35 });
@@ -388,7 +388,7 @@ export default function mount(root, meta) {
   function showOpt(st) {
     const O = optNow(st);
     if (optBusy) return;
-    if (!O) { optNote.textContent = OP ? t('The settings have changed: press the button to optimise again.') : t('Press the button to find the best profile for a shade of this size by linear programming (about five seconds on a Raspberry Pi 4).'); return; }
+    if (!O) { optNote.textContent = OP ? t('The settings have changed: press the button to optimise again.') : t('Press the button to find the best profile for a shade of this size by linear programming (a few seconds).'); return; }
     optNote.innerHTML = t('Optimised profile, tip radius {R} m (this hypergaussian: {H} m), monotone and no more sharply curved than the hypergaussian (|A″| ≤ {K} m⁻²). Worst leak over the {D} m telescope at 400–1000 nm, from the exact radial integral: <strong>{o}</strong>, against {h} for the hypergaussian. Switch on “Real petals with the optimised profile” to see its exact shadow and image.', { R: O.tbl.R.toFixed(1), H: OCCULTERS.hyper.Rmax(st).toFixed(1), K: O.K.toFixed(3), D: st.D, o: O.worst.opt.toExponential(1), h: O.worst.hyper.toExponential(1) });
   }
   function drawOpt(ctx, w, hh) {

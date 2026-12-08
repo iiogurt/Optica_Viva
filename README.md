@@ -1524,6 +1524,7 @@ Optica_Viva/
 │   ├── bench.mjs              Kernel benchmarks (npm run bench)
 │   ├── release.sh             prepare: release PR (date changelog, bump) · publish: tag + GitHub release
 │   ├── worktree.sh            new / finish: one git worktree per branch, cleanup after merge
+│   ├── cloud-setup.sh         Setup for Claude Code cloud sessions (Node 24, best effort; browser check)
 │   ├── screenshots.mjs        Regenerates docs/screenshots (CDP, WebP)
 │   ├── thumbs.mjs             Captures img/thumbs, the home page's card pictures (CDP, WebP)
 │   └── lib/browser.mjs        Dependency-free Chrome DevTools Protocol driver
@@ -1828,7 +1829,7 @@ Every page states its model's assumptions. The main simplifications are:
 | All laboratories | ✅ | ✅ | ✅ |
 | Blur in DoF and tilt-shift (in-house disk kernel, no `ctx.filter`) | ✅ | ✅ | ✅ |
 
-The heavier pages run 256²–512² FFTs or ray-cast hundreds of thousands of rays per update: seeing (animated), coronagraph, tilt-shift, PSF and projection. They are fluid on a modern desktop and noticeably slower on low-power devices such as a Raspberry Pi. Computations are debounced while you drag sliders.
+The heavier pages run 256²–512² FFTs or ray-cast hundreds of thousands of rays per update: seeing (animated), coronagraph, tilt-shift, PSF and projection. They are fluid on a modern desktop and slower on older phones. Computations run in Web Workers and are debounced while you drag sliders.
 
 ---
 
@@ -1883,7 +1884,7 @@ flowchart LR
     C -- fail --> X["❌ abort"]
     C -- pass --> D["branch release/vX.Y.Z<br/><sub>date CHANGELOG · bump versions</sub>"]
     D --> E["release PR"] --> F{"CI green"} --> G["squash-merge to main"]
-    G --> H["release.sh publish X.Y.Z"] --> I["push tag only + gh release"]
+    G --> H["release.sh publish X.Y.Z"] --> I["GitHub release + tag (REST)"]
 ```
 
 ---

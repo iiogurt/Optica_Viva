@@ -4033,7 +4033,7 @@ export default {
   "added suppression": "supresión añadida",
   "Leak added by the ripple, expected over all draws": "Fuga añadida por la ondulación, esperada sobre todos los sorteos",
   "Leak per ripple period": "Fuga por periodo de ondulación",
-  "Press the button to find the best profile for a shade of this size by linear programming (about five seconds on a Raspberry Pi 4).": "Pulse el botón para encontrar mediante programación lineal el mejor perfil para una pantalla de este tamaño (unos cinco segundos en una Raspberry Pi 4).",
+  "Press the button to find the best profile for a shade of this size by linear programming (a few seconds).": "Pulse el botón para encontrar mediante programación lineal el mejor perfil para una pantalla de este tamaño (unos segundos).",
   "Optimise the profile": "Optimizar el perfil",
   "optimised, {l} nm": "optimizado, {l} nm",
   "optimised, tip radius {R} m": "optimizado, radio en las puntas {R} m",

@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- Development moves to Claude Code cloud sessions and the Raspberry Pi 4 is no longer a reference device: `CLAUDE.md`, `CONTRIBUTING.md`, the README's performance note, the roadmap's backlog, the benchmark notes and the bug-report form no longer name it, and the starshade optimiser's note says "a few seconds" in all four languages.
+- `scripts/release.sh` talks to GitHub through REST only (`gh api`): the release PR is opened with the pulls API, and `publish` creates the GitHub release together with its tag on the release commit instead of pushing a tag, so releases should also work behind the cloud sessions' GitHub proxy (not yet tried there). The tag is now lightweight rather than annotated, and `publish` checks that it points at the release commit.
+
+### Added
+- `scripts/cloud-setup.sh`: setup for Claude Code cloud sessions (best effort: installs Node 24 from the npm registry when the image has an older Node, which is otherwise fine since Node 22 is supported; reports the browser the smoke test will use). `CLAUDE.md` describes the cloud workflow (no worktrees, `gh api` instead of `gh pr`).
+
 ## [1.102.0] - 2026-12-02
 
 ### Added

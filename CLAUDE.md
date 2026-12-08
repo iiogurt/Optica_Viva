@@ -17,8 +17,8 @@ Use the most precise model that runs interactively, and state every approximatio
 - Interface strings: wrap them in `t('English text')` (or mark with `N_()` and translate with `t(variable)`) from `js/lib/i18n.js` and add the translation to every `js/locales/*.js`; `test/i18n.test.mjs` fails otherwise. New laboratory titles and blurbs in `MODULES`, control labels, options and hints, readout names, figure captions and `liveCalc()` titles count as interface strings (the toolkit translates them; write them as complete literals). Laboratory explanations stay English for now.
 - Style: match the surrounding code; dark design system in `css/style.css`. Theory text goes in `String.raw` templates with `\( \)` / `\[ \]` math (never `$`). Never put a `//` comment inside a one-line `{ … }` block.
 - Randomness: use the seeded generators in `js/lib/random.js` (`uniform`, `makeRng`); never write a local LCG (consecutive LCG outputs fed to Box–Muller are correlated).
-- The owner's machine is a Raspberry Pi 4. Put heavy pure computations in `js/lib/tasks.js` and call them via `latest(channel)` from `js/lib/compute.js` (module worker, main-thread fallback). Performance targets are in `ROADMAP.md`; `npm run bench` measures the kernels.
-- Node 24 (CI and the owner's machine; Node ≥ 22 required). Run tests with `npm test` (= `node --test test/*.test.mjs`); a bare directory argument fails on Node ≥ 22.
+- Development runs in Claude Code cloud sessions; the Raspberry Pi 4 is no longer a target (owner, 2026-12-08). Keep pages fluid on phones and ordinary laptops: put heavy pure computations in `js/lib/tasks.js` and call them via `latest(channel)` from `js/lib/compute.js` (module worker, main-thread fallback). Performance targets are in `ROADMAP.md`; `npm run bench` measures the kernels.
+- Node 24 (CI; cloud sessions get it from `scripts/cloud-setup.sh`; Node ≥ 22 required). Run tests with `npm test` (= `node --test test/*.test.mjs`); a bare directory argument fails on Node ≥ 22.
 - Browser automation must use real time (`scripts/lib/browser.mjs`, CDP). Chromium's `--virtual-time-budget` never advances Web Workers.
 
 ## Verify before releasing
@@ -34,8 +34,13 @@ Use the most precise model that runs interactively, and state every approximatio
   - **CHANGELOG.md** in Keep a Changelog format: PRs add their entries under `## [Unreleased]` (the release script dates them);
   - **README.md** wherever it is affected (lab gallery, models, validation, structure);
   - **ROADMAP.md**: move shipped items to *Completed*; put new ideas in a milestone or the *Backlog*.
-- Releases are two-phase. (1) `scripts/release.sh prepare X.Y.Z "type(scope): summary"` on an up-to-date `main`: runs checks and tests, creates `release/vX.Y.Z`, turns `[Unreleased]` into `[X.Y.Z] - date` (with compare links), bumps the versions, and opens a release PR. (2) After that PR merges with green CI: `scripts/release.sh publish X.Y.Z` tags the release PR's merge commit (PRs merged after it stay for the next release), pushes **only the tag**, and creates the GitHub release.
+- Releases are two-phase. (1) `scripts/release.sh prepare X.Y.Z "type(scope): summary"` on an up-to-date `main`: runs checks and tests, creates `release/vX.Y.Z`, turns `[Unreleased]` into `[X.Y.Z] - date` (with compare links), bumps the versions, and opens a release PR. (2) After that PR merges with green CI: `scripts/release.sh publish X.Y.Z` creates the GitHub release with its tag on the release PR's merge commit (PRs merged after it stay for the next release); nothing is pushed.
 - Regenerate README screenshots (`docs/screenshots/*.webp`) when visuals change.
+
+## Cloud sessions (Claude Code on the web)
+- Environment setup script: paste the contents of `scripts/cloud-setup.sh` (best effort: installs Node 24 through the npm registry if the image has an older Node; Chrome for Testing at `/usr/bin/google-chrome` serves `npm run smoke` and the screenshots).
+- The session already works on its own branch, so `scripts/worktree.sh` is not used there: branch, commit and `git push -u origin <branch>` as usual.
+- The GitHub proxy blocks GraphQL (`gh pr …`, `gh issue …`) and tag pushes. Use REST through `gh api`: open a PR with `gh api repos/iiogurt/Optica_Viva/pulls -f title=… -f head=<branch> -f base=main -f body=…`, read checks with `gh api repos/iiogurt/Optica_Viva/commits/<sha>/check-runs`, squash-merge with `gh api -X PUT repos/iiogurt/Optica_Viva/pulls/<n>/merge -f merge_method=squash` (GitHub deletes the merged branch itself: `delete_branch_on_merge` is on). `scripts/release.sh` uses only REST and creates the tag on GitHub with the release, so it is meant to run in both places; the first cloud session must confirm `node -v`, `npm run smoke`, and one PR and one release through the proxy, then drop this sentence.
 
 See also `CONTRIBUTING.md` (human-facing version of these rules) and the PR template checklist.
 

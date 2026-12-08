@@ -4033,7 +4033,7 @@ export default {
   "added suppression": "zusätzliche Unterdrückung",
   "Leak added by the ripple, expected over all draws": "Zusätzliches Licht durch die Welligkeit, Erwartungswert über alle Ziehungen",
   "Leak per ripple period": "Zusätzliches Licht je Periode der Welligkeit",
-  "Press the button to find the best profile for a shade of this size by linear programming (about five seconds on a Raspberry Pi 4).": "Drücken Sie die Taste, um per linearer Optimierung das beste Profil für einen Schirm dieser Größe zu finden (etwa fünf Sekunden auf einem Raspberry Pi 4).",
+  "Press the button to find the best profile for a shade of this size by linear programming (a few seconds).": "Drücken Sie die Taste, um per linearer Optimierung das beste Profil für einen Schirm dieser Größe zu finden (einige Sekunden).",
   "Optimise the profile": "Profil optimieren",
   "optimised, {l} nm": "optimiert, {l} nm",
   "optimised, tip radius {R} m": "optimiert, Spitzenradius {R} m",

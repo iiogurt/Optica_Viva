@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Kernel benchmarks (Node, main thread). Prints a Markdown table; in GitHub Actions it is also
-// appended to the job summary. Reference device for budgets: Raspberry Pi 4 (see ROADMAP.md).
+// appended to the job summary. Compare runs on the same machine (CI runner or development VM).
 import { appendFileSync } from 'node:fs';
 import { fft2d } from '../js/lib/fft.js';
 import { rasterAperture, psf, zernikeWavefront } from '../js/lib/pupil.js';
