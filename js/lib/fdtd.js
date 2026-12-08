@@ -64,15 +64,16 @@ function screen(g, p, holes) {
 
 // A simulation: fields, update coefficients and the source. Options: nx, ny, lam (cells per
 // vacuum wavelength), scene and its parameters, source 'plane' (a Gaussian-profiled line source)
-// or 'point'.
-export function makeSim({ nx, ny, lam, scene, p = {}, source = 'plane', x0 = Math.round(nx * 0.33) }) {
+// or 'point'; abs: the absorbing layer's thickness in cells (thicker on a finer grid, so it stays
+// as many wavelengths deep).
+export function makeSim({ nx, ny, lam, scene, p = {}, source = 'plane', x0 = Math.round(nx * 0.33), abs = ABS }) {
   const N = nx * ny, g = { nx, ny, x0, eps: new Float32Array(N).fill(1), pec: new Uint8Array(N) };
   SCENES[scene](g, p);
   // loss per cell: zero inside, growing as d³ into the absorbing layer (matched electric and
   // magnetic losses, so a wave meets no impedance step)
   const loss = new Float32Array(N);
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
-    const d = Math.max(ABS - x, x - (nx - 1 - ABS), ABS - y, y - (ny - 1 - ABS), 0) / ABS;
+    const d = Math.max(abs - x, x - (nx - 1 - abs), abs - y, y - (ny - 1 - abs), 0) / abs;
     loss[y * nx + x] = 0.35 * d * d * d;
   }
   const ca = new Float32Array(N), cb = new Float32Array(N), da = new Float32Array(N), db = new Float32Array(N);
@@ -81,7 +82,7 @@ export function makeSim({ nx, ny, lam, scene, p = {}, source = 'plane', x0 = Mat
     ca[k] = (1 - l) / (1 + l); cb[k] = S / g.eps[k] / (1 + l);
     da[k] = (1 - loss[k]) / (1 + loss[k]); db[k] = S / (1 + loss[k]);
   }
-  return { nx, ny, lam, x0, source, srcX: ABS + 6, eps: g.eps, pec: g.pec, ca, cb, da, db, Ez: new Float32Array(N), Hx: new Float32Array(N), Hy: new Float32Array(N), I: new Float32Array(N), nI: 0, t: 0 };
+  return { nx, ny, lam, x0, source, srcX: abs + Math.round((6 * abs) / ABS), eps: g.eps, pec: g.pec, ca, cb, da, db, Ez: new Float32Array(N), Hx: new Float32Array(N), Hy: new Float32Array(N), I: new Float32Array(N), nI: 0, t: 0 };
 }
 
 // Advance n steps. Once the wave has crossed the grid (`settle` steps), accumulate the

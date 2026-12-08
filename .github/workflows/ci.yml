@@ -55,4 +55,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm run bench
+      # the GPU kernels run on SwiftShader here (Chrome's CPU WebGPU): a check that they run, not a timing
+      - run: npm run bench -- --gpu --swiftshader

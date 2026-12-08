@@ -3,10 +3,16 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot } from '../lib/plot.js';
 import { lut } from '../lib/color.js';
 import { runOn } from '../lib/compute.js';
-import { huygens, S, phaseError, PHASE_TARGET } from '../lib/fdtd.js';
+import { huygens, makeSim, S, phaseError, PHASE_TARGET } from '../lib/fdtd.js';
+import { gpuDevice } from '../lib/gpu.js';
+import { gpuSim } from '../lib/fdtdgpu.js';
 import { t, N_ } from '../lib/i18n.js';
 
-const NX = 280, NY = 190, X0 = 90, SCREEN = NX - 36;
+// The CPU grid (in the compute worker): 280 × 190 cells. With a GPU the same picture is computed on a
+// grid FINE times finer (1024 × 695 cells), so every wavelength spans FINE times more cells and the
+// grid's phase error falls about FINE² times; 2× if that GPU turns out too slow, the CPU if even
+// that is. Sliders keep their units: the wavelength is in cells of the CPU grid.
+const BASE = { nx: 280, ny: 190, x0: 90, screen: 36 }, FINE = 1024 / 280;
 const SLITS = ['single', 'double', 'grating'];
 // field colours: blue (negative) through black to amber (positive)
 const FIELD = (() => {
@@ -32,7 +38,7 @@ export default function mount(root, meta) {
     scene: { type: 'select', label: 'Scene', value: 'double', options: [['single', 'Single slit'], ['double', 'Two slits'], ['grating', 'Grating (9 slits)'], ['edge', 'Straight edge'], ['disc', 'Round obstacle'], ['lens', 'Glass lens'], ['interface', 'Glass surface'], ['film', 'Thin film']] },
     view: { type: 'seg', label: 'Show', value: 'field', options: [['field', 'Field'], ['intensity', 'Brightness (time average)']] },
     source: { type: 'seg', label: 'Source', value: 'plane', options: [['plane', 'Plane wave'], ['point', 'Point source']] },
-    lam: { type: 'range', label: 'Wavelength', min: 8, max: 20, step: 1, value: 12, unit: 'cells' },
+    lam: { type: 'range', label: 'Wavelength', min: 8, max: 20, step: 1, value: 12, unit: 'cells', hint: 'In cells of the 280 × 190 grid; on a GPU each of them is split into finer cells.' },
     w: { type: 'range', label: 'Slit or obstacle width', min: 0.3, max: 6, step: 0.1, value: 1.5, unit: 'λ', when: (st) => ['single', 'double', 'grating', 'disc', 'film'].includes(st.scene) },
     d: { type: 'range', label: 'Slit separation', min: 1.5, max: 10, step: 0.1, value: 4, unit: 'λ', when: (st) => ['double', 'grating'].includes(st.scene) },
     n: { type: 'range', label: 'Refractive index', min: 1, max: 2.5, step: 0.01, value: 1.5, when: (st) => ['lens', 'interface', 'film'].includes(st.scene) },
@@ -45,28 +51,59 @@ export default function mount(root, meta) {
   // with reduced motion the wave starts still: one frame of the developed pattern, and Run animates
   const pause = h('button.btn', { type: 'button', onClick: () => { running = !running; pause.textContent = running ? t('Pause') : t('Run'); if (running) loop(); } }, reducedMotion() ? t('Run') : t('Pause'));
   const restart = h('button.btn', { type: 'button', onClick: () => init() }, t('Restart'));
-  const field = stage({ aspect: NX / NY, label: 'The wave, computed from Maxwell\'s equations (FDTD)', draw: drawField, minH: 240 });
+  const field = stage({ aspect: BASE.nx / BASE.ny, label: 'The wave, computed from Maxwell\'s equations (FDTD)', draw: drawField, minH: 240 });
   const prof = stage({ aspect: 2.4, label: 'Brightness along the screen (dashed line)', draw: drawProfile, minH: 180 });
   root.append(lab([field.el, h('div.rx-actions', { style: { alignItems: 'center' } }, pause, restart, status), prof.el], [h('div.card', {}, ctl.el), h('div.card', {}, ro), calc.el]));
 
+  // the grid: sc cells per CPU-grid cell (1 on the CPU)
+  let sc = 1, NX = BASE.nx, NY = BASE.ny, X0 = BASE.x0, SCREEN = NX - BASE.screen;
   let running = !reducedMotion(), busy = false, alive = true, gen = 0, masks = null, frame = null, scale = 0.2, img = imageCanvas(NX, NY);
-  const params = () => { const st = ctl.state, L = st.lam; return { nx: NX, ny: NY, lam: L, x0: X0, scene: st.scene, source: st.source, p: { w: st.w * L, d: st.d * L, n: st.n, f: st.f * L, tilt: st.tilt } }; };
+  function setGrid(s) {
+    sc = s; NX = Math.round(BASE.nx * s); NY = Math.round(BASE.ny * s); X0 = Math.round(BASE.x0 * s); SCREEN = NX - Math.round(BASE.screen * s);
+    img = imageCanvas(NX, NY);
+  }
+  // the engine: the compute worker, or the GPU (gpuSim, fdtdgpu.js)
+  const cpu = { kind: 'cpu', init: (q) => runOn(0, 'waveInit', q), step: (n, intensity) => runOn(0, 'waveStep', { n, intensity }), destroy() {} };
+  function gpuEngine(dev) {
+    let g = null;
+    return { kind: 'gpu', init(q) { g?.destroy(); const sim = makeSim(q); g = gpuSim(dev, sim); return { eps: sim.eps, pec: sim.pec }; }, step: (n, intensity) => g.step(n, intensity), destroy() { g?.destroy(); g = null; } };
+  }
+  let eng = cpu, frameMs = [];
+  const params = () => { const st = ctl.state, L = st.lam * sc; return { nx: NX, ny: NY, lam: L, x0: X0, scene: st.scene, source: st.source, abs: Math.round(28 * sc), p: { w: st.w * L, d: st.d * L, n: st.n, f: st.f * L, tilt: st.tilt } }; };
   async function init() {
     const my = ++gen;
-    masks = await runOn(0, 'waveInit', params());
+    const m = await eng.init(params());
     if (my !== gen) return;
-    frame = null; scale = 0.2;
+    masks = m; frame = null; scale = 0.2; frameMs = [];
     if (running) { if (!busy) loop(); } else still();
+  }
+  // a GPU that takes over 120 ms a frame (median of the first three): a coarser grid, then the CPU
+  function judge(ms) {
+    if (eng.kind !== 'gpu' || frameMs.length >= 3) return;
+    frameMs.push(ms);
+    if (frameMs.length < 3) return;
+    if (frameMs.sort((a, b) => a - b)[1] <= 120) return;
+    if (sc > 2) setGrid(2); else { eng.destroy(); eng = cpu; setGrid(1); }
+    lastKey = ''; update();
   }
   // a single computed frame after STILL steps (the pattern has formed across the grid), no animation
   const STILL = 600;
+  // On the GPU in frame-sized parts, each timed like a frame (so a slow GPU is noticed); a restart
+  // meanwhile (new settings, another grid) computes the still again.
   async function still() {
     if (busy) return;
     busy = true;
-    const my = gen, st = ctl.state;
-    const r = await runOn(0, 'waveStep', { n: STILL, intensity: st.view === 'intensity' || SLITS.includes(st.scene) });
+    const my = gen, st = ctl.state, total = Math.round(STILL * sc), part = eng.kind === 'gpu' ? Math.round(st.speed * sc) : total;
+    let r = null;
+    for (let done = 0; done < total && my === gen && alive;) {
+      const n = Math.min(part, total - done), t0 = performance.now();
+      r = await eng.step(n, st.view === 'intensity' || SLITS.includes(st.scene));
+      done += n;
+      if (my === gen) judge(((performance.now() - t0) * part) / n);
+    }
     busy = false;
-    if (!alive || my !== gen || !r) return;
+    if (!alive) return;
+    if (my !== gen || !r) { if (running) loop(); else still(); return; }
     frame = r; paint(); field.redraw(); prof.redraw();
     status.textContent = t('{p} periods simulated · {s} time steps', { p: ((r.t * S) / st.lam).toFixed(1), s: r.t });
     if (running) loop();
@@ -78,11 +115,13 @@ export default function mount(root, meta) {
   async function loop() {
     if (!alive || !running || busy) return;
     busy = true;
-    const my = gen, st = ctl.state;
-    const r = await runOn(0, 'waveStep', { n: st.speed, intensity: st.view === 'intensity' || SLITS.includes(st.scene) });
+    const my = gen, st = ctl.state, t0 = performance.now();
+    const r = await eng.step(Math.round(st.speed * sc), st.view === 'intensity' || SLITS.includes(st.scene));
     busy = false;
-    if (!alive || my !== gen || !r) { if (alive && running) requestAnimationFrame(loop); return; }
+    if (!alive || my !== gen || !r) { if (alive) { if (running) requestAnimationFrame(loop); else still(); } return; }
     frame = r; paint(); field.redraw(); prof.redraw();
+    judge(performance.now() - t0);
+    if (my !== gen) return;
     const periods = (r.t * S) / st.lam;
     status.textContent = t('{p} periods simulated · {s} time steps', { p: periods.toFixed(1), s: r.t });
     if (running) requestAnimationFrame(loop);
@@ -91,11 +130,13 @@ export default function mount(root, meta) {
     const st = ctl.state, N = NX * NY, d = img.data, ez = frame.ez;
     if (st.view === 'field') {
       let m = 0;
-      for (let y = 40; y < NY - 40; y++) for (let x = 40; x < NX - 40; x++) m = Math.max(m, Math.abs(ez[y * NX + x]));
+      const e = Math.round(40 * sc);
+      for (let y = e; y < NY - e; y++) for (let x = e; x < NX - e; x++) m = Math.max(m, Math.abs(ez[y * NX + x]));
       scale = Math.max(scale * 0.97, m * 0.8, 1e-6);
     } else if (frame.I) {
       let m = 0;
-      for (let y = 36; y < NY - 36; y++) for (let x = X0 + 4; x < NX - 36; x++) m = Math.max(m, frame.I[y * NX + x]);
+      const e = Math.round(36 * sc);
+      for (let y = e; y < NY - e; y++) for (let x = X0 + Math.round(4 * sc); x < NX - e; x++) m = Math.max(m, frame.I[y * NX + x]);
       scale = m || 1;
     }
     for (let k = 0; k < N; k++) {
@@ -119,32 +160,32 @@ export default function mount(root, meta) {
       ctx.beginPath(); ctx.moveTo(SCREEN * sx, 0); ctx.lineTo(SCREEN * sx, hh); ctx.stroke(); ctx.setLineDash([]);
     }
     // a one-wavelength scale bar
-    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(12, hh - 14, st.lam * sx, 2);
-    ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillText('λ', 12 + st.lam * sx + 5, hh - 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(12, hh - 14, st.lam * sc * sx, 2);
+    ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.fillText('λ', 12 + st.lam * sc * sx + 5, hh - 10);
   }
   function drawProfile(ctx, w, hh) {
     const st = ctl.state;
     if (!frame || !frame.I || !frame.nI) return;
-    const L = st.lam, I = new Float64Array(NY);
+    const L = st.lam * sc, I = new Float64Array(NY), e = Math.round(30 * sc);
     for (let y = 0; y < NY; y++) I[y] = frame.I[y * NX + SCREEN];
-    const m = Math.max(...I.slice(30, NY - 30)) || 1;
-    const series = [{ data: Array.from(I, (v, y) => [(y - NY / 2) / L, v / m]).slice(30, NY - 30), color: '#ffb547', width: 2, label: N_('FDTD (Maxwell)') }];
+    const m = Math.max(...I.slice(e, NY - e)) || 1;
+    const series = [{ data: Array.from(I, (v, y) => [(y - NY / 2) / L, v / m]).slice(e, NY - e), color: '#ffb547', width: 2, label: N_('FDTD (Maxwell)') }];
     const holes = { single: [[0, st.w * L]], double: [[-st.d * L / 2, st.w * L], [st.d * L / 2, st.w * L]], grating: Array.from({ length: 9 }, (_, i) => [(i - 4) * st.d * L, st.w * L]) }[st.scene];
     if (holes && st.source === 'plane') {
       const hz = huygens({ nx: NX, ny: NY, lam: L, x0: X0, holes, x: SCREEN });
-      const hm = Math.max(...hz.slice(30, NY - 30)) || 1;
-      series.push({ data: Array.from(hz, (v, y) => [(y - NY / 2) / L, v / hm]).slice(30, NY - 30), color: 'rgba(255,255,255,0.55)', width: 1.2, dash: [4, 3], label: N_('Huygens–Fresnel') });
+      const hm = Math.max(...hz.slice(e, NY - e)) || 1;
+      series.push({ data: Array.from(hz, (v, y) => [(y - NY / 2) / L, v / hm]).slice(e, NY - e), color: 'rgba(255,255,255,0.55)', width: 1.2, dash: [4, 3], label: N_('Huygens–Fresnel') });
     }
-    plot(ctx, w, hh, { x: { min: -(NY / 2 - 30) / L, max: (NY / 2 - 30) / L, label: 'position on the screen (λ)' }, y: { min: 0, max: 1.1, label: 'brightness (relative)' }, series, legend: true, padT: 32 });
+    plot(ctx, w, hh, { x: { min: -(NY / 2 - e) / L, max: (NY / 2 - e) / L, label: 'position on the screen (λ)' }, y: { min: 0, max: 1.1, label: 'brightness (relative)' }, series, legend: true, padT: 32 });
   }
 
   let lastKey = '';
   function update() {
-    const st = ctl.state, L = st.lam, dist = (SCREEN - X0 - 2) / L, D2R = Math.PI / 180;
+    const st = ctl.state, L = st.lam * sc, dist = (SCREEN - X0 - 2) / L, D2R = Math.PI / 180;
     const key = JSON.stringify(params());
     if (key !== lastKey) { lastKey = key; init().catch(console.error); }
     else if (frame) { paint(); field.redraw(); prof.redraw(); }
-    const rows = [[N_('Grid'), t('{nx} × {ny} cells = {a} × {b} λ', { nx: NX, ny: NY, a: (NX / L).toFixed(1), b: (NY / L).toFixed(1) })], [N_('Courant number S = cΔt/Δx'), String(S)], [N_('Steps per period'), String(Math.round(L / S))]];
+    const rows = [[N_('Grid'), t('{nx} × {ny} cells = {a} × {b} λ', { nx: NX, ny: NY, a: (NX / L).toFixed(1), b: (NY / L).toFixed(1) })], [N_('Courant number S = cΔt/Δx'), String(S)], [N_('Steps per period'), String(Math.round(L / S))], [N_('Computed on'), eng.kind === 'gpu' ? t('the GPU (WebGPU)') : t('the CPU (compute worker)')]];
     let say, tex;
     if (st.scene === 'single') {
       const s = 1 / st.w;
@@ -197,6 +238,8 @@ export default function mount(root, meta) {
     &${tex.split(',\\quad ').join('\\\\ &')}
     \end{aligned}`);
   }
+  // a GPU, where there is one: the finer grid (the CPU grid runs until the device answers)
+  gpuDevice().then((dev) => { if (!dev || !alive) return; eng = gpuEngine(dev); setGrid(FINE); lastKey = ''; update(); });
   update();
 
   root.append(rule(String.raw`\[\Delta y \approx \frac{\lambda L}{d}\]
@@ -207,11 +250,11 @@ export default function mount(root, meta) {
 <h3>The Yee scheme</h3>
 <p>In two dimensions with the electric field along \(z\) (TM\(_z\)), Maxwell's curl equations couple \(E_z\) to the in-plane magnetic field:</p>
 \[\partial_t H_x = -\frac{1}{\mu_0}\partial_y E_z,\qquad \partial_t H_y = \frac{1}{\mu_0}\partial_x E_z,\qquad \partial_t E_z = \frac{1}{\varepsilon}\left(\partial_x H_y - \partial_y H_x\right).\]
-<p>Yee (1966) staggered the three fields by half a cell in space and half a step in time, so every derivative is a centred difference, accurate to second order. The laboratory steps \(H\), then \(E\), on a 280 × 190 grid, with the Courant number \(S = c\,\Delta t/\Delta x = 0.5\), safely inside the two-dimensional stability limit \(1/\sqrt2\).</p>
+<p>Yee (1966) staggered the three fields by half a cell in space and half a step in time, so every derivative is a centred difference, accurate to second order. The laboratory steps \(H\), then \(E\), with the Courant number \(S = c\,\Delta t/\Delta x = 0.5\), safely inside the two-dimensional stability limit \(1/\sqrt2\). On the CPU (a compute worker) the grid is 280 × 190 cells. Where the browser offers a GPU (WebGPU), the same picture is computed on 1024 × 695 cells, 3.66 times finer in each direction, with 3.66 times as many steps per frame. That is about 50 times the work, done by a compute shader that runs the same update in the same 32-bit floats. After 900 steps its fields agree with the CPU's to \(10^{-6}\) of their peak, and the browser tests check this on every change. A GPU that turns out too slow (more than 120 ms a frame) gets a grid twice as fine, and the CPU takes over if even that is too slow. The wavelength slider counts cells of the CPU grid in either case.</p>
 <h3>Numerical dispersion</h3>
 <p>On a grid, waves travel slower than \(c\), more so the fewer cells there are per wavelength. A plane wave of vacuum wavelength \(\lambda\) (in cells) in a medium of index \(n\), travelling at angle \(\theta\) to the grid, has the grid wavenumber \(k\) that solves</p>
 \[\sin^2\frac{k\cos\theta}{2} + \sin^2\frac{k\sin\theta}{2} = \frac{n^2}{S^2}\sin^2\frac{\pi S}{\lambda}.\]
-<p>The error is largest along the grid axes and smallest along the diagonals, and it falls as the square of the resolution. What counts is the number of cells per wavelength in the densest material, \(\lambda/n\). The laboratory aims at a phase-velocity error below 2 %. The readouts give the worst error for the current settings, and the live calculation warns when it is larger. That takes about 9 cells per wavelength in the material: a wavelength slider of at least 8.1 cells in vacuum, 13.1 for \(n = 1.5\) and 17.9 for \(n = 2\), while \(n = 2.5\) cannot reach it on this grid (2.6 % at 20 cells). The predictions in the live calculation are for the continuum, so the simulated pattern then departs from them: at 8 cells and \(n = 2\) the wavelength in the glass is 3.51 cells instead of 4, 12 % short. Stability is a separate condition, \(S \le 1/\sqrt2\), which holds at every setting. The test suite checks the relation against measured wavelengths, in vacuum and in glass up to \(n = 2\).</p>
+<p>The error is largest along the grid axes and smallest along the diagonals, and it falls as the square of the resolution. What counts is the number of cells per wavelength in the densest material, \(\lambda/n\). The laboratory aims at a phase-velocity error below 2 %. The readouts give the worst error for the current settings, and the live calculation warns when it is larger. That takes about 9 cells per wavelength in the material: a wavelength slider of at least 8.1 cells in vacuum, 13.1 for \(n = 1.5\) and 17.9 for \(n = 2\), while \(n = 2.5\) cannot reach it on the CPU grid (2.6 % at 20 cells). On the GPU's finer grid every setting meets the target: the worst case, 8 slider cells and \(n = 2.5\), has 11.7 cells per wavelength in the glass and an error of 1.2 %. The predictions in the live calculation are for the continuum, so the simulated pattern then departs from them: at 8 cells and \(n = 2\) the wavelength in the glass is 3.51 cells instead of 4, 12 % short. Stability is a separate condition, \(S \le 1/\sqrt2\), which holds at every setting. The test suite checks the relation against measured wavelengths, in vacuum and in glass up to \(n = 2\).</p>
 <h3>Materials and boundaries</h3>
 <p>Glass is a cell with \(\varepsilon = n^2\varepsilon_0\); a metal screen is a perfect conductor, where \(E_z = 0\). The edges of the grid are a 28-cell absorbing layer whose electric and magnetic losses grow as the cube of the depth and are matched (\(\sigma^*/\mu_0 = \sigma/\varepsilon_0\)), so an incoming wave meets no impedance step and dies away; a little light still returns at oblique incidence. The plane wave is a soft line source with a broad Gaussian profile, switched on smoothly over three periods; the point source is a single soft cell.</p>
 </div><div>
@@ -229,5 +272,5 @@ export default function mount(root, meta) {
     'M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999), ch. 8 and 11.',
     'E. Hecht, <i>Optics</i>, 5th ed., Pearson (2017), ch. 9–10.',
   ]));
-  return () => { alive = false; gen++; motionQuery?.removeEventListener('change', onMotion); [field, prof].forEach((s) => s.destroy()); };
+  return () => { alive = false; gen++; eng.destroy(); motionQuery?.removeEventListener('change', onMotion); [field, prof].forEach((s) => s.destroy()); };
 }
