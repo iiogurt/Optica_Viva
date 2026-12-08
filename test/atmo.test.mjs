@@ -127,3 +127,37 @@ test('drop size average: nine Gaussian radii and two points per bin converge; th
     assert.ok(err(draft, fine) > draftMin && err(draft, fine) < 0.4, `${a} µm draft: ${err(draft, fine)}`);
   }
 });
+
+test('drop colours: 32 wavelengths halve the colour error of 16 and cut the brightness error 3× against 64 (20 µm drops)', async () => {
+  const { dropRadius, dropLams, DROP_LAMS, profileXYZ, ANTI_STEP } = await import('../js/lib/atmo.js');
+  assert.deepEqual(dropLams(16), DROP_LAMS);
+  assert.deepEqual(DROP_LAMS.slice(0, 2), [405, 425]);
+  const a = 20, w = 0.1, NR = 17, th = antiAngles();
+  const xyz = (n) => {
+    const lams = dropLams(n);
+    return profileXYZ(lams.map((lam) => {
+      let p = null;
+      for (let j = 0; j < NR; j++) { const r = dropRadius(lam, a, w, j, NR, 2).anti; if (!p) p = r; else for (let i = 0; i < r.length; i++) p[i] += r[i]; }
+      return sunSmear(p, ANTI_STEP);
+    }), lams);
+  };
+  const [A, B, C] = [16, 32, 64].map(xyz);
+  let mY = 0;
+  for (let i = 0; i < th.length; i++) if (th[i] >= 10) mY = Math.max(mY, C.Y[i]);
+  const err = (P) => {
+    let dY = 0, dxy = 0;
+    for (let i = 0; i < th.length; i++) {
+      if (th[i] < 10) continue;
+      dY = Math.max(dY, Math.abs(P.Y[i] - C.Y[i]) / mY);
+      if (C.Y[i] < 0.2 * mY) continue;
+      const s = (o) => [o.X[i] / (o.X[i] + o.Y[i] + o.Z[i]), o.Y[i] / (o.X[i] + o.Y[i] + o.Z[i])], [x1, y1] = s(P), [x2, y2] = s(C);
+      dxy = Math.max(dxy, Math.hypot(x1 - x2, y1 - y2));
+    }
+    return { dY, dxy };
+  };
+  const e16 = err(A), e32 = err(B);
+  // the profiles' scale does not depend on the number of wavelengths (each band weighted by its width)
+  assert.ok(e16.dY < 0.06 && e32.dY < 0.02 && e32.dY < 0.4 * e16.dY, JSON.stringify({ e16, e32 }));
+  // the colour (x, y) where the bows are brighter than 20 % of the peak
+  assert.ok(e16.dxy < 0.04 && e32.dxy < 0.02 && e32.dxy < 0.6 * e16.dxy, JSON.stringify({ e16, e32 }));
+});

@@ -252,7 +252,9 @@ export function mie(x, m, mu) {
 
 // Wavelengths used for the drop views, and the scattering-angle grids: around the Sun (corona,
 // θ = 0…CORONA_MAX) and around the antisolar point (glory, fogbow, rainbows, θ = 180° − 0…ANTI_MAX).
-export const DROP_LAMS = Array.from({ length: 16 }, (_, i) => 405 + i * 20);
+// dropLams(n): n wavelengths at the centres of equal bands over 395–715 nm (16 → 405, 425 … 705).
+export const dropLams = (n) => Array.from({ length: n }, (_, i) => 395 + ((i + 0.5) * 320) / n);
+export const DROP_LAMS = dropLams(16);
 export const CORONA_MAX = 20, ANTI_MAX = 60, CORONA_STEP = 0.05, ANTI_STEP = 0.1;
 export const coronaAngles = () => Array.from({ length: Math.round(CORONA_MAX / CORONA_STEP) + 1 }, (_, i) => i * CORONA_STEP);
 export const antiAngles = () => Array.from({ length: Math.round(ANTI_MAX / ANTI_STEP) + 1 }, (_, i) => i * ANTI_STEP);
@@ -318,12 +320,13 @@ export function dropRadius(lam, a, w, j, NR, S = 2) {
   return { corona: out.slice(0, nc), anti: out.slice(nc), qsca: wt * res.qsca };
 }
 
-// XYZ along a profile from per-wavelength profiles (rows of `prof`, one per DROP_LAMS entry),
-// weighting each wavelength by sunlight (a 5800 K blackbody) and the colour-matching functions.
-export function profileXYZ(prof) {
-  const n = prof[0].length, X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n);
-  DROP_LAMS.forEach((lam, li) => {
-    const l = lam * 1e-9, sun = 1 / (l ** 5 * (Math.exp(1.4388e-2 / (l * 5800)) - 1)) / 1e31, c = cmf(lam);
+// XYZ along a profile from per-wavelength profiles (rows of `prof`, one per entry of lams),
+// weighting each wavelength by sunlight (a 5800 K blackbody), the colour-matching functions and its
+// band's width (in units of the 20 nm bands of DROP_LAMS, so the scale does not depend on n).
+export function profileXYZ(prof, lams = DROP_LAMS) {
+  const n = prof[0].length, X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), band = 16 / lams.length;
+  lams.forEach((lam, li) => {
+    const l = lam * 1e-9, sun = (band / (l ** 5 * (Math.exp(1.4388e-2 / (l * 5800)) - 1))) / 1e31, c = cmf(lam);
     for (let i = 0; i < n; i++) { const v = prof[li][i] * sun; X[i] += v * c[0]; Y[i] += v * c[1]; Z[i] += v * c[2]; }
   });
   return { X, Y, Z };

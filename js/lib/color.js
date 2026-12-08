@@ -56,6 +56,16 @@ export function spectralBasis(lambdas) {
   return raw.map((c) => [c[0] / sum[0], c[1] / sum[1], c[2] / sum[2]]);
 }
 
+// Bands around evenly spaced centres lams, each sampled at `sub` points: fine wavelengths, the band
+// of each, and their RGB weights (spectralBasis over all of them, so a flat spectrum still sums to
+// white). Σ f(λ)·basis over a band integrates a spectrum f that changes within one band (a
+// coating's reflectance) instead of reading it at the centre.
+export function bandSamples(lams, sub = 8) {
+  const n = lams.length, d = n > 1 ? (lams[n - 1] - lams[0]) / (n - 1) : 20, fine = [], band = [];
+  for (let i = 0; i < n; i++) for (let s = 0; s < sub; s++) { fine.push(lams[i] + ((s + 0.5) / sub - 0.5) * d); band.push(i); }
+  return { fine, band, sub, basis: spectralBasis(fine) };
+}
+
 export function linspace(a, b, n) {
   if (n === 1) return [(a + b) / 2];
   return Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));

@@ -5,6 +5,7 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot, range } from '../lib/plot.js';
 import { LENSES, autoSemiDiameters, stopIndex, hasMirrors } from '../lib/raytrace.js';
 import { linspace } from '../lib/color.js';
+import { count } from '../lib/budget.js';
 import { pupilKernel } from '../lib/bokeh.js';
 import { latest } from '../lib/compute.js';
 import { view3d } from '../lib/gl3d.js';
@@ -12,7 +13,10 @@ import { t, N_ } from '../lib/i18n.js';
 
 const K = 112; // kernel resolution (px)
 const PALETTE = [[255, 196, 120], [255, 150, 90], [140, 200, 255], [255, 230, 190], [190, 160, 255], [255, 255, 255]];
-const LAMS = linspace(420, 680, 8);
+// wavelengths of the traced kernels: 8, or up to 32 where the 18 kernels still take at most 0.6 s
+// (300 ms with 8 on the reference machine); against 32, the default kernels' chromatic fringes are
+// within 21 % per pixel with 8 and 8 % with 16
+const lams = () => linspace(420, 680, count(8, 300, { max: 32, step: 8, target: 600 }));
 const GRID = [-1, 0, 1]; // traced kernels: 3 × 3 field positions (image heights ±16 mm, ±10.7 mm)
 
 // Colour kernel from the traced lens (linear RGB, K×K) → canvas tinted by the light's colour.
@@ -119,8 +123,8 @@ export default function mount(root, meta) {
       lens3d = st.lens;
     }, () => {});
     note.textContent = t('Tracing rays through the lens for 18 kernels…');
-    const t0 = performance.now();
-    bokehJob('bokehTraced', { lens, sd, lambdas: LAMS, focus: st.focus, near: st.focus / 2, stop: st.stop, blades: st.blades < 3 ? 0 : st.blades, round: st.round, fields, K, grid: 36 }).then((r) => {
+    const t0 = performance.now(), L = lams(), n = L.length;
+    bokehJob('bokehTraced', { lens, sd, lambdas: L, focus: st.focus, near: st.focus / 2, stop: st.stop, blades: st.blades < 3 ? 0 : st.blades, round: st.round, fields, K, grid: 36 }).then((r) => {
       if (!alive) return;
       const ks = r.kernels.map((k) => ({ ...k, K, st: kernelStats({ ...k, K }) }));
       const pick = (side, fx, fy) => ks.find((k) => k.side === side && k.field[0] === fx * 16 && k.field[1] === fy * 10.7);
@@ -128,16 +132,16 @@ export default function mount(root, meta) {
       // display scale per side: the centre of the on-axis kernel at 60 % white
       for (const side of ['bg', 'fg']) gain[side] = (0.6 * 255) / Math.max(1e-30, pick(side, 0, 0).st.centre);
       ks.forEach((k) => { k.cv = PALETTE.map((c) => rgbKernelCanvas(k, c.map((v) => v / 255), gain[k.side])); });
-      TK = { r, ks, pick, st: { ...st }, ms: performance.now() - t0 };
+      TK = { r, ks, pick, st: { ...st }, n, ms: performance.now() - t0 };
       updateTraced();
       scene.redraw(); close.redraw(); prof.redraw();
     }, (e) => { note.textContent = t('Ray tracing failed: {msg}', { msg: e.message }); });
   }
   function updateTraced() {
-    const { r, pick, st, ms } = TK, lens = LENSES[st.lens];
+    const { r, pick, st, n, ms } = TK, lens = LENSES[st.lens];
     const b0 = pick('bg', 0, 0), f0 = pick('fg', 0, 0), bc = pick('bg', 1, 1);
     const f = r.efl, N = r.fnum, s = st.focus, cThin = (f * f) / (N * (s - f));
-    note.textContent = t('Traced: 18 kernels × {n} wavelengths through the {lens} in {s} s. Background lights at infinity, foreground lights at {near} m.', { n: LAMS.length, lens: lens.name.split(' (')[0], s: (ms / 1000).toFixed(1), near: (s / 2000).toFixed(2) });
+    note.textContent = t('Traced: 18 kernels × {n} wavelengths through the {lens} in {s} s. Background lights at infinity, foreground lights at {near} m.', { n, lens: lens.name.split(' (')[0], s: (ms / 1000).toFixed(1), near: (s / 2000).toFixed(2) });
     const rc = (k) => k.st.rim / k.st.centre;
     const look = (q) => t(q > 1.08 ? N_('bright rim') : q < 0.92 ? N_('soft edge, bright centre') : N_('nearly uniform'));
     ro.replaceChildren(readouts([
@@ -393,7 +397,7 @@ export default function mount(root, meta) {
 <h3>Onion rings and apodisation</h3>
 <p>Moulded or ground aspheric surfaces carry small periodic figure errors from the tool path. A ripple \(\delta W\propto\sin(k\rho^2)\) produces a slope error that modulates the ray density into concentric rings: "onion-ring" bokeh. An apodisation element, a radially graded neutral-density filter (Sony STF, Fujifilm APD), weights the pupil by \(T(\rho)\). The disk edge then fades smoothly, at the cost of about 1 stop of light (T-stop vs f-stop).</p>
 <h3>Bokeh from the traced lens</h3>
-<p>The default model needs none of these sliders. It traces exact rays through the chosen prescription: background lights at infinity, foreground lights at half the focus distance, and the sensor placed at the real-ray image of the focus distance. A \(37\times37\) grid of rays per wavelength (8 wavelengths) is rasterised as triangles. Each triangle carries its share of the flux, \(\Phi_\triangle\), spread over its image area \(A_\triangle\). The irradiance \(E = \Phi_\triangle/A_\triangle\) therefore holds energy exactly, including caustics where triangles fold over. The iris polygon and every clear aperture are tested per pixel, which keeps outlines sharp. Every effect above then emerges from the lens itself:</p>
+<p>The default model needs none of these sliders. It traces exact rays through the chosen prescription: background lights at infinity, foreground lights at half the focus distance, and the sensor placed at the real-ray image of the focus distance. A \(37\times37\) grid of rays per wavelength (8 wavelengths, or up to 32 where the 18 kernels finish within 0.6 s: against 32, the colour fringes of the default kernels are within 21 % per pixel with 8 and 8 % with 16) is rasterised as triangles. Each triangle carries its share of the flux, \(\Phi_\triangle\), spread over its image area \(A_\triangle\). The irradiance \(E = \Phi_\triangle/A_\triangle\) therefore holds energy exactly, including caustics where triangles fold over. The iris polygon and every clear aperture are tested per pixel, which keeps outlines sharp. Every effect above then emerges from the lens itself:</p>
 <ul>
 <li>the lens's real spherical aberration sets the rim or soft edge, with the sign flipping between foreground and background;</li>
 <li>longitudinal colour (secondary spectrum) produces the classic <em>magenta foreground and green background</em> fringes of achromatised lenses, while a simple singlet shows violet behind focus and red in front;</li>

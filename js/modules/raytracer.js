@@ -7,7 +7,7 @@ import { openGlassMap } from '../lib/glassmap.js';
 import { wavelengthCSS } from '../lib/color.js';
 import { plot, range } from '../lib/plot.js';
 import { latest } from '../lib/compute.js';
-import { follow } from '../lib/budget.js';
+import { follow, fits, SETTLE } from '../lib/budget.js';
 import { mtfDiffraction } from '../lib/pupil.js';
 import { lut } from '../lib/color.js';
 import { paintMap, toe, keyOf } from '../lib/pixels.js';
@@ -469,7 +469,7 @@ export default function mount(root, meta) {
 
   // Diffraction PSF from the traced OPD (Huygens/Fraunhofer).
   let psfData = null;
-  // 41×41 aimed rays for the OPD grid plus two 256² FFTs run in the compute worker
+  // 41×41 aimed rays for the OPD grid plus two 256² FFTs (81×81 and 512² once the controls rest) run in the compute worker
   // MTF across the field (worker): 7 field positions × traced pupil → PSF → OTF
   const mtfJob = latest('lensMTF');
   let mtfData = null;
@@ -509,11 +509,20 @@ export default function mount(root, meta) {
     scene3dLens = S.lens;
   }, 150);
 
+  // 256² (41 × 41 traced rays) follows the controls; once they rest for 300 ms, 512² (81 × 81 rays:
+  // a pupil twice as finely sampled, so twice the wavefront slope before it aliases) where that takes
+  // at most SETTLE (about 130 ms on the reference machine)
   const psfJob = latest('lensPSF');
-  const computePSF = follow(() => {
+  let psfTimer = 0;
+  const sendPSF = (n) => {
     const m = model; if (!m) return;
-    psfJob('lensPSF', { lens: m.lens, sd: m.sd, theta: m.theta, zImg: m.zImg, N: Math.abs(m.pd.efl) / m.lens.epd })
+    psfJob('lensPSF', { lens: m.lens, sd: m.sd, theta: m.theta, zImg: m.zImg, N: Math.abs(m.pd.efl) / m.lens.epd, n })
       .then((r) => { psfData = r; psfStage.redraw(); }).catch(console.error);
+  };
+  const computePSF = follow(() => {
+    clearTimeout(psfTimer);
+    sendPSF(256);
+    if (fits(130, SETTLE)) psfTimer = setTimeout(() => sendPSF(512), 300);
   }, 'lensPSF', 120);
 
   const infer = lut('inferno'), div = lut('diverging');
@@ -523,11 +532,12 @@ export default function mount(root, meta) {
     const d = psfData, n = d.n;
     const side = Math.min(hh - 60, w / 2 - 24);
     // OPD map (central crop = pupil)
-    const crop = 128, off = (n - crop) / 2;
+    // the pupil spans half the grid; the PSF shows the central 128 px (λN/2 each) at either size
+    const crop = 128, off = (n - crop) / 2, pc = n / 2, poff = (n - pc) / 2;
     let wmax = 1e-9;
     for (let i = 0; i < n * n; i++) if (d.amp[i]) wmax = Math.max(wmax, Math.abs(d.Wmap[i]));
     const x1 = w / 4 - side / 2, y1 = 28, win = { w: n, h: n, x0: off, y0: off, cw: crop, ch: crop };
-    paintMap(st, { x: x1, y: y1, w: side, h: side }, { ...win, a: d.Wmap, mask: d.amp, bg: [5, 6, 10], lut: div, value: (v) => (v / wmax) * 0.5 + 0.5 }, keyOf(d), 0);
+    paintMap(st, { x: x1, y: y1, w: side, h: side }, { w: n, h: n, x0: poff, y0: poff, cw: pc, ch: pc, a: d.Wmap, mask: d.amp, bg: [5, 6, 10], lut: div, value: (v) => (v / wmax) * 0.5 + 0.5 }, keyOf(d), 0);
     // PSF (log stretch, central 128 px)
     let mx = 0; for (let i = 0; i < n * n; i++) mx = Math.max(mx, d.I[i]);
     const x2 = (3 * w) / 4 - side / 2;
@@ -745,7 +755,7 @@ export default function mount(root, meta) {
 <h3>From rays to waves</h3>
 <p>The optical path length \(\mathrm{OPL} = \sum n_i t_i\) is accumulated from a common incident wavefront to the exit-pupil reference sphere. That sphere is centred on the chief-ray image point, and its radius is the distance from the exit pupil. The optical path difference</p>
 \[W(p_x,p_y) = \mathrm{OPL}(p_x,p_y) - \mathrm{OPL}_\text{chief}\]
-<p>is sampled on a 41×41 grid of rays aimed at the stop, interpolated onto the FFT grid, and propagated by the Fraunhofer integral \(\mathrm{PSF} = |\mathcal F\{P\,e^{i2\pi W/\lambda}\}|^2\). The Strehl ratio is the peak of this PSF divided by the peak for \(W=0\).</p>
+<p>is sampled on a 41×41 grid of rays aimed at the stop, interpolated onto the FFT grid, and propagated by the Fraunhofer integral \(\mathrm{PSF} = |\mathcal F\{P\,e^{i2\pi W/\lambda}\}|^2\). The Strehl ratio is the peak of this PSF divided by the peak for \(W=0\). The pupil fills half of a \(256^2\) grid, so each PSF pixel is \(\lambda N/2\). Once the controls rest, and where the machine does it within 0.3 s, the page traces 81×81 rays onto a \(512^2\) grid instead. The PSF pixel is the same, but the pupil has twice as many pixels across. The wavefront can then be twice as steep before it aliases (the warning appears when \(W\) changes by more than λ/2 between neighbouring pupil pixels), and the PSF's field is twice as wide before it wraps around. For the Cooke triplet at 14° the two agree in Strehl ratio to 1 % and in RMS wavefront to 0.5 %.</p>
 <p>The FFT grid is not laid out in stop coordinates but in the direction cosines \((L, M)\) of the line from each ray's point on the reference sphere to the image point. In these coordinates the Debye integral onto the sensor plane is exact: a plane wave \(e^{ik(Lx+My)}\) is linear in the sensor coordinates. Off axis the exit pupil, seen from the image point, is foreshortened tangentially (for a flat pupil by \(\approx\cos^2\theta'\), where \(\theta'\) is the chief-ray angle; about 0.94 at the Cooke's 20° edge) and distorted by pupil aberrations, so the PSF stretches along the radius of the field. A least-squares quartic maps \((L, M)\) back to stop coordinates, and the amplitude carries \(\sqrt{|\partial(p_x,p_y)/\partial(L,M)|}\) so that the entrance pupil is uniformly lit. Using the rays' own directions instead would count the transverse aberration twice. Fresnel losses and the obliquity factor are neglected.</p>
 <div class="callout">Try this: choose the <em>plano-convex</em> singlet, then its <em>reversed</em> twin. Bending alone changes the spherical aberration about 4× (the P–V OPD goes from ≈4.8 λ to ≈18.6 λ). Coddington's shape factor \(q = (R_2+R_1)/(R_2-R_1)\) controls it, with the optimum near \(q\approx+0.7\) for \(n\approx1.5\). Then open the achromat and watch the chromatic focal shift fold from a line into a parabola.</div>
 <h3>Four classic forms</h3>
@@ -781,5 +791,5 @@ export default function mount(root, meta) {
     'Zemax sample prescriptions "Cooke 40 degree field" and "Double Gauss 28 degree field" (classic textbook forms).',
   ]));
 
-  return () => { [layout, zoom, spot, fan, chroma, mtfSt, fieldSt, seidSt, psfStage, tolHist, sensSt].forEach((s) => s.destroy()); v3.destroy(); };
+  return () => { clearTimeout(psfTimer); [layout, zoom, spot, fan, chroma, mtfSt, fieldSt, seidSt, psfStage, tolHist, sensSt].forEach((s) => s.destroy()); v3.destroy(); };
 }

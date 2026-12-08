@@ -7,7 +7,7 @@ import { scale, observe } from '../lib/budget.js';
 import { view3d } from '../lib/gl3d.js';
 import { index } from '../lib/glass.js';
 import { fresnel, stackReflectance, COATINGS } from '../lib/thinfilm.js';
-import { spectralBasis, linspace, cmf, xyzToLinearRGB, gamutClip, oetf } from '../lib/color.js';
+import { spectralBasis, bandSamples, linspace, cmf, xyzToLinearRGB, gamutClip, oetf } from '../lib/color.js';
 import { rasterAperture, psf, rescale } from '../lib/pupil.js';
 import { plot, range } from '../lib/plot.js';
 import { paint, encode } from '../lib/pixels.js';
@@ -15,7 +15,7 @@ import { makeScene, radiance, aces } from '../lib/flarescene.js';
 import { t } from '../lib/i18n.js';
 
 const LAMS = linspace(420, 680, 8);
-const BASIS = spectralBasis(LAMS);
+const BASIS = spectralBasis(LAMS), FINE = bandSamples(LAMS, 8);
 
 // Residual reflection colour of a coating (under an equal-energy illuminant, normalised).
 function coatingColour(layers, ns, th) {
@@ -76,6 +76,10 @@ export default function mount(root, meta) {
   // wider up to the canvas's device pixels where the compute budget allows
   const refinedW = () => scale(360, 428, { max: Math.max(360, Math.min(720, Math.round((view.w || 0) * (view.dpr || 1)))), exp: 1.2, step: 8 });
   // laid out or resized: trace again when the budget now asks for a different refined width
+  // and up to 32 wavelengths instead of 8 where the refined pass still finishes within 1.5 s (a
+  // coating's ghosts change colour within a few tens of nanometres; cost grows as about n^0.9)
+  const refinedCost = (W, n) => 428 * (W / 360) ** 1.2 * (n / 8) ** 0.9;
+  const refinedLams = (W) => linspace(420, 680, scale(8, refinedCost(W, 8), { max: 32, step: 8, exp: 0.9, target: 1500 }));
   view.resized = () => { if (rays && !rays.draft && rays.W !== refinedW()) requestRays(false, true); };
   function requestRays(draft, force = false) {
     if (!G || G.st.model !== 'rays') return;
@@ -83,7 +87,7 @@ export default function mount(root, meta) {
     if (!force && (key === lastKey || (rays && rays.set === setKey() && rays.sun + '' === sun + '' && (draft || !rays.draft)))) return;
     lastKey = key;
     const th = [((sun[0] - 0.5) * 36) / G.par.efl, ((0.5 - sun[1]) * 24) / G.par.efl];
-    want = { set: setKey(), sun: sun.slice(), draft, args: { lens: G.lens, sd: G.sd, coat: G.st.coat, blades: G.st.blades, lambdas: LAMS, theta: th, W: draft ? 240 : refinedW(), grid: draft ? 16 : 32, cull: 1e-6 } };
+    want = { set: setKey(), sun: sun.slice(), draft, args: { lens: G.lens, sd: G.sd, coat: G.st.coat, blades: G.st.blades, lambdas: draft ? LAMS : refinedLams(refinedW()), theta: th, W: draft ? 240 : refinedW(), grid: draft ? 16 : 32, cull: 1e-6 } };
     if (!busy) pump();
   }
   function pump() {
@@ -96,13 +100,13 @@ export default function mount(root, meta) {
     run('flareGhosts', job.args).then((r) => {
       busy = false;
       if (!alive) return;
-      rays = { ...r, set: job.set, sun: job.sun, draft: job.draft, ms: performance.now() - t0 };
-      if (!job.draft) observe(428 * (job.args.W / 360) ** 1.2, taskTime('flareGhosts'));
+      rays = { ...r, set: job.set, sun: job.sun, draft: job.draft, nLam: job.args.lambdas.length, ms: performance.now() - t0 };
+      if (!job.draft) observe(refinedCost(job.args.W, job.args.lambdas.length), taskTime('flareGhosts'));
       toned = null;
       view.redraw();
       if (want) pump();
       else if (job.draft && !dragging) requestRays(false);
-      if (!busy) rayNote.textContent = (rays.draft ? t('Real-ray ghosts (draft): {paths} visible paths × {n} wavelengths, {k} k rays, {culled} paths too faint to show, {s} s.', { paths: rays.stats.paths, n: LAMS.length, k: (rays.stats.rays / 1000).toFixed(0), culled: rays.stats.culled, s: (rays.ms / 1000).toFixed(1) }) : t('Real-ray ghosts (refined): {paths} visible paths × {n} wavelengths, {k} k rays, {culled} paths too faint to show, {s} s.', { paths: rays.stats.paths, n: LAMS.length, k: (rays.stats.rays / 1000).toFixed(0), culled: rays.stats.culled, s: (rays.ms / 1000).toFixed(1) }));
+      if (!busy) rayNote.textContent = (rays.draft ? t('Real-ray ghosts (draft): {paths} visible paths × {n} wavelengths, {k} k rays, {culled} paths too faint to show, {s} s.', { paths: rays.stats.paths, n: rays.nLam, k: (rays.stats.rays / 1000).toFixed(0), culled: rays.stats.culled, s: (rays.ms / 1000).toFixed(1) }) : t('Real-ray ghosts (refined): {paths} visible paths × {n} wavelengths, {k} k rays, {culled} paths too faint to show, {s} s.', { paths: rays.stats.paths, n: rays.nLam, k: (rays.stats.rays / 1000).toFixed(0), culled: rays.stats.culled, s: (rays.ms / 1000).toFixed(1) }));
     }, (e) => { busy = false; rayNote.textContent = t('Ghost tracing failed: {msg}', { msg: e.message }); });
   }
   // ghost image × gain, added to the display values like the paraxial ghosts' alpha (same
@@ -139,21 +143,28 @@ export default function mount(root, meta) {
     const layers = COATINGS[st.coat].layers(1.6);
     // per-surface reflectance per wavelength (coated if air on either side)
     const S = lens.surfaces;
-    const Rsurf = S.map((s, k) => LAMS.map((l) => {
-      const n1 = k === 0 ? 1 : index(S[k - 1].glass, l), n2 = index(s.glass, l);
+    const reflect = (k, l) => {
+      const n1 = k === 0 ? 1 : index(S[k - 1].glass, l), n2 = index(S[k].glass, l);
       if (Math.abs(n1 - n2) < 1e-6) return 0;
       const glassN = Math.max(n1, n2);
       return n1 === 1 || n2 === 1 ? stackReflectance(st.coat === 'graded' ? COATINGS.graded.layers(glassN) : layers, 1, glassN, l, 0).R : fresnel(n1, n2, 0).R;
-    }));
+    };
+    const Rsurf = S.map((s, k) => LAMS.map((l) => reflect(k, l)));
+    // the ghosts' colours integrate R_i R_j over each band (8 points), not just its centre: a
+    // coating's two reflections change several-fold within 37 nm near the ends of the spectrum
+    const Rfine = S.map((s, k) => FINE.fine.map((l) => reflect(k, l)));
     const ghosts = [];
     LAMS.forEach((l, li) => {
       const pl = paraxial(lens, l);
       for (const g of paraxialGhosts(lens, l, par.zImage)) {
         const R = Rsurf[g.i][li] * Rsurf[g.j][li];
-        if (R < 1e-9) continue;
+        let Rb = 0;
+        const rgb = [0, 0, 0];
+        for (let f = li * FINE.sub; f < (li + 1) * FINE.sub; f++) { const v = Rfine[g.i][f] * Rfine[g.j][f], w = FINE.basis[f]; Rb += v / FINE.sub; rgb[0] += v * w[0]; rgb[1] += v * w[1]; rgb[2] += v * w[2]; }
+        if (Rb < 1e-9) continue;
         const [A, B] = g.M, [C, D] = g.stopM;
         if (Math.abs(C) < 1e-9) continue;
-        ghosts.push({ i: g.i, j: g.j, li, R, k: B - (A * D) / C, rho: Math.abs(A / C) * pl.stopR, flip: Math.sign(A / C) });
+        ghosts.push({ i: g.i, j: g.j, li, R, Rb, tint: rgb.map((v) => v / Rb), k: B - (A * D) / C, rho: Math.abs(A / C) * pl.stopR, flip: Math.sign(A / C) });
       }
     });
     const rEP = lens.epd / 2;
@@ -242,10 +253,10 @@ export default function mount(root, meta) {
     if (!fresh) for (const g of G.ghosts) {
       const gx = cx + g.k * th[0] * mmpx, gy = cy - g.k * th[1] * mmpx;
       const rpx = Math.max(1.2, g.rho * mmpx);
-      const E = g.R * (G.rEP / Math.max(g.rho, 1.2 / mmpx)) ** 2 * gain / LAMS.length;
+      const E = g.Rb * (G.rEP / Math.max(g.rho, 1.2 / mmpx)) ** 2 * gain / LAMS.length;
       if (E < 0.002) continue;
       const a = Math.min(1, E);
-      const [r, gg, b] = BASIS[g.li].map((v) => v * LAMS.length);
+      const [r, gg, b] = g.tint.map((v) => v * LAMS.length);
       ctx.fillStyle = `rgba(${Math.min(255, r * 255) | 0},${Math.min(255, gg * 255) | 0},${Math.min(255, b * 255) | 0},${a})`;
       ctx.beginPath();
       for (let k = 0; k <= st.blades; k++) {
@@ -308,7 +319,7 @@ export default function mount(root, meta) {
 \[\mathbf y_g = \left(B - \tfrac{AD}{C}\right)\theta,\qquad \rho_g = \left|\tfrac{A}{C}\right|r_\text{stop}.\]
 <p>It is a scaled, possibly inverted, image of the iris polygon, centred on the line through the source and the image centre. Its irradiance relative to the source flux is \(R_iR_j\,(r_{EP}/\rho_g)^2\). Ghosts that happen to focus near the sensor (\(\rho_g\to0\)) become intense points, the most objectionable kind. This paraxial model is the instant preview.</p>
 <h3>Real-ray ghosts</h3>
-<p>The default model traces exact rays (vector Snell's law and the law of reflection \(\mathbf d' = \mathbf d + 2\cos\theta_i\,\hat{\mathbf n}\)) through every path at 8 wavelengths, following Hullin et al.'s full method. A coarse grid on the entrance plane finds the bundle that survives each path. A fine grid of \(33\times33\) rays is then rasterised as triangles, and each triangle carries the flux \(R_iR_j\,E_\text{src}\,\Delta A\cos\theta\) spread over its image area. Irradiance therefore rises where the ghost is compressed (caustics) and falls where it is stretched. The iris polygon and every clear aperture are checked per pixel through an interpolated aperture gauge \(g = \max_k r_k/r_{\max,k}\), so ghost edges stay sharp. Irradiance is averaged per vertex over the triangles around it (Hullin's vertex averaging) and interpolated across each triangle, so the grid cells leave no steps. Each ghost is also a defocused image of its limiting aperture: the rays inside it would meet \(\Delta z\) beyond the sensor, and with their slopes spreading as \(s\,g\) its defocus is \(W_{020} = \Delta z\,s^2/2\), per wavelength (it matches the paraxial matrices within 2 %). The edge is then a knife edge in a converging wave, with intensity \(\tfrac12[(C(u)+\tfrac12)^2 + (S(u)+\tfrac12)^2]\) at \(u = 2\sqrt{W_{020}/\lambda}\,(1-g)\): a quarter on the geometric edge, a first bright fringe 37 % above the interior and rings that fade inward. It is averaged over each pixel, so ghosts thousands of waves out of focus keep a plain edge, and it is left out for ghosts within 10 waves of focus, where the knife-edge picture fails. A ghost path can cross the stop three times, and each crossing clips it. Each reflectance is the coating's thin-film \(R(\theta,\lambda)\) at the ray's actual angle, and becomes 1 beyond the critical angle (total internal reflection). In the paraxial limit the traced ghosts reproduce the matrix model's position, size and flux within 2–3 % (see the test suite). Off axis they show what it leaves out: vignetting by the barrel, cat's-eye clipping, comatic smear and non-uniform irradiance. Paths whose estimated peak would stay below 10⁻⁶ of the source irradiance are skipped. Because the traced image contains every faint ghost, only the scatter part of the veiling glare is added on top.</p>
+<p>The default model traces exact rays (vector Snell's law and the law of reflection \(\mathbf d' = \mathbf d + 2\cos\theta_i\,\hat{\mathbf n}\)) through every path, following Hullin et al.'s full method, at 8 wavelengths while the sun moves and up to 32 once it rests, where the machine finishes within 1.5 s. The twice-reflected spectrum \(R_i(\lambda)R_j(\lambda)\) of a modern multilayer changes several-fold within 40 nm near the ends of the spectrum: against 64 wavelengths, the summed colour of the double-Gauss's QHQ-coated ghosts is wrong by a factor of 2 in blue with 8, by 30 % with 16 and by 10 % with 32, while uncoated ghosts agree to 1 % with 8. The paraxial model keeps its 8 polygons per path but gives each one the band's integral \(\textstyle\sum R_iR_j\,\bar w(\lambda)\) over 8 points, which costs nothing. A coarse grid on the entrance plane finds the bundle that survives each path. A fine grid of \(33\times33\) rays is then rasterised as triangles, and each triangle carries the flux \(R_iR_j\,E_\text{src}\,\Delta A\cos\theta\) spread over its image area. Irradiance therefore rises where the ghost is compressed (caustics) and falls where it is stretched. The iris polygon and every clear aperture are checked per pixel through an interpolated aperture gauge \(g = \max_k r_k/r_{\max,k}\), so ghost edges stay sharp. Irradiance is averaged per vertex over the triangles around it (Hullin's vertex averaging) and interpolated across each triangle, so the grid cells leave no steps. Each ghost is also a defocused image of its limiting aperture: the rays inside it would meet \(\Delta z\) beyond the sensor, and with their slopes spreading as \(s\,g\) its defocus is \(W_{020} = \Delta z\,s^2/2\), per wavelength (it matches the paraxial matrices within 2 %). The edge is then a knife edge in a converging wave, with intensity \(\tfrac12[(C(u)+\tfrac12)^2 + (S(u)+\tfrac12)^2]\) at \(u = 2\sqrt{W_{020}/\lambda}\,(1-g)\): a quarter on the geometric edge, a first bright fringe 37 % above the interior and rings that fade inward. It is averaged over each pixel, so ghosts thousands of waves out of focus keep a plain edge, and it is left out for ghosts within 10 waves of focus, where the knife-edge picture fails. A ghost path can cross the stop three times, and each crossing clips it. Each reflectance is the coating's thin-film \(R(\theta,\lambda)\) at the ray's actual angle, and becomes 1 beyond the critical angle (total internal reflection). In the paraxial limit the traced ghosts reproduce the matrix model's position, size and flux within 2–3 % (see the test suite). Off axis they show what it leaves out: vignetting by the barrel, cat's-eye clipping, comatic smear and non-uniform irradiance. Paths whose estimated peak would stay below 10⁻⁶ of the source irradiance are skipped. Because the traced image contains every faint ghost, only the scatter part of the veiling glare is added on top.</p>
 </div><div>
 <h3>Anti-reflection coatings: the characteristic matrix</h3>
 <p>A layer of index \(n_j\) and thickness \(d_j\) has the characteristic matrix</p>

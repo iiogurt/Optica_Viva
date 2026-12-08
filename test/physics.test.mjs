@@ -1137,3 +1137,15 @@ test('Mie rainbows: the brightest part of the bow approaches the geometric angle
   const ratio = d100 / d1000;
   assert.ok(ratio > 3.5 && ratio < 6.5, `ratio ${ratio}, Airy 10^(2/3) = 4.64`);
 });
+
+test('traced lens PSF: 512² with 81 × 81 rays agrees with 256² and 41 × 41, and halves the wavefront step per pupil pixel', async () => {
+  const { TASKS } = await import('../js/lib/tasks.js');
+  const { autoSemiDiameters } = await import('../js/lib/raytrace.js');
+  const L = LENSES.cooke, p = paraxial(L), sd = autoSemiDiameters(L);
+  const at = (n) => TASKS.lensPSF({ lens: L, sd, theta: 14, zImg: p.zImage, N: p.efl / L.epd, n }).result;
+  const a = at(256), b = at(512);
+  assert.equal(a.n, 256); assert.equal(b.n, 512);
+  near(b.strehl / a.strehl, 1, 0.02, 'Strehl, 512² against 256²');
+  near(b.rmsW / a.rmsW, 1, 0.01, 'RMS wavefront, 512² against 256²');
+  assert.ok(b.maxStep < 0.6 * a.maxStep, `largest OPD step per pupil pixel ${b.maxStep} vs ${a.maxStep}`);
+});
