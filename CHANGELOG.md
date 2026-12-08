@@ -9,9 +9,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - **A measured compute budget** (`js/lib/budget.js`): a probe of two 256² FFTs and 1000 traced rays (`js/lib/probe.js`, 9 ms on the reference machine) runs once in the compute worker and gives the machine's speed, kept for 30 days; pages ask whether a job fits a frame, or how large a grid, count or width may be, never below the sizes they used before. Jobs timed in the worker (`taskTime` in `compute.js`) keep the estimate current through the median of recent jobs. `?budget=<k>` fixes it for tests and screenshots.
 - The PSF laboratory computes the full 512² image at once, without the 256² preview, where the budget says it fits within a frame.
+- **The live waves on the GPU** (`#/waves`):
+  - Where the browser offers WebGPU, Maxwell's equations are stepped by compute shaders (`js/lib/gpu.js`, `js/lib/fdtdgpu.js`) on 1024 × 695 cells instead of 280 × 190: the same picture, 3.66 times finer in each direction.
+  - The grid's phase error stays within the 2 % target at every setting (at most 1.2 %, where the CPU grid reaches 27 %, at 8 cells and n = 2.5).
+  - A slow GPU gets a grid twice as fine, then the CPU. `?gpu=0` keeps the CPU path.
+  - The browser tests check the GPU fields against the CPU's within 10⁻⁶ of the peak.
+- `npm run bench` gains the v1.103 kernels; `--gpu` times a GPU frame in headless Chrome (`--swiftshader` without a GPU).
 
 ### Changed
 - **Rainbows from drops up to 1 mm, and a converged size average**: the drop radius now reaches 1 mm (from 300 µm), where raindrops stop being spheres. The spread of drop sizes is a Gaussian distribution (standard deviation w a/√2, the variance of the three radii used before); while the controls move the three radii answer at once, and when they rest the profiles are refined with 17 radii (below 100 µm) or 9 radii and two points per angle bin, in small jobs abandoned as soon as the controls move again (`radiusNodes`, `dropRadius` in `atmo.js`, worker task `dropRadius`; `parallel()` takes `cancelled`). The rainbows and fogbow are then within 3 % of a converged reference from 20 µm to 1 mm, where the three radii missed 5 % (26 % at 20 µm); the theory text states that the glory's brightness converges only to 10–20 %. New validation: the rainbow's brightest part approaches the geometric angle as a^−2/3 (0.9° inside at 100 µm, 0.2° at 1 mm), as Airy's theory says.
+- **Faster browser tests**: `npm run smoke` polls each page for its results instead of waiting a fixed 2.5–6 s, and counts console errors until a page's checks end. It runs in 5 min 50 s instead of 8 min 47 s.
 - **Finer spectra where the machine allows**:
   - When the controls rest, the drop views refine with 32 wavelengths instead of 16. Against 64, the bows' colour error halves and their brightness error falls from 5 % to 1.3 %.
   - The flare's refined real-ray ghosts use up to 32 wavelengths instead of 8. With QHQ coatings, 8 wavelengths made the blue ghosts twice too bright.

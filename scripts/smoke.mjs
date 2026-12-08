@@ -12,13 +12,22 @@ import { assemble, verify } from './site.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ids = [...readFileSync(resolve(ROOT, 'js/app.js'), 'utf8').matchAll(/\{ id: '([a-z0-9-]+)'/g)].map((m) => m[1]);
+const SETTLE = 1200; // ms each page is watched at least (it was a fixed 2.5 s)
+// open a page and wait until `sel` is in it (at most 15 s), then `after` ms more; returns its errors
+async function open(url, sel, after = 300) {
+  await page.goto(url, 300);
+  for (let k = 0; k < 75 && !(await page.eval(`!!document.querySelector(${JSON.stringify(sel)})`)); k++) await sleep(200);
+  await sleep(after);
+  return page.errors();
+}
 const REFERENCE = new Set(['home', 'foundations', 'catalogue', 'gallery']); // pages without readouts
 const DIST = assemble(mkdtempSync(join(tmpdir(), 'optica-site-')));
 const incomplete = verify(DIST);
 if (incomplete.length) { console.error(incomplete.map((p) => `✗ site: ${p}`).join('\n')); rmSync(DIST, { recursive: true, force: true }); process.exit(1); }
 const site = await serve(DIST);
-// a fake camera (a moving test pattern) with permission granted, for the live-camera check
-const page = await launch({ flags: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+// a fake camera (a moving test pattern) with permission granted, for the live-camera check, and
+// WebGPU on SwiftShader (a CPU implementation: correct, not fast) for the GPU checks
+const page = await launch({ flags: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] });
 let failed = 0;
 const probe = `(() => ({
   alert: document.querySelectorAll('[role=alert]').length,
@@ -40,11 +49,14 @@ const probe = `(() => ({
 }))()`;
 try {
   for (const id of ids) {
-    const errors = await page.goto(site.url + '#/' + (id === 'home' ? '' : id), 2500);
-    // poll instead of a fixed wait: worker-backed labs can need several seconds on a cold CI runner
+    // poll instead of a fixed wait: worker-backed labs can need several seconds on a cold CI runner;
+    // every page is watched for at least SETTLE ms, and errors count until the checks are done
+    const t0 = Date.now();
+    await page.goto(site.url + '#/' + (id === 'home' ? '' : id), 400);
     let s = await page.eval(probe);
-    for (let t = 0; t < 45 && !REFERENCE.has(id) && !s.alert && s.readouts === 0; t++) { await sleep(500); s = await page.eval(probe); }
-    const problems = [...errors];
+    for (let t = 0; t < 110 && !REFERENCE.has(id) && !s.alert && s.readouts === 0; t++) { await sleep(200); s = await page.eval(probe); }
+    if (Date.now() - t0 < SETTLE) { await sleep(SETTLE - (Date.now() - t0)); s = await page.eval(probe); }
+    const problems = page.errors();
     if (s.alert) problems.push('error panel shown');
     if (!REFERENCE.has(id) && s.readouts === 0) problems.push('no results rendered');
     if (s.mathScroll) { await sleep(1500); s.mathScroll = (await page.eval(probe)).mathScroll; } // busy pages check a frame later
@@ -61,8 +73,13 @@ try {
   }
   // 3-D views: WebGL 2 starts (SwiftShader in headless Chromium) and the ray tracer's scene is drawn
   {
-    const errors = await page.goto(site.url + '#/raytracer', 6000);
-    const r = await page.eval(`!!document.querySelector('figure.v3d canvas') && !document.querySelector('.v3d-none')`);
+    await page.goto(site.url + '#/raytracer', 1000);
+    const drawn = `!!document.querySelector('figure.v3d canvas') && !document.querySelector('.v3d-none')`;
+    let r = await page.eval(drawn);
+    for (let k = 0; k < 25 && !r; k++) { await sleep(200); r = await page.eval(drawn); }
+    await sleep(1000);
+    r = await page.eval(drawn);
+    const errors = page.errors();
     console.log(`${r && !errors.length ? '✓' : '✗'} 3-D view (WebGL 2)${errors.length ? '  ' + errors.join(' | ').slice(0, 300) : ''}`);
     if (!r || errors.length) failed++;
   }
@@ -177,7 +194,7 @@ try {
   // reduced motion: the FDTD waves start still (one computed frame, no stepping) until Run (#207)
   {
     await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    const errors = await page.goto(site.url + '#/waves', 2500);
+    const errors = await page.goto(site.url + '#/waves?gpu=0', 2500);
     const steps = () => page.eval(`+(document.querySelector('p.note[role=status]')?.textContent.match(/(\\d+) time steps/)?.[1] || 0)`);
     let s0 = 0;
     for (let k = 0; k < 40 && !(s0 = await steps()); k++) await sleep(500);
@@ -192,13 +209,50 @@ try {
     console.log(`${ok ? '✓' : '✗'} reduced motion: waves still at ${s0} steps, then running (${s2}) after Run${errors.length ? '  ' + errors.join(' | ') : ''}`);
     if (!ok) failed++;
   }
+  // the GPU path (js/lib/fdtdgpu.js): the same FDTD fields as the CPU's step() within single-precision
+  // tolerance, and the waves page running on the GPU
+  {
+    await page.goto(site.url + '#/', 800);
+    const r = await page.eval(`(async () => {
+      const { gpuDevice } = await import('./js/lib/gpu.js');
+      const { gpuSim } = await import('./js/lib/fdtdgpu.js');
+      const { makeSim, step } = await import('./js/lib/fdtd.js');
+      const dev = await gpuDevice();
+      if (!dev) return { err: 'no WebGPU adapter' };
+      const out = [];
+      for (const [scene, source] of [['double', 'plane'], ['lens', 'point']]) {
+        const o = { nx: 160, ny: 110, lam: 10, x0: 50, scene, source, p: { w: 15, d: 40, n: 1.5, f: 60, tilt: 30 } };
+        const cpu = makeSim(o), g = gpuSim(dev, makeSim(o));
+        step(cpu, 900);
+        const f = await g.step(900, true);
+        g.destroy();
+        let mE = 0, dE = 0, mI = 0, dI = 0;
+        for (let k = 0; k < cpu.Ez.length; k++) { mE = Math.max(mE, Math.abs(cpu.Ez[k])); dE = Math.max(dE, Math.abs(cpu.Ez[k] - f.ez[k])); mI = Math.max(mI, cpu.I[k]); dI = Math.max(dI, Math.abs(cpu.I[k] - f.I[k])); }
+        out.push({ scene, dE: dE / mE, dI: dI / mI, same: cpu.nI === f.nI && cpu.t === f.t });
+      }
+      return { out };
+    })()`);
+    const bad = r.err || r.out.filter((q) => !(q.dE < 1e-5 && q.dI < 1e-5 && q.same)).map((q) => `${q.scene}: ΔE ${q.dE.toExponential(1)}, ΔI ${q.dI.toExponential(1)}`).join(' | ');
+    console.log(`${bad ? '✗' : '✓'} GPU FDTD matches the CPU${bad ? '  ' + bad : r.out.map((q) => `  ${q.scene} ${q.dE.toExponential(1)}`).join('')}`);
+    if (bad) failed++;
+    await page.goto(site.url + '#/waves', 1000);
+    const on = `[...document.querySelectorAll('dl.readouts dd')].some((d) => d.textContent === 'the GPU (WebGPU)')`;
+    const steps = () => page.eval(`+(document.querySelector('p.note[role=status]')?.textContent.match(/(\\d+) time steps/)?.[1] || 0)`);
+    let gpu = false;
+    for (let k = 0; k < 40 && !(gpu = await page.eval(on)); k++) await sleep(250);
+    const a = await steps();
+    await sleep(3000);
+    const b = await steps(), errors = page.errors(), ok = gpu && b > a && !errors.length;
+    console.log(`${ok ? '✓' : '✗'} waves on the GPU (${a} → ${b} steps)${gpu ? '' : '  not on the GPU'}${errors.length ? '  ' + errors.join(' | ').slice(0, 300) : ''}`);
+    if (!ok) failed++;
+  }
   // phones and 400 % zoom: pages reflow without sideways panning; only wide equations, tables and
   // charts scroll inside their own boxes (#199). Mounted at desktop width, then resized.
   {
     const wide = [];
     for (const id of ['raytracer', 'fieldpsf', 'zernike', 'waves', 'foundations', 'panorama', 'dof', 'catalogue']) {
       await page.size(1440, 1200);
-      await page.goto(site.url + '#/' + id, 3000);
+      await open(site.url + '#/' + id, id === 'catalogue' || id === 'foundations' ? 'main h1' : 'dl.readouts dd', 800);
       for (const w of [375, 320]) {
         await page.size(w, 812);
         await sleep(700);
@@ -213,7 +267,7 @@ try {
   // printing a catalogue group (print or save as PDF): every entry opened with its equation, no site
   // chrome, dark text on white
   {
-    await page.goto(site.url + '#/catalogue?g=geometrical-image-formation', 3000);
+    await open(site.url + '#/catalogue?g=geometrical-image-formation', '.entry', 500);
     await page.cdp('Emulation.setEmulatedMedia', { media: 'print' });
     const r = await page.eval(`(() => {
       window.dispatchEvent(new Event('beforeprint'));
@@ -232,7 +286,7 @@ try {
     for (const id of ['psf', 'dof', 'flare', 'blackhole']) {
       for (const [w, h, max, beside] of [[1920, 1080, 260, true], [1440, 900, 600, false]]) {
         await page.size(w, h);
-        await page.goto(site.url + '#/' + id, 2500);
+        await open(site.url + '#/' + id, '.lab', 500);
         const r = await page.eval(at);
         if (!r || r.top > max || r.beside !== beside) bad.push(`${id} at ${w}: ${JSON.stringify(r)}`);
       }
@@ -247,7 +301,7 @@ try {
     const bad = [];
     await page.size(390, 844);
     for (const id of ['psf', 'blackhole', 'dof']) {
-      await page.goto(site.url + '#/' + id, 3000);
+      await open(site.url + '#/' + id, '.sheet-handle', 800);
       const r = await page.eval(`(async () => {
         const wait = (ms) => new Promise((res) => setTimeout(res, ms));
         document.querySelector('.lab').scrollIntoView(); await wait(400);
@@ -268,8 +322,7 @@ try {
   // guided tours: each one starts from its link and plays to the end; every select it sets must hold the value
   const { TOURS } = await import('../js/lib/tours.js');
   for (const t of TOURS) {
-    const errors = await page.goto(site.url + `#/${t.lab}?tour=${t.id}`, 2500);
-    for (let k = 0; k < 30 && !(await page.eval(`!!document.querySelector('.tour')`)); k++) await sleep(500); // a slow first load
+    const errors = await open(site.url + `#/${t.lab}?tour=${t.id}`, '.tour', 500); // polled: a slow first load
     const r = await page.eval(`(async () => {
       const bad = [];
       for (let i = 0; i < ${t.steps.length}; i++) {
@@ -288,7 +341,7 @@ try {
   // exercises: each one's solution shows and "Set it up in the lab" moves real controls
   const { EXERCISES } = await import('../js/lib/exercises.js');
   for (const [lab, list] of Object.entries(EXERCISES)) {
-    const errors = await page.goto(site.url + '#/' + lab, 2500);
+    const errors = await open(site.url + '#/' + lab, '.ex', 500);
     const r = await page.eval(`(async () => {
       const cards = document.querySelectorAll('.ex');
       if (cards.length !== ${list.length}) return 'exercises missing';

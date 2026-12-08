@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Kernel benchmarks (Node, main thread). Prints a Markdown table; in GitHub Actions it is also
 // appended to the job summary. Compare runs on the same machine (CI runner or development VM).
+// --gpu adds the WebGPU kernels, timed in headless Chrome: on a machine with a GPU they measure it;
+// without one (CI, cloud sessions) Chrome runs them on SwiftShader, which checks they run but says
+// nothing about a GPU's speed.
 import { appendFileSync } from 'node:fs';
 import { fft2d } from '../js/lib/fft.js';
 import { rasterAperture, psf, zernikeWavefront } from '../js/lib/pupil.js';
@@ -12,6 +15,10 @@ import { autoSemiDiameters } from '../js/lib/raytrace.js';
 import { ghostSystem, renderGhosts } from '../js/lib/ghosts.js';
 import { renderLake } from '../js/lib/polar.js';
 import { spectralBasis, linspace } from '../js/lib/color.js';
+import { dropRadius } from '../js/lib/atmo.js';
+import { bokehKernels } from '../js/lib/bokeh.js';
+import { makeSim, step } from '../js/lib/fdtd.js';
+import { TASKS } from '../js/lib/tasks.js';
 
 const time = (f, reps = 3) => { f(); const t = performance.now(); for (let i = 0; i < reps; i++) f(); return (performance.now() - t) / reps; };
 const rows = [];
@@ -37,7 +44,43 @@ rows.push(['Polarised lake render 480×270 (Stokes per pixel)', time(() => rende
 const rgba = new Uint8ClampedArray(640 * 427 * 4).fill(200);
 rows.push(['Gaussian blur 640×427, σ = 8', time(() => gaussianBlurRGBA(rgba, 640, 427, 8))]);
 
+// v1.103: the sizes the budget may now choose
+const lams32 = linspace(420, 680, 32), gsys32 = ghostSystem(DG, { lambdas: lams32, coat: 'qhq', sd: autoSemiDiameters(LENSES['double-gauss']), stopR: pg.stopR, blades: 7, zImg: pg.zImage });
+rows.push(['Real-ray flare ghosts, Double-Gauss, 32 λ (refined)', time(() => renderGhosts(gsys32, { theta: [0.065, 0.048], basis: spectralBasis(lams32), W: 360, grid: 32, cull: 1e-6 }), 1)]);
+rows.push(['Mie drop job, 150 µm (one radius of nine, 550 nm)', time(() => dropRadius(550, 150, 0.1, 4, 9, 2), 2)]);
+const DGl = LENSES['double-gauss'], sdDG = autoSemiDiameters(DGl), G3 = [-1, 0, 1], fields = G3.flatMap((fy) => G3.map((fx) => [fx * 16, fy * 10.7]));
+for (const n of [8, 16]) { const l = linspace(420, 680, n); rows.push([`Traced bokeh, 18 kernels, ${n} λ`, time(() => bokehKernels({ lens: DGl, sd: sdDG, lambdas: l, basis: spectralBasis(l), focus: 1500, near: 750, stop: 0.6, blades: 9, round: 0.55, fields, K: 112, grid: 36 }), 1)]); }
+const pc = paraxial(L), sdC = autoSemiDiameters(L);
+for (const n of [256, 512]) rows.push([`Traced lens PSF ${n}², Cooke at 14°`, time(() => TASKS.lensPSF({ lens: L, sd: sdC, theta: 14, zImg: pc.zImage, N: pc.efl / L.epd, n }), 2)]);
+const fd = makeSim({ nx: 280, ny: 190, lam: 12, x0: 90, scene: 'double', p: { w: 18, d: 48 } });
+rows.push(['FDTD 280 × 190, 4 steps (one CPU frame)', time(() => step(fd, 4), 20)]);
+
 rows.push([`Budget probe (reference ${PROBE_REF} ms)`, probe()]);
+
+if (process.argv.includes('--gpu')) {
+  const { launch, serveStatic } = await import('./lib/browser.mjs');
+  const { fileURLToPath } = await import('node:url');
+  const site = await serveStatic(fileURLToPath(new URL('..', import.meta.url)));
+  const page = await launch({ flags: ['--enable-unsafe-webgpu', ...(process.argv.includes('--swiftshader') ? ['--use-webgpu-adapter=swiftshader'] : [])] });
+  await page.goto(site.url, 800);
+  const r = await page.eval(`(async () => {
+    const { gpuDevice } = await import('./js/lib/gpu.js');
+    const { gpuSim } = await import('./js/lib/fdtdgpu.js');
+    const { makeSim } = await import('./js/lib/fdtd.js');
+    const dev = await gpuDevice();
+    if (!dev) return null;
+    const info = dev.adapterInfo || {};
+    const g = gpuSim(dev, makeSim({ nx: 1024, ny: 695, lam: 43.9, x0: 329, scene: 'double', abs: 102, p: { w: 66, d: 176 } }));
+    await g.step(15);
+    const t = performance.now(); for (let i = 0; i < 5; i++) await g.step(15); const ms = (performance.now() - t) / 5;
+    g.destroy();
+    return { ms, name: [info.vendor, info.architecture, info.device].filter(Boolean).join(' ') || 'unknown adapter' };
+  })()`);
+  await page.close(); await site.stop();
+  if (r) rows.push([`FDTD 1024 × 695, 15 steps + read-back (one GPU frame; ${r.name})`, r.ms]);
+  else rows.push(['FDTD on the GPU: no WebGPU adapter (try --swiftshader)', NaN]);
+}
+
 
 const md = ['| Kernel | Time (ms) |', '|---|---:|', ...rows.map(([k, v]) => `| ${k} | ${v.toFixed(1)} |`)].join('\n');
 console.log(md);

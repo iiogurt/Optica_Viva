@@ -4891,4 +4891,8 @@ export default {
   "this travel": "dieser Weg",
   "Lens and rays in both modes, and their spots at three points of the field": "Objektiv und Strahlen in beiden Arten, und ihre Flecke an drei Feldpunkten",
   "Focused at infinity, the state it was designed for, the lens blurs points by <strong>{i} µm</strong> rms across the field; the floating doublet stays where it is.": "Auf unendlich fokussiert, den Zustand, für den es entworfen wurde, verwischt das Objektiv Punkte über das Feld um <strong>{i} µm</strong> rms; das schwimmende Kittglied bleibt, wo es ist.",
+  "Computed on": "Berechnet auf",
+  "the GPU (WebGPU)": "der GPU (WebGPU)",
+  "the CPU (compute worker)": "der CPU (Rechen-Worker)",
+  "In cells of the 280 × 190 grid; on a GPU each of them is split into finer cells.": "In Zellen des 280 × 190-Gitters; auf einer GPU wird jede davon in feinere Zellen geteilt.",
 };
