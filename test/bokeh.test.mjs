@@ -68,3 +68,22 @@ test('diffraction of a small defocused disk: on-axis intensity follows sinc²(W0
   r.prof.forEach((v, b) => { const a = 2 * Math.PI * Math.max(b, 0.25); s += v * a; s2 += v * a * b * b; });
   near(Math.sqrt((2 * s2) / s) / r.Rgeo, 1, 0.03, 'W020 = 6: RMS radius / geometric');
 });
+
+test('bokeh colour fringes converge with the number of wavelengths (8 → 16 against 32)', async () => {
+  const { spectralBasis, linspace } = await import('../js/lib/color.js');
+  const run = (n) => { const l = linspace(420, 680, n); return kernels('double-gauss', l, spectralBasis(l), 0.6); };
+  const [a, b, c] = [8, 16, 32].map(run);
+  // the largest difference of a 5 × 5 px average, relative to the brightest such average
+  const box = (rgb) => {
+    const o = new Float64Array(rgb.length);
+    for (let y = 0; y < K; y++) for (let x = 0; x < K; x++) for (let ch = 0; ch < 3; ch++) {
+      let s = 0, m = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < K && Y < K) { s += rgb[3 * (Y * K + X) + ch]; m++; } }
+      o[3 * (y * K + x) + ch] = s / m;
+    }
+    return o;
+  };
+  const err = (p) => { let d = 0, mx = 0; p.kernels.forEach((k, i) => { const Q = box(c.kernels[i].rgb), P = box(k.rgb); for (let j = 0; j < Q.length; j++) { mx = Math.max(mx, Q[j]); d = Math.max(d, Math.abs(P[j] - Q[j])); } }); return d / mx; };
+  const e8 = err(a), e16 = err(b);
+  assert.ok(e8 < 0.1 && e16 < 0.6 * e8, `${e8} ${e16}`);
+});

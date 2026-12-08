@@ -91,3 +91,29 @@ test('Fresnel rings at the ghost edge keep its flux; vertex averaging smooths th
   const steps = (r) => { let j = 0; for (let x = inner[0]; x < inner[1]; x++) j += Math.abs(r[x + 1] - 2 * r[x] + r[x - 1]); return j; };
   assert.ok(steps(sm) < 0.5 * steps(f), `interior steps ${steps(sm)} vs ${steps(f)}`);
 });
+
+test('ghost colours: coated ghosts need more wavelengths (QHQ blue ×2 off with 8, converging with 16 and 32); band integrals', async () => {
+  const { spectralBasis, linspace, bandSamples } = await import('../js/lib/color.js');
+  const { stackReflectance, COATINGS } = await import('../js/lib/thinfilm.js');
+  const L = { ...base, epd: base.epd / 2 }, P = paraxial(L, lam);
+  const totals = (n, coat) => {
+    const lambdas = linspace(420, 680, n), sys = ghostSystem(L, { lambdas, coat, sd, stopR: P.stopR, blades: 6, zImg: P.zImage });
+    const r = renderGhosts(sys, { theta: [0.1, 0.05], basis: spectralBasis(lambdas), W: 120, grid: 16, cull: 1e-6 });
+    return [0, 1, 2].map((c) => { let s = 0; for (let q = c; q < r.rgb.length; q += 3) s += r.rgb[q]; return s; });
+  };
+  const rel = (a, b) => Math.max(...a.map((v, c) => Math.abs(v - b[c]) / b[c]));
+  const q = [8, 16, 32, 64].map((n) => totals(n, 'qhq')), [e8, e16, e32] = q.slice(0, 3).map((t) => rel(t, q[3]));
+  assert.ok(e8 > 0.6 && e16 < 0.6 * e8 && e32 < 0.5 * e16 && e32 < 0.2, `QHQ: ${e8} ${e16} ${e32}`);
+  const u8 = totals(8, 'none'), u32 = totals(32, 'none');
+  assert.ok(rel(u8, u32) < 0.01, `uncoated: ${u8} ${u32}`);
+  // band integrals: a flat spectrum still sums to white; a steep R(λ)² matches a 1024-point sum
+  const B = bandSamples(linspace(420, 680, 8), 8);
+  assert.equal(B.fine.length, 64);
+  [0, 1, 2].forEach((c) => assert.ok(Math.abs(B.basis.reduce((a, w) => a + w[c], 0) - 1) < 1e-12, 'white'));
+  const R2 = (l) => stackReflectance(COATINGS.qhq.layers(1.6), 1, 1.6, l, 0).R ** 2;
+  const lo = B.fine[0] - (B.fine[1] - B.fine[0]) / 2, hi = 2 * B.fine[63] - B.fine[62] - (B.fine[63] - B.fine[62]) / 2;
+  const ref = linspace(lo + (hi - lo) / 2048, hi - (hi - lo) / 2048, 1024), wr = spectralBasis(ref);
+  const sum = (ls, w) => [0, 1, 2].map((c) => ls.reduce((a, l, i) => a + R2(l) * w[i][c], 0));
+  const exact = sum(ref, wr), banded = sum(B.fine, B.basis), cl = linspace(420, 680, 8), centred = sum(cl, spectralBasis(cl));
+  assert.ok(rel(banded, exact) < 0.05 && rel(centred, exact) > 0.3, `${banded} ${centred} ${exact}`);
+});

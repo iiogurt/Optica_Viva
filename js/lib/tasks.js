@@ -259,26 +259,29 @@ function segPhasing(p) {
 // Diffraction PSF of a traced lens: OPD against the exit-pupil reference sphere on a 41×41
 // pupil grid, interpolated onto a 256² pupil and Fourier-transformed.
 // p = { lens, theta (deg), zImg (mm), N }
+// p.n: the FFT grid (256 or 512; the pupil spans half of it, so the PSF's pixel stays λN/2) and the
+// OPD trace grid with it (41 × 41 or 81 × 81): at 512 the wavefront may be twice as steep before
+// it aliases, and the PSF's field is twice as wide.
 function lensPSF(p) {
-  const f = lensPupil(p, 256, 128);
+  const big = p.n === 512, f = lensPupil(p, big ? 512 : 256, big ? 256 : 128, big ? 81 : 41);
   if (!f) return { result: null, transfer: [] };
   const { amp, W, n, lam, rmsW, pvW, maxStep, transmitted, pupil } = f;
   const P = psf(amp, W, n, lam / 1000), P0 = psf(amp, null, n, lam / 1000);
   const ampC = amp.slice();
   return {
-    result: { I: P.I, n, Wmap: W, amp: ampC, rmsW, pvW, strehl: P.peak / P0.peak, aliased: maxStep > 0.5, N: p.N, lam, transmitted, pupil },
+    result: { I: P.I, n, Wmap: W, amp: ampC, rmsW, pvW, strehl: P.peak / P0.peak, maxStep, aliased: maxStep > 0.5, N: p.N, lam, transmitted, pupil },
     transfer: [P.I.buffer, W.buffer, ampC.buffer],
   };
 }
 
 // Traced, vignetted exit-pupil field on an n×n grid with a Dpx-pixel pupil, in µm of OPD.
-// The OPD is traced on a 41×41 grid in normalised stop coordinates (px, py), but the FFT grid is
+// The OPD is traced on a G×G grid (41 × 41 by default) in normalised stop coordinates (px, py), but the FFT grid is
 // laid out in direction cosines on the exit-pupil reference sphere (seen from the image point)
 // relative to the chief ray, a = −(L − L₀)/NA, b = −(M − M₀)/NA with NA = 1/(2N). In these coordinates the Fraunhofer
 // (Debye) integral onto the sensor plane is exact, so off axis the pupil is foreshortened and
 // distorted as the image point sees it. A least-squares quartic maps (a, b) back to (px, py), and
 // the amplitude carries √|∂(px, py)/∂(a, b)| (uniform irradiance over the entrance pupil).
-function lensPupil(p, n, Dpx) {
+function lensPupil(p, n, Dpx, G = 41) {
   const { lens, theta, zImg, N, sd } = p, lam = p.lam || 587.56;
   const par = paraxial(lens, lam);
   const ref = referenceSphere(lens, lam, theta, zImg, par);
@@ -289,7 +292,7 @@ function lensPupil(p, n, Dpx) {
   const d0 = [(C[0] - Q0[0]) / ref.R, (C[1] - Q0[1]) / ref.R];
   // Samples just outside the stop (r ≤ 1.1) repeat the ray at their radial projection onto the rim,
   // so bilinear interpolation holds up to the edge. `lit` marks rays that pass every clear aperture.
-  const G = 41, grid = new Float64Array(G * G).fill(NaN), lit = new Float64Array(G * G), pts = [];
+  const grid = new Float64Array(G * G).fill(NaN), lit = new Float64Array(G * G), pts = [];
   let inPupil = 0, passed = 0, s = 0, s2 = 0;
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
     let px = -1 + (2 * i) / (G - 1), py = 1 - (2 * j) / (G - 1);
@@ -730,7 +733,7 @@ function shiftTask(p) { const r = shiftRows(p.st, p.y0, p.y1); return { result: 
 
 // Halo rays (one Monte-Carlo batch) and Mie profiles for a subset of the drop wavelengths
 function haloRays(p) { const r = haloImage(p); return { result: r, transfer: [r.X.buffer, r.Y.buffer, r.Z.buffer] }; }
-function dropRadiusTask(p) { return { result: { li: p.li, j: p.j, ...dropRadius(DROP_LAMS[p.li], p.a, p.w, p.j, p.NR, p.S) } }; }
+function dropRadiusTask(p) { return { result: { li: p.li, j: p.j, ...dropRadius(p.lam ?? DROP_LAMS[p.li], p.a, p.w, p.j, p.NR, p.S) } }; }
 function dropMie(p) { return { result: p.lams.map((li) => ({ li, ...dropProfiles(DROP_LAMS[li], p.a, p.w) })) }; }
 
 // The wave simulation keeps its state in the worker it was created on (always pool worker 0)
