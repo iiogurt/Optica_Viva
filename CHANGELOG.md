@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.102.1] - 2026-12-08
+
 ### Changed
 - Development moves to Claude Code cloud sessions and the Raspberry Pi 4 is no longer a reference device: `CLAUDE.md`, `CONTRIBUTING.md`, the README's performance note, the roadmap's backlog, the benchmark notes and the bug-report form no longer name it, and the starshade optimiser's note says "a few seconds" in all four languages.
 - `scripts/release.sh` talks to GitHub through REST only (`gh api`): the release PR is opened with the pulls API, and `publish` creates the GitHub release together with its tag on the release commit instead of pushing a tag, so releases should also work behind the cloud sessions' GitHub proxy (not yet tried there). The tag is now lightweight rather than annotated, and `publish` checks that it points at the release commit.
@@ -1408,7 +1410,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.1...HEAD
+[1.102.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.0...v1.102.1
 [1.102.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.101.0...v1.102.0
 [1.101.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.100.0...v1.101.0
 [1.100.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.99.0...v1.100.0
