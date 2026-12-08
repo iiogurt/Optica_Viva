@@ -53,7 +53,7 @@ JS
   git commit -q -m "chore(release): v$V" -m "$MSG" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
   git push -q -u origin "release/v$V"
   NOTES=$(awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {if (f) exit} f' CHANGELOG.md)
-  gh api "$API/pulls" --jq .html_url -f base=main -f head="release/v$V" -f title="chore(release): v$V" -f body="$(printf 'Release **v%s**: %s\n\nAfter merge, run `scripts/release.sh publish %s` to tag and publish.\n\n%s\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' "$V" "$MSG" "$V" "$NOTES")"
+  gh api "$API/pulls" --jq .html_url -f base=main -f head="release/v$V" -f title="chore(release): v$V" -f body="$(printf 'Release **v%s**: %s\n\nAfter merge, the Release workflow runs `scripts/release.sh publish %s` to tag and publish.\n\n%s\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' "$V" "$MSG" "$V" "$NOTES")"
   ;;
 publish)
   on_fresh_main
@@ -67,7 +67,8 @@ publish)
   LATER=$(git rev-list --count "$REL..HEAD")
   [ "$LATER" = 0 ] || echo "note: tagging ${REL:0:7}; the $LATER later commit(s) on main stay unreleased"
   NOTES=$(mktemp)
-  git show "$REL:CHANGELOG.md" | awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {if (f) exit} f' > "$NOTES"
+  # awk reads to the end: quitting early would kill git show with SIGPIPE (exit 141 under pipefail).
+  git show "$REL:CHANGELOG.md" | awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' > "$NOTES"
   # The release creates the tag on GitHub at the release commit; main is untouched.
   gh api "$API/releases" --jq .html_url -f tag_name="v$V" -f target_commitish="$REL" -f name="v$V" -F body=@"$NOTES"
   git fetch -q origin "refs/tags/v$V:refs/tags/v$V"

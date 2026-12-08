@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - A `Release` workflow (`.github/workflows/release.yml`) publishes the GitHub release when a `chore(release): vX.Y.Z` PR merges (or by hand with a version), running `scripts/release.sh publish`. Claude Code cloud sessions may not create releases themselves, so publishing no longer needs the owner's machine.
 
+### Fixed
+
+- `scripts/release.sh publish` no longer dies with SIGPIPE (exit 141) while extracting the release notes: `awk` now reads the whole changelog instead of quitting early under `pipefail`.
+
 ## [1.103.0] - 2026-12-08
 
 ### Added
