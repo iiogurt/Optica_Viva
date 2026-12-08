@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.103.0] - 2026-12-08
+
 ### Added
 - **A measured compute budget** (`js/lib/budget.js`): a probe of two 256² FFTs and 1000 traced rays (`js/lib/probe.js`, 9 ms on the reference machine) runs once in the compute worker and gives the machine's speed, kept for 30 days; pages ask whether a job fits a frame, or how large a grid, count or width may be, never below the sizes they used before. Jobs timed in the worker (`taskTime` in `compute.js`) keep the estimate current through the median of recent jobs. `?budget=<k>` fixes it for tests and screenshots.
 - The PSF laboratory computes the full 512² image at once, without the 256² preview, where the budget says it fits within a frame.
@@ -1440,7 +1442,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.1...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.103.0...HEAD
+[1.103.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.1...v1.103.0
 [1.102.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.0...v1.102.1
 [1.102.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.101.0...v1.102.0
 [1.101.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.100.0...v1.101.0
