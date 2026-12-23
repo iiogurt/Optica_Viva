@@ -88,5 +88,5 @@ export function dofScene({ sen, f, N, s, c, Dn, Df }) {
   }
   // aim at the frustum: wide lenses make it wider than deep
   const size = Math.hypot(2 * far[1][0], far[0][1] - far[3][1], D);
-  return { meshes, lines, labels, frame: { centre: [0, (far[0][1] + far[3][1]) * 0.2, D * 0.45], size: size * 0.9 } };
+  return { meshes, lines, labels, fit: 'all', frame: { centre: [0, (far[0][1] + far[3][1]) * 0.2, D * 0.45], size: size * 0.9 } };
 }

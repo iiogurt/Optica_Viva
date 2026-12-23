@@ -117,5 +117,5 @@ export function townScene(st) {
     meshes.push({ mesh: strip(line, r[0], r[1], 70, toWorld), color: [0.42, 0.89, 0.64], opacity: op, glass: true });
     if (name) { const tm = (r[0] + r[1]) / 2; labels.push({ p: toWorld([62, line.p[0] + tm * line.d[0], line.p[1] + tm * line.d[1]]), text: name, color: '#6be3a4' }); }
   }
-  return { meshes, lines, labels, frame: { centre: [8, 6, 55], size: 150 } };
+  return { meshes, lines, labels, fit: 'frame', frame: { centre: [8, 6, 55], size: 150 } };
 }

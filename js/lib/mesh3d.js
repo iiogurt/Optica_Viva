@@ -145,6 +145,27 @@ export function bounds(meshes = [], lines = []) {
   return { min, max, centre, size };
 }
 
+// The closest camera that sees every point, looking from (yaw, pitch) as gl3d.js does, within the view
+// tangents t = { left, right, top, bottom }: returns { target, dist }, the target at the depth of the points' middle. In view
+// axes (x right, y up, z towards the viewer) a point is inside when −left ≤ (x − eₓ)/(e_z − z) ≤ right, so
+// the largest x + right·z and left·z − x give the least e_z and then eₓ in closed form; y likewise.
+// sets: arrays of flat positions (mesh.positions) or of points [x, y, z].
+export function fitCamera(sets, yaw, pitch, t) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  let r = -Infinity, l = -Infinity, u = -Infinity, d = -Infinity, near = -Infinity, far = Infinity;
+  const add = (X, Y, Z) => {
+    const x = cy * X - sy * Z, y = cp * Y - sp * (sy * X + cy * Z), z = sp * Y + cp * (sy * X + cy * Z);
+    r = Math.max(r, x + t.right * z); l = Math.max(l, t.left * z - x); u = Math.max(u, y + t.top * z); d = Math.max(d, t.bottom * z - y);
+    near = Math.max(near, z); far = Math.min(far, z);
+  };
+  for (const s of sets) { if (typeof s[0] === 'number') for (let i = 0; i + 2 < s.length; i += 3) add(s[i], s[i + 1], s[i + 2]); else for (const p of s) add(p[0], p[1], p[2]); }
+  if (!(near >= far)) return null;
+  const ez = Math.max((r + l) / (t.left + t.right), (u + d) / (t.top + t.bottom)), z = (near + far) / 2;
+  // centred in the slack that the tighter direction leaves the other
+  const ex = (r - t.right * ez + t.left * ez - l) / 2, ey = (u - t.top * ez + t.bottom * ez - d) / 2;
+  return { target: [cy * ex - sp * sy * ey + cp * sy * z, cp * ey + sp * z, -sy * ex - sp * cy * ey + cp * cy * z], dist: ez - z };
+}
+
 // Smooth vertex normals of an indexed mesh: the area-weighted sum of the adjacent faces' normals
 // (degenerate faces add nothing; a vertex with none gets +y).
 export function normalsFrom(positions, indices) {

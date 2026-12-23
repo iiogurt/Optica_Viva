@@ -905,6 +905,10 @@ Candidates, in order of how much the third dimension adds:
 
 - [x] **P3 · M** **Sunlight from edges of radius close to λ** (`#/starshade`, `js/lib/roundedge.js`): the exact field of a conducting parabolic cylinder replaces the sum of geometrical-optics reflection and knife-edge diffraction, for edges facing the Sun and facing away from it; a chart of the scattered light against the rounding (worker task `edgeCurve`). *It reproduces Keller's coefficient at a = 0, a curved mirror at a ≫ λ and the Hermite series between them. The old sum kept a knife edge's diffraction on the far side for every radius; at 10 µm it is 4 % of that. At reflectance 0.01 an edge rounded to 2–5 µm sends less than half the sunlight of a knife edge.*
 
+**v1.106.1**
+
+- [x] **P3 · S** **Tighter framing in the 3-D views** (`fitCamera` in `js/lib/mesh3d.js`): the starting view is the closest one that holds every mesh and label point between the caption and the hint line, in closed form, instead of 1.25 × the diagonal of everything; a scene can ask for its rays too (`fit: 'all'`) or keep a hand-set frame (`fit: 'frame'`).
+
 ### v2.0 Learning platform
 
 - [x] **P2 · M** **Catalogue explorer**: groups on their own views, an explanation and worked example for every entry, 56 new phenomena, deep links to single entries (PR #66).
@@ -923,7 +927,7 @@ Candidates, in order of how much the third dimension adds:
 Ideas worth keeping but not yet scheduled:
 
 - *(from v1.103)* **A Stockham FFT in WGSL** (`js/lib/gpu.js`) for pictures whose grids pass 1024² in real time (seeing frames at finer pupil sampling, larger PSF fields). It works in 32-bit floats, so it serves displays with a dynamic range above about 10⁻⁶ but not the coronagraph. It is worth building when a page needs such grids; today's FFT pictures fit the CPU budget.
-- *(from v1.36)* **Soft shadows and tighter framing in the 3-D views**: the scenes have no ground to cast onto, and shadow maps are heavy on phones; framing would fit the camera to the meshes rather than to every ray.
+- *(from v1.36)* **Soft shadows in the 3-D views** (tighter framing done in v1.106.1): the scenes have no ground to cast onto, and shadow maps are heavy on phones.
 - *(from v1.36)* **Wide-gamut output** (Display P3 canvases) for spectral colours: needs the colours kept outside sRGB through the computation (the PSF clips negative components today) and a P3 screen to check it on; gains nothing on sRGB screens.
 
 - *(from v1.67 TLCI)* A mid-scale external check of TLCI and TLMF against the EBU's own software (its download is blocked to automated clients here).

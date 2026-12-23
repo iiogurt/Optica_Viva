@@ -6,13 +6,14 @@
 // so and the page's 2-D figures carry on. Geometry comes from js/lib/mesh3d.js.
 import { h, download } from './ui.js';
 import { t } from './i18n.js';
-import { bounds } from './mesh3d.js';
+import { bounds, fitCamera } from './mesh3d.js';
 
 export function hasWebGL2() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
 }
 
 // ── column-major 4×4 matrices ─────────────────────────────────────────────────────────────
+const FOV = (35 * Math.PI) / 180;
 function perspective(fovy, aspect, near, far) {
   const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
   return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
@@ -135,7 +136,9 @@ function program(gl, vs, fs) {
 //           per-vertex RGB, replacing color),
 //   lines:  [{ points: [[x, y, z], …], color: [r, g, b, a], width = 1.5 (px), glow = true }],
 //   labels: [{ p: [x, y, z], text, vars, color = '#fff' }] (text is translated with t(text, vars)),
-//   frame:  optional { centre, size } to aim the camera at (default: everything)
+//   frame:  optional { centre, size }: the scale of the scene (clipping, zoom limits; default: everything)
+//   fit:    what the starting view must hold: by default the meshes and the labels' points; 'all' adds
+//           the lines; 'frame' aims at frame instead, for scenes that run on beyond the picture
 // }
 export function view3d({ label = '', aspect = 2, minH = 260, maxH = 620, yaw = -0.75, pitch = 0.32 } = {}) {
   const canvas = h('canvas', { tabindex: '0', role: 'img', 'aria-label': (label ? t(label) + '. ' : '') + t('3-D view: drag to rotate, scroll or pinch to zoom, double-click to reset.') });
@@ -154,6 +157,7 @@ export function view3d({ label = '', aspect = 2, minH = 260, maxH = 620, yaw = -
   const bgBuf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, bgBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const cam = { yaw, pitch, dist: 1, target: [0, 0, 0], size: 1 }, home = { yaw, pitch };
+  let fitSets = null, aim = null, moved = false;
   let objs = [], lineVAO = null, lineCount = 0, plainCount = 0, lineBufs = [], labels = [], dirty = true, raf = 0, W = 1, H = 1, M = null;
 
   function release() {
@@ -207,16 +211,27 @@ export function view3d({ label = '', aspect = 2, minH = 260, maxH = 620, yaw = -
       lineCount = I.length;
     }
     labels = scene.labels || [];
+    // the camera closes in on the meshes and the labels' points (rays may run out of the picture)
+    const all = (scene.meshes || []).map((m) => m.mesh), ls = (scene.lines || []).map((l) => l.points);
+    fitSets = scene.fit === 'frame' ? null : (all.length ? all.map((m) => m.positions) : []).concat(all.length && scene.fit !== 'all' ? [] : ls, [labels.map((l) => l.p)]).filter((x) => x.length);
     if (!keepCamera) {
-      const bb = scene.frame || bounds((scene.meshes || []).map((m) => m.mesh), (scene.lines || []).map((l) => l.points));
-      if (isFinite(bb.size) && bb.size > 0) { cam.target = bb.centre; cam.size = bb.size; cam.dist = bb.size * 1.25; }
-    }
+      const bb = scene.frame || bounds(all, ls);
+      if (isFinite(bb.size) && bb.size > 0) { aim = bb; cam.target = [...bb.centre]; cam.size = bb.size; cam.dist = bb.size * 1.25; }
+      frame();
+    } else if (!moved) frame(true); // a scene that outgrew the starting view
     redraw();
   }
 
+  // the starting view: as close as everything fits between the caption and the hint line
+  function frame(outOnly = false) {
+    if (!fitSets) return;
+    const T = Math.tan(FOV / 2), px = Math.min(2, window.devicePixelRatio || 1), v = (inset) => T * Math.max(0.4, 1 - (2 * inset * px) / H), side = T * (W / H) * 0.9;
+    const f = fitCamera(fitSets, cam.yaw, cam.pitch, { left: side, right: side, top: v(52), bottom: v(38) });
+    if (f && f.dist > (outOnly ? cam.dist * 1.01 : 0)) { cam.target = f.target; cam.dist = f.dist; moved = false; }
+  }
   function matrices() {
     const e = [cam.target[0] + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), cam.target[1] + cam.dist * Math.sin(cam.pitch), cam.target[2] + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
-    const P = perspective((35 * Math.PI) / 180, W / H, cam.size * 0.01, cam.size * 30);
+    const P = perspective(FOV, W / H, cam.size * 0.01, cam.size * 30);
     return { eye: e, mvp: mul(P, lookAt(e, cam.target, [0, 1, 0])) };
   }
   function render() {
@@ -287,6 +302,7 @@ export function view3d({ label = '', aspect = 2, minH = 260, maxH = 620, yaw = -
     const ch = Math.max(minH, Math.min(maxH, cw / aspect));
     canvas.style.height = overlay.style.height = ch + 'px';
     W = canvas.width = overlay.width = Math.round(cw * dpr); H = canvas.height = overlay.height = Math.round(ch * dpr);
+    if (!moved) frame();
     redraw();
   }
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
@@ -295,7 +311,7 @@ export function view3d({ label = '', aspect = 2, minH = 260, maxH = 620, yaw = -
   // ── interaction ──
   const ptrs = new Map();
   let last = null, interacted = false;
-  const dismiss = () => { if (!interacted) { interacted = true; hint.classList.add('gone'); } };
+  const dismiss = () => { moved = true; if (!interacted) { interacted = true; hint.classList.add('gone'); } };
   const pan = (dx, dy) => {
     const s = cam.dist * 0.0018, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
     cam.target = [cam.target[0] - dx * s * cy, cam.target[1] + dy * s, cam.target[2] + dx * s * sy];
@@ -315,7 +331,7 @@ export function view3d({ label = '', aspect = 2, minH = 260, maxH = 620, yaw = -
     redraw();
   });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); dismiss(); cam.dist *= Math.exp(e.deltaY * 0.0012); cam.dist = Math.max(cam.size * 0.05, Math.min(cam.size * 8, cam.dist)); redraw(); }, { passive: false });
-  const reset = () => { cam.yaw = home.yaw; cam.pitch = home.pitch; cam.dist = cam.size * 1.25; redraw(); };
+  const reset = () => { cam.yaw = home.yaw; cam.pitch = home.pitch; if (aim) { cam.target = [...aim.centre]; cam.dist = aim.size * 1.25; } frame(); redraw(); };
   canvas.addEventListener('dblclick', reset);
   resetBtn.addEventListener('click', reset);
   canvas.addEventListener('keydown', (e) => {
