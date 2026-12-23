@@ -119,6 +119,6 @@ export function haloScene({ kind = 'column', h = 20 * D2R }) {
     if (pz) { paths.cza = pz; draw(pz, [0.42, 0.89, 0.64], { text: N_('circumzenithal arc: in through the top, out through a side') }); }
   }
   labels.push({ p: [-0.9, -0.9, c + 1.1], text: kind === 'plate' ? N_('ice plate (hexagonal prism)') : N_('ice column (hexagonal prism)'), color: 'rgba(200,215,255,0.8)' });
-  return { meshes, lines, labels, paths };
+  return { meshes, lines, labels, fit: 'all', paths };
 }
 export { deviation as pathDeviation, minDeviation };

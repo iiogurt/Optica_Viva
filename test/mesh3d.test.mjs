@@ -493,3 +493,27 @@ test('3-D labels: placed at their point when free, moved a line up or down when 
   const full = Array.from({ length: 5 }, (_, k) => ({ x0: 0, x1: W, y0: 100 + (k - 2) * 1.1 * lh - lh / 2, y1: 100 + (k - 2) * 1.1 * lh + lh / 2 }));
   assert.equal(placeLabel(full, [200, 100], 60, lh, W, H), null, 'no room: left out');
 });
+
+test('fitCamera: every point is inside the view tangents, and the tighter direction touches both its edges', async () => {
+  const { fitCamera } = await import('../js/lib/mesh3d.js');
+  const { uniform } = await import('../js/lib/random.js');
+  const u = uniform(5);
+  const t = { left: 0.5, right: 0.4, top: 0.2, bottom: 0.25 };
+  for (const [yaw, pitch, scale] of [[-0.7, 0.35, [10, 1, 1]], [2.3, 0.4, [1, 6, 1]], [0, -1.2, [1, 1, 30]]]) {
+    const flat = Float32Array.from({ length: 300 }, (_, i) => 5 + (u() - 0.5) * scale[i % 3]), pts = [[5, 5.5, 5], [4.5, 5, 5.2]];
+    const f = fitCamera([flat, pts], yaw, pitch, t);
+    // the camera as gl3d.js places it: at target + dist · b, looking along −b
+    const b = [Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)], r = [Math.cos(yaw), 0, -Math.sin(yaw)];
+    const up = [b[1] * r[2] - b[2] * r[1], b[2] * r[0] - b[0] * r[2], b[0] * r[1] - b[1] * r[0]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+    const all = [...pts]; for (let i = 0; i < flat.length; i += 3) all.push([...flat.subarray(i, i + 3)]);
+    const m = { left: 0, right: 0, top: 0, bottom: 0 };
+    for (const p of all) {
+      const d = p.map((v, i) => v - f.target[i] - f.dist * b[i]), z = -dot(d, b), x = dot(d, r) / z, y = dot(d, up) / z;
+      assert.ok(z > 0, 'in front of the camera');
+      m.right = Math.max(m.right, x / t.right); m.left = Math.max(m.left, -x / t.left); m.top = Math.max(m.top, y / t.top); m.bottom = Math.max(m.bottom, -y / t.bottom);
+    }
+    for (const k in m) assert.ok(m[k] <= 1 + 1e-6, `${k}: ${m[k]}`);
+    assert.ok(Math.min(m.left, m.right) > 1 - 1e-6 || Math.min(m.top, m.bottom) > 1 - 1e-6, JSON.stringify(m));
+  }
+  assert.equal(fitCamera([], 0, 0, t), null);
+});
