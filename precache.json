@@ -137,6 +137,7 @@
     "js/lib/raytrace.js",
     "js/lib/relillum.js",
     "js/lib/rollingcam.js",
+    "js/lib/roundedge.js",
     "js/lib/rv.js",
     "js/lib/satellite.js",
     "js/lib/scatter.js",

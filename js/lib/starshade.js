@@ -2,6 +2,7 @@ import { fft2d } from './fft.js';
 import { uniform } from './random.js';
 import { simplex } from './lp.js';
 import { besselJ1 } from './pupil.js';
+import { sunEdge } from './roundedge.js';
 
 // Starshades: Fresnel diffraction behind a circularly symmetric occulter that blocks a fraction
 // A(r) ∈ [0, 1] of each circle of radius r (a petalled shade with petal width A(r)·2πr/N, in
@@ -642,34 +643,37 @@ export function optimisedLab(p) {
 
 // ---------------------------------------------------------------------------------------------
 // Sunlight glinting off the petal edges. Each edge is modelled as a reflecting tube of radius a (the
-// edge's rounding, a ≫ λ) along the outline. With the Sun behind the shade at angle β from the line
+// edge's rounding) along the outline. With the Sun behind the shade at angle β from the line
 // of sight, the scattering angle is β, and the light reaches the telescope only from points whose
 // outward normal in the shade's plane points to the Sun's azimuth φ_s. There the surface's Gaussian
 // curvature is cos(β/2)/(a R_c) (a torus, R_c the outline's radius of curvature), so a point Sun
-// gives the radiant intensity J = R S a R_c / (4 cos(β/2)) (geometrical optics: J = R S/4K).
+// gives, for a ≫ λ, the radiant intensity J = R S a R_c / (4 cos(β/2)) (geometrical optics: J = R S/4K).
 // The Sun's disc (angular radius α☉) spreads the matching normals over ±α☉/sin β, so R_c becomes
 // ⟨R_c⟩ = ∫ W(φ(s) − φ_s) ds with W the disc's chord weighting; this stays finite where the
 // outline's curvature passes through zero. Relative to a solar twin at d parsecs (the shade is 1 AU
 // from the Sun, so the solar constant cancels) one glint spot has the flux ratio
-//   C = R a ⟨R_c⟩ (d / 1 AU)² / (4 cos(β/2) z²).
+//   C = R a ⟨R_c⟩ (d / 1 AU)² / (4 cos(β/2) z²)   (a ≫ λ).
 // Edges closer to a neighbour, or petals narrower, than 4a are not free and do not glint; nor do the
 // tips of tabulated profiles (their truncation arcs). Light from different spots adds incoherently.
-// The edge also diffracts sunlight, which remains for a knife edge (a → 0). Keller's coefficient of a
-// half-plane, D = −e^{−iπ/4}/(2√(2πk)) [sec((φ−φ′)/2) ∓ sec((φ+φ′)/2)], with the Sun at φ′ = π/2 ± β
-// from the sheet and the telescope at φ = 3π/2, gives |D|² = λ/(4π² sin²β) averaged over the two
+// A knife edge (a → 0) diffracts instead. Keller's coefficient of a half-plane,
+// D = −e^{−iπ/4}/(2√(2πk)) [sec((φ−φ′)/2) ∓ sec((φ+φ′)/2)], with the Sun at φ′ = π/2 ± β from the
+// sheet and the telescope at φ = 3π/2, gives |D|² = λ/(4π² sin²β) averaged over the two
 // polarisations, for edges facing the Sun and facing away from it alike. The power it spreads per
-// radian and unit length replaces a sin(β/2)/2 of the reflection, so one diffraction spot has
-//   C_d = λ ⟨R_c⟩ (d / 1 AU)² / (4π² sin³β z²)   (p.lam > 0; independent of a and of R).
+// radian and unit length replaces a sin(β/2)/2 of the reflection, so a spot has
+//   C_d = λ ⟨R_c⟩ (d / 1 AU)² / (4π² sin³β z²).
+// In between, and at both ends, the exact field of a conducting parabolic edge (roundedge.js) scales
+// C_d by g = |D(a)|²/|D(0)|²: g_f for edges facing the Sun, g_a for edges facing away from it. It
+// contains reflection and diffraction together. A real edge reflects only the share R: its lit side
+// is taken as R g_f + (1 − R) g_a, a non-reflecting edge being given the diffraction of the dark side.
 export const SUN_ALPHA = 6.957e8 / 1.495978707e11; // the Sun's angular radius from 1 AU (rad)
 export const PARSEC_AU = 206264.806;
 const wrap = (x) => x - 2 * Math.PI * Math.round(x / (2 * Math.PI));
-// p = { beta, phiS (rad), a (m), refl, z (m), dpc, lam (m, for the diffraction; 0 leaves it out),
+// p = { beta, phiS (rad), a (m), refl, z (m), dpc, lam (m),
 // M (samples per edge) }. Returns the spots { x, y (m in the shade's plane), Rc (⟨R_c⟩, m), C, kind }
-// and the flux ratios: total, reflected, diffracted.
+// (kind 'facing' or 'away' from the Sun) and the flux ratios: total, facing, away; edge = sunEdge.
 export function glintSpots(o, N, p) {
   const w = SUN_ALPHA / Math.sin(p.beta), M = p.M || 3000, r0 = baseR(o), r1 = tipR(o), spots = [];
   const W = (x) => (Math.abs(x) < w ? (2 / (Math.PI * w * w)) * Math.sqrt(w * w - x * x) : 0);
-  const k = (p.refl * p.a * (p.dpc * PARSEC_AU) ** 2) / (4 * Math.cos(p.beta / 2) * p.z * p.z);
   // sample radii, with the nodes of a tabulated profile among them (its edges bend there)
   const rs = Array.from({ length: M + 1 }, (_, i) => r0 + ((r1 - r0) * i) / M);
   if (isTable(o)) for (let i = 1; i < o.A.length - 1; i++) rs.push(o.r0 + i * o.dr);
@@ -705,13 +709,11 @@ export function glintSpots(o, N, p) {
     if (cur) spots.push(cur);
   } return spots; };
   const mk = (list, coef, kind) => list.map((q) => ({ x: q.sx / q.Rc, y: q.sy / q.Rc, Rc: q.Rc, C: coef * q.Rc, kind }));
-  // reflection: edges facing the Sun; diffraction (a knife edge, Keller's coefficient averaged over
-  // polarisation, |D|² = λ/4π² sin²β): edges facing the Sun and edges facing away from it
-  const toward = sweep(p.phiS), refl = p.a > 0 ? mk(toward, k, 'reflect') : [];
-  const kd = p.lam ? (p.lam * (p.dpc * PARSEC_AU) ** 2) / (4 * Math.PI ** 2 * Math.sin(p.beta) ** 3 * p.z * p.z) : 0;
-  const diff = kd ? [...mk(toward, kd, 'diffract'), ...mk(sweep(p.phiS + Math.PI), kd, 'diffract')] : [];
-  const out = [...refl, ...diff], sum = (l) => l.reduce((acc, q) => acc + q.C, 0);
-  return { spots: out, total: sum(out), reflected: sum(refl), diffracted: sum(diff), k, kd };
+  const edge = sunEdge(p.a, p.lam, p.beta), kd = (p.lam * (p.dpc * PARSEC_AU) ** 2) / (4 * Math.PI ** 2 * Math.sin(p.beta) ** 3 * p.z * p.z);
+  const kf = (kd * (p.refl * edge.facing + (1 - p.refl) * edge.away)) / edge.knife, ka = (kd * edge.away) / edge.knife;
+  const facing = mk(sweep(p.phiS), kf, 'facing'), away = mk(sweep(p.phiS + Math.PI), ka, 'away');
+  const out = [...facing, ...away], sum = (l) => l.reduce((acc, q) => acc + q.C, 0);
+  return { spots: out, total: sum(out), facing: sum(facing), away: sum(away), kf, ka, kd, edge };
 }
 // The glint as the telescope images it (unobscured circular aperture D, wavelength lam): each spot's
 // Airy pattern, peak = its flux ratio, on an n × n grid spanning ±half (rad), oriented like the

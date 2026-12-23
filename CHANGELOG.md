@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Starshade edges of any radius** (`#/starshade`, `js/lib/roundedge.js`): the sunlight a petal edge sends to the telescope is the exact field of a perfectly conducting parabolic edge, from a knife edge through radii close to the wavelength to a curved mirror, for both polarisations; a chart shows it against the rounding, and the radius control is logarithmic from 0.01 to 50 µm.
+
+### Fixed
+
+- **Starshade edges facing away from the Sun** no longer glint like a knife edge at every rounding: light has to creep round them, and at 10 µm they send 4 % of what a knife edge would. The brightest glint and the total of the default shade change by less than 15 %.
+
 ## [1.105.0] - 2026-12-08
 
 ### Added

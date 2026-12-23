@@ -986,6 +986,14 @@ test('starshade edge glint: a reflecting torus reflects S a R_c / 4cos(β/2) tow
   assert.ok(Math.abs(J / want - 1) < 0.01, `${J} vs ${want}`);
 });
 
+test('rounded petal edge: λ/(4π² sin²β) as a knife edge, a sin(β/2)/2 as a mirror', async () => {
+  const { sunEdge } = await import('../js/lib/roundedge.js');
+  // |D|²k at β = 60°, λ = 500 nm: 1/(2π sin²β) = 0.2122 for both sides; k a sin(β/2)/2 at a = 20 µm
+  const s = sunEdge(0, 500e-9, Math.PI / 3), m = sunEdge(20e-6, 500e-9, Math.PI / 3);
+  assert.ok(Math.abs(s.facing - 0.212207) < 1e-6 && Math.abs(s.away - 0.212207) < 1e-6, `${s.facing}, ${s.away}`);
+  assert.ok(Math.abs(m.facing / (((2 * Math.PI) / 500e-9) * 20e-6 * 0.25) - 1) < 1e-3, `${m.facing}`);
+});
+
 test('pinhole camera: the brightest centre per unit light is at N = 0.742 (tan x = 2x), d = 1.72 √(fλ)', async () => {
   const { sweep } = await import('../js/lib/pinhole.js');
   const s = sweep({ f: 0.1, u: Infinity, lam: 550e-9, dmin: 0.1e-3, dmax: 1e-3, n: 16 });
