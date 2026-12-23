@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.106.0] - 2026-12-23
+
 ### Added
 
 - **Starshade edges of any radius** (`#/starshade`, `js/lib/roundedge.js`): the sunlight a petal edge sends to the telescope is the exact field of a perfectly conducting parabolic edge, from a knife edge through radii close to the wavelength to a curved mirror, for both polarisations; a chart shows it against the rounding, and the radius control is logarithmic from 0.01 to 50 µm.
@@ -1474,7 +1476,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.105.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.0...HEAD
+[1.106.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.105.0...v1.106.0
 [1.105.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.104.0...v1.105.0
 [1.104.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.103.0...v1.104.0
 [1.103.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.102.1...v1.103.0
