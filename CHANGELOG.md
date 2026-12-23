@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.106.1] - 2026-12-23
+
 ### Fixed
 
 - **3-D views start as close as the scene allows** (`fitCamera` in `js/lib/mesh3d.js`): the camera holds every mesh and label point between the caption and the hint line at any figure shape, instead of standing at a fixed multiple of the scene's diagonal. Long scenes (coronagraph, flare, transits, seeing, black hole) fill the figure, and image planes that ran out of it (ray tracer, bokeh, projection) are whole.
@@ -1480,7 +1482,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.1...HEAD
+[1.106.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.0...v1.106.1
 [1.106.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.105.0...v1.106.0
 [1.105.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.104.0...v1.105.0
 [1.104.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.103.0...v1.104.0
