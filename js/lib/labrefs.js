@@ -590,6 +590,8 @@ export const LAB_REFS = {
     "E. Cady, “Boundary diffraction wave integrals for diffraction modeling of external occulters”, <em>Opt. Express</em> 20, 15196 (2012).",
     "S. Seager <em>et al.</em>, “Exo-S: Starshade probe-class exoplanet direct imaging mission concept”, final report, NASA/JPL (2015).",
     "B. S. Gaudi <em>et al.</em>, “The Habitable Exoplanet Observatory (HabEx) mission concept study final report”, arXiv:2001.06683 (2020), §7.1 (starshade design).",
+    "S. O. Rice, “Diffraction of plane radio waves by a parabolic cylinder”, <em>Bell Syst. Tech. J.</em> 33, 417 (1954).",
+    "J. B. Keller, “Geometrical theory of diffraction”, <em>J. Opt. Soc. Am.</em> 52, 116 (1962).",
     "M. Born &amp; E. Wolf, <em>Principles of Optics</em>, 7th ed., §8.8 (Fresnel diffraction, Lommel functions)."
   ],
   "startracker": [

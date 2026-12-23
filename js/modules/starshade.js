@@ -41,7 +41,7 @@ export default function mount(root, meta) {
     hs: { type: 'heading', label: 'Sunlight on the edges' },
     beta: { type: 'range', label: 'Sun angle from the line of sight', min: 40, max: 90, step: 1, value: 60, unit: '°', hint: 'The Sun is behind the shade, which keeps the side facing the telescope dark' },
     phis: { type: 'range', label: 'Direction of the Sun in the shade’s plane', min: 0, max: 355, step: 5, value: 30, unit: '°' },
-    ae: { type: 'range', label: 'Radius of the rounded edges', min: 0, max: 50, step: 1, value: 10, unit: 'µm', hint: 'The reflection model needs it much larger than the wavelength; 0 is a knife edge, which only diffracts' },
+    ae: { type: 'range', label: 'Radius of the rounded edges', min: 0.01, max: 50, value: 10, unit: 'µm', log: true, hint: 'Far below the wavelength the edge acts as a knife edge, far above it as a curved mirror' },
     refl: { type: 'range', label: 'Reflectance of the edges', min: 0.01, max: 1, step: 0.01, value: 0.1 },
     dpc: { type: 'range', label: 'Distance of the star (a twin of the Sun)', min: 3, max: 30, step: 1, value: 10, unit: 'pc' },
     popt: { type: 'toggle', label: 'Real petals with the optimised profile', value: false, hint: 'Once optimised: the drawing, the exact shadow, the errors and the image use it' },
@@ -58,6 +58,7 @@ export default function mount(root, meta) {
   const ap = stage({ aspect: 1, label: 'Real-petal shadow (log intensity)', draw: drawAp, minH: 200 });
   const img = stage({ aspect: 1, label: 'Leaked starlight in the image', draw: drawImg, minH: 200 });
   const gl = stage({ aspect: 1, label: 'Sunlight glinting off the edges, in the image', draw: drawGlint, minH: 200 });
+  const edg = stage({ aspect: 2.1, label: '', draw: drawEdge, cls: 'plain', minH: 220 });
   const glNote = h('p.note', {});
   const note2 = h('p.note', {}, t('Computing the exact shadow of the petals…'));
   const opt = stage({ aspect: 2.1, label: '', draw: drawOpt, cls: 'plain', minH: 220 });
@@ -65,7 +66,7 @@ export default function mount(root, meta) {
   const optBtn = h('button.btn', { type: 'button', onclick: () => runOpt() }, t('Optimise the profile'));
   const rip = stage({ aspect: 2.1, label: '', draw: drawRip, cls: 'plain', minH: 220 });
   const v3 = view3d({ label: '3-D: the telescope, the starshade tens of thousands of kilometres away, and its shadow on the telescope', aspect: 1.9, minH: 260, yaw: -0.7, pitch: 0.35 });
-  root.append(lab([h('div.grid-2', {}, shape.el, map.el), note, h('div.grid-2', {}, ap.el, img.el), note2, v3.el, h('div.card', { style: { padding: '6px' } }, prof.el), h('div.card', { style: { padding: '6px' } }, spec.el), h('div.grid-2', {}, gl.el, h('div', {}, glNote)), h('div.card', { style: { padding: '6px' } }, rip.el), h('div.card', { style: { padding: '6px' } }, opt.el), optNote], [h('div.card', {}, ctl.el, h('div', { style: { marginTop: '8px' } }, optBtn)), h('div.card', {}, ro), calc.el]));
+  root.append(lab([h('div.grid-2', {}, shape.el, map.el), note, h('div.grid-2', {}, ap.el, img.el), note2, v3.el, h('div.card', { style: { padding: '6px' } }, prof.el), h('div.card', { style: { padding: '6px' } }, spec.el), h('div.grid-2', {}, gl.el, h('div', {}, glNote)), h('div.card', { style: { padding: '6px' } }, edg.el), h('div.card', { style: { padding: '6px' } }, rip.el), h('div.card', { style: { padding: '6px' } }, opt.el), optNote], [h('div.card', {}, ctl.el, h('div', { style: { marginTop: '8px' } }, optBtn)), h('div.card', {}, ro), calc.el]));
 
   const job = latest('starshade');
   let R = null;
@@ -221,7 +222,7 @@ export default function mount(root, meta) {
       ...(st.err === 'random' ? [[t('Leak added by the ripple, expected over all draws'), rippleExpected(st) != null ? rippleExpected(st).toExponential(1) : '…']] : []),
       ['Edge glint: brightest point in the image', glintNow(st).im.peak.toExponential(1)],
       ['Edge glint: all spots together', t('{c} in {n} spots', { c: glintNow(st).total.toExponential(1), n: glintNow(st).spots.length })],
-      ['Edge glint: reflected, diffracted', `${glintNow(st).reflected.toExponential(1)}, ${glintNow(st).diffracted.toExponential(1)}`],
+      ['Edge glint: edges facing the Sun, facing away', `${glintNow(st).facing.toExponential(1)}, ${glintNow(st).away.toExponential(1)}`],
       ['Band with suppression < 10⁻¹⁰', P && P.sl.length === specP.length ? band(P.sl, P.spec, 1e-10) : band(specLams, R.specSupp, 1e-10)],
     ]));
     const v2 = P ? P.mean : sp;
@@ -230,8 +231,9 @@ export default function mount(root, meta) {
     if (big) note2.textContent = t('At these settings the petal edges cross so many Fresnel zones that the exact shadow would take too long here; it is computed from {l} nm upwards. Lengthen the wavelength, shrink the shade or move it further away.', { l: Math.ceil(big * 1e9 / 10) * 10 });
     if (P) note2.textContent = t("Exact Fresnel field of the {N} binary petals over the {D} m telescope (left, 10⁻¹³ … 10⁻⁶) and the image the telescope makes of the light that leaks past them (right, contrast 10⁻¹⁴ … 10⁻⁸ relative to the star's peak; the dashed circle is the inner working angle). Both are oriented like the drawing of the shade, so a leak shows up beside the petal that causes it.", { N: P.st.N, D: P.st.D }) + (P.sh.opt ? ' ' + t('The petals have the optimised profile (tip radius {R} m).', { R: P.sh.Rm.toFixed(1) }) : '');
     showOpt(st);
-    { const g = glintNow(st); glNote.textContent = t('Sunlight reflected by the rounded petal edges (radius {a} µm, reflectance {R}) with the Sun {b}° from the line of sight, as a share of a Sun-like star {d} pc away; contrast 10⁻¹⁴ … 10⁻⁸, the dashed circle is the inner working angle. Reflection (gold on the drawing) comes from edges whose outward normal faces the Sun, in geometrical optics for edges much rounder than the wavelength; diffraction (blue) from edges facing the Sun or away from it, as at a knife edge. The {D} m telescope blurs every spot into its Airy pattern at {l} nm.', { a: g.st.ae, R: g.st.refl, b: g.st.beta, d: g.st.dpc, D: g.st.D, l: g.st.lam }); }
-    [shape, map, prof, spec, ap, img, rip, opt, gl].forEach((x) => x.redraw());
+    { const g = glintNow(st); glNote.textContent = t('Sunlight sent on by the petal edges (rounded to a radius of {a} µm, reflectance {R}) with the Sun {b}° from the line of sight, as a share of a Sun-like star {d} pc away; contrast 10⁻¹⁴ … 10⁻⁸, the dashed circle is the inner working angle. It comes from edges whose outward normal faces the Sun (gold on the drawing) or faces away from it (blue). Its strength is the exact field of a rounded conducting edge, from a knife edge to a mirror; at this radius edges facing the Sun send {f} times what a knife edge would, edges facing away {w} times. The {D} m telescope blurs every spot into its Airy pattern at {l} nm.', { a: fmt(g.st.ae, 3), R: g.st.refl, f: fmt(g.kf / g.kd, 2), w: fmt(g.ka / g.kd, 2), b: g.st.beta, d: g.st.dpc, D: g.st.D, l: g.st.lam }); }
+    runEdge(st);
+    [shape, map, prof, spec, ap, img, rip, opt, gl, edg].forEach((x) => x.redraw());
   }
   function band(ls, s, thr) {
     const ok = ls.filter((_, i) => s[i] < thr);
@@ -266,7 +268,7 @@ export default function mount(root, meta) {
     // where the edges glint in sunlight (gold), the Sun's direction marked on the rim
     if (R) {
       const g = glintNow(st), ph = (st.phis * Math.PI) / 180;
-      for (const q of g.spots) { ctx.fillStyle = q.kind === 'reflect' ? 'rgba(255,214,102,0.95)' : 'rgba(106,215,255,0.9)'; ctx.beginPath(); ctx.arc(cx + sc * q.x, cy + sc * q.y, q.kind === 'reflect' ? 3.5 : 2.5, 0, 2 * Math.PI); ctx.fill(); }
+      for (const q of g.spots) { ctx.fillStyle = q.kind === 'facing' ? 'rgba(255,214,102,0.95)' : 'rgba(106,215,255,0.9)'; ctx.beginPath(); ctx.arc(cx + sc * q.x, cy + sc * q.y, q.kind === 'facing' ? 3.5 : 2.5, 0, 2 * Math.PI); ctx.fill(); }
       ctx.fillStyle = 'rgba(255,214,102,0.95)';
       ctx.beginPath(); ctx.arc(cx + (Math.min(w, hh) / 2 - 6) * Math.cos(ph), cy + (Math.min(w, hh) / 2 - 6) * Math.sin(ph), 4, 0, 2 * Math.PI); ctx.fill();
     }
@@ -310,6 +312,28 @@ export default function mount(root, meta) {
     const txt = t('{D} m telescope; 10⁻¹³ … 10⁻⁶', { D: P.st.D });
     ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(4, hh - 22, ctx.measureText(txt).width + 8, 18);
     ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillText(txt, 8, hh - 9);
+  }
+  // The sunlight an edge sends on against its rounding, in units of a knife edge's. The curves depend
+  // only on the wavelength and the Sun's angle; the reflectance is applied when drawing.
+  const edgeJob = latest('edgeCurve'), edgeAs = Array.from({ length: 41 }, (_, i) => 0.01 * 5000 ** (i / 40)), edgeKey = (st) => `${st.lam}|${st.beta}`;
+  let EC = null, edgeAsked = '';
+  function runEdge(st) {
+    const key = edgeKey(st);
+    if (key === edgeAsked) return;
+    edgeAsked = key;
+    edgeJob('edgeCurve', { as: edgeAs.map((a) => a * 1e-6), lam: st.lam * 1e-9, beta: (st.beta * Math.PI) / 180 }).then((c) => { EC = { key, c }; edg.redraw(); });
+  }
+  function drawEdge(ctx, w, hh) {
+    const st = ctl.state, c = EC && EC.key === edgeKey(st) ? EC.c : null, line = (f) => (c ? c.map((e, i) => [edgeAs[i], Math.max(1e-4, f(e) / e.knife)]) : []);
+    plot(ctx, w, hh, {
+      title: 'Sunlight from a petal edge against its rounding', x: { min: 0.01, max: 50, log: true, label: 'radius of the edge (µm)' }, y: { min: 1e-3, max: 1e3, log: true, label: 'relative to a knife edge' },
+      series: [
+        { data: line((e) => st.refl * e.facing + (1 - st.refl) * e.away), color: '#ffd666', width: 2.2, label: t('facing the Sun, reflectance {R}', { R: st.refl }) },
+        { data: line((e) => e.away), color: '#6ad7ff', width: 2.2, label: t('facing away from the Sun') },
+        { data: line((e) => st.refl * e.mirror), color: 'rgba(255,214,102,0.6)', width: 1.4, dash: [5, 4], label: t('curved mirror (geometrical optics)') },
+      ],
+      legend: true, hlines: [{ y: 1, color: 'rgba(255,255,255,0.3)' }], vlines: [{ x: st.ae, color: 'rgba(255,255,255,0.35)' }, { x: st.lam / 1000, color: 'rgba(120,230,160,0.45)', label: 'λ' }],
+    });
   }
   function drawGlint(ctx, w, hh) {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, hh);
@@ -431,7 +455,7 @@ export default function mount(root, meta) {
 
   root.append(rule(String.raw`\[F = \frac{R^2}{\lambda z},\qquad \theta_\text{IWA} \approx \frac{R}{z}\]
 <p>The Fresnel number \(F\) of a starshade of radius \(R\) at distance \(z\) measures how deep its shadow can be; deep shadows need \(F\) of order 10 or more. A starshade of 25 m radius at 80 000 km in 550 nm light has \(F = 25^2/(550 \times 10^{-9} \times 8 \times 10^{7}) = 14\), and it hides a region of \(25/(8 \times 10^{7})\) rad = 64 mas around the star, the inner working angle. Planets farther out are visible.</p>`,
-    String.raw`These are scaling rules. The actual suppression depends on the petal shape, on manufacturing and deployment accurate to a fraction of a millimetre (the petal error controls show how much), and on sunlight glinting off the petal edges (reflection in geometrical optics, plus knife-edge diffraction). The scalar Fresnel model used here also ignores polarisation and the thickness of the petals.`));
+    String.raw`These are scaling rules. The actual suppression depends on the petal shape, on manufacturing and deployment accurate to a fraction of a millimetre (the petal error controls show how much), and on sunlight glinting off the petal edges (solved exactly for a rounded conducting edge). The scalar Fresnel model used here also ignores polarisation and the thickness of the petals.`));
   root.append(theory('Casting a shadow ten billion times darker', String.raw`
 <div class="theory-cols"><div>
 <h3>Fresnel diffraction behind an occulter</h3>
@@ -469,14 +493,18 @@ export default function mount(root, meta) {
 \[J = \frac{R\,S\,a\,R_c}{4\cos(\beta/2)}.\]
 <p>A brute-force sum over the patches of a reflecting torus agrees with this to 1 %. The Sun is not a point: its disc, 0.27° in radius, spreads the matching normals over \(\pm\alpha_\odot/\sin\beta\), so \(R_c\) becomes its average over that window. This stays finite where the outline's curvature passes through zero. As a share of a Sun-like star at a distance \(d\), one glint spot is</p>
 \[C = \frac{R\,a\,\langle R_c\rangle}{4\cos(\beta/2)\,z^2}\left(\frac{d}{1\ \text{AU}}\right)^2,\]
-<p>because the shade is 1 AU from the Sun and the solar constant cancels. Averaged over the Sun's azimuth, the glinting radii add up to the length of free edge divided by \(2\pi\), which the page checks to 0.3 %. The spots are incoherent with each other and with the starlight, and the telescope blurs each into its Airy pattern. For the default shade with edges of 10 µm radius and reflectance 0.1, the Sun 60° from the line of sight and a star 10 pc away, the brightest glint in the image is about \(4\times10^{-9}\), forty times a planet at \(10^{-10}\). It scales with \(a\) and \(R\), hence sharp, dark edges. The reflection needs \(a \gg \lambda\).</p>
-<p>The edge also diffracts sunlight, and that remains for a knife edge (\(a \to 0\)). In the plane across the edge the sheet is a half-plane, the Sun lies at \(\varphi' = \pi/2 \pm \beta\) from it and the telescope at \(\varphi = 3\pi/2\). Keller's diffraction coefficient \(D = -\tfrac{e^{-i\pi/4}}{2\sqrt{2\pi k}}\left[\sec\tfrac{\varphi-\varphi'}{2} \mp \sec\tfrac{\varphi+\varphi'}{2}\right]\), averaged over the two polarisations, gives \(|D|^2 = \lambda/(4\pi^2\sin^2\beta)\) for edges facing the Sun and facing away from it alike. It matches Sommerfeld's exact solution for the half-plane to \(10^{-4}\), which the page checks. The diffracted power per radian replaces the reflected one, so a diffraction spot has</p>
+<p>because the shade is 1 AU from the Sun and the solar constant cancels. Averaged over the Sun's azimuth, the glinting radii add up to the length of free edge divided by \(2\pi\), which the page checks to 0.3 %. The spots are incoherent with each other and with the starlight, and the telescope blurs each into its Airy pattern. For the default shade with edges of 10 µm radius and reflectance 0.1, the Sun 60° from the line of sight and a star 10 pc away, the brightest glint in the image is about \(4\times10^{-9}\), forty times a planet at \(10^{-10}\). It scales with \(a\) and \(R\), hence sharp, dark edges. This is the limit \(a \gg \lambda\).</p>
+<p>A knife edge (\(a \to 0\)) has nothing to reflect with, but it diffracts sunlight. In the plane across the edge the sheet is a half-plane, the Sun lies at \(\varphi' = \pi/2 \pm \beta\) from it and the telescope at \(\varphi = 3\pi/2\). Keller's diffraction coefficient \(D = -\tfrac{e^{-i\pi/4}}{2\sqrt{2\pi k}}\left[\sec\tfrac{\varphi-\varphi'}{2} \mp \sec\tfrac{\varphi+\varphi'}{2}\right]\), averaged over the two polarisations, gives \(|D|^2 = \lambda/(4\pi^2\sin^2\beta)\) for edges facing the Sun and facing away from it alike. It matches Sommerfeld's exact solution for the half-plane to \(10^{-4}\), which the page checks. The diffracted power per radian replaces the reflected one, so a knife-edge spot has</p>
 \[C_d = \frac{\lambda\,\langle R_c\rangle}{4\pi^2\sin^3\beta\,z^2}\left(\frac{d}{1\ \text{AU}}\right)^2,\]
-<p>independent of \(a\) and of the reflectance. For the default shade at 550 nm, the diffracted spots together give about \(1.6\times10^{-9}\), against \(1.1\times10^{-8}\) reflected by edges of 10 µm radius and reflectance 0.1. Rounding the edges down to a few micrometres removes most of the reflection but not this floor. Between the two limits, edges of radius close to \(\lambda\), neither model holds. Edges closer than \(4a\) to a neighbour and petals narrower than \(4a\) do not glint, and the tips of a tabulated profile (its truncation arcs) are left out.</p>
+<p>independent of the reflectance: about \(1.6\times10^{-9}\) from all spots together for the default shade at 550 nm, half of it from edges facing the Sun.</p>
+<p>Between the two limits the field has to be solved. The page uses an edge with an exact solution: a perfectly conducting sheet whose rim is a parabola. In parabolic coordinates, \(X + iY = \tfrac12(u + iv)^2\), the rim is the line \(v = \sqrt{a}\) and the wave equation separates into two ordinary differential equations. For sunlight travelling at the angle \(\alpha\) from the sheet and a telescope along its normal, the sum over the modes, written as a contour integral, reduces to</p>
+\[|D|^2 = \frac{1}{4\pi k\,\cos^2(\alpha/2)}\left|\frac{1}{1-w} + \frac12\int_{-\infty}^{\infty}\frac{w^{-1/2+i\tau}\,\rho(\tau)}{\cosh\pi\tau}\,d\tau\right|^2,\qquad w = \tan\frac{\alpha}{2},\]
+<p>with \(\alpha = 90^\circ - \beta\) for an edge facing the Sun and \(90^\circ + \beta\) for one facing away. Here \(\rho = Y(-q_0)/Y(q_0)\) for light polarised along the edge and \(-Y'(-q_0)/Y'(q_0)\) across it, \(Y\) is the outgoing solution of \(Y'' + (q^2/4 - \tau)Y = 0\) and \(q_0 = \sqrt{2ka}\). A knife edge has \(\rho = \pm1\), and the integral gives Keller's coefficient exactly. For \(a \gg \lambda\) an edge facing the Sun becomes the curved mirror above (within 1 % from \(a \approx 3\lambda\) at \(\beta = 60^\circ\)). An edge facing away grows dark, because light has to creep round it: at 10 µm it sends 4 % of what a knife edge would. The parabola's radius of curvature at the point that mirrors the Sun is set to \(a\).</p>
+<p>A real edge reflects only a share \(R\). The page takes \(R\,|D_\text{facing}|^2 + (1-R)\,|D_\text{away}|^2\) for edges facing the Sun, which assumes that an edge that reflects nothing diffracts as weakly as the dark side does. That is an estimate, exact for \(R = 1\) and for a knife edge. It shows what sharpening can gain. At \(R = 0.1\) the total falls steadily down to about 0.1 µm and then stays at the knife edge's level. At \(R = 0.01\) an edge rounded to 2–5 µm sends less than half as much as a knife edge. Edges closer than \(4a\) to a neighbour and petals narrower than \(4a\) do not glint, and the tips of a tabulated profile (its truncation arcs) are left out.</p>
 <h3>Numerical method and approximations</h3>
 <p>The azimuthal average is integrated in \(u = r^2\), where the Fresnel phase is linear. Each step integrates the phase exactly (Filon's midpoint rule), which makes the opaque core exact; one Richardson step removes the \(O(\Delta u^2)\) error left by \(J_0\) off axis. \(J_0\) itself is summed from its power series up to an argument of 12 and from Hankel's asymptotic series beyond, accurate to \(10^{-12}\); the usual polynomial fits are good only to \(5\times10^{-8}\), which is too coarse for a field of \(10^{-6}\). At 2000 steps the intensity has converged to better than \(10^{-14}\).</p>
 <p>The two-dimensional field is computed on a \(48\times48\) grid over the aperture at the chosen wavelength and on a \(10\times10\) grid for each point of the spectrum. Along a grid row the phase of each edge point changes by a fixed factor, so the sum needs no sines or cosines. The image is a 512-point FFT of the aperture field. Doubling the edge points changes the result by less than one part in a million.</p>
-<p>With “Real petals with the optimised profile” switched on, the drawing, the exact shadow, the petal errors and the image use the optimised profile; its edges bend at the profile's nodes, which become panel boundaries of the edge integral. So does the 3-D view, with the optimised shade's own shadow. Not included: vector diffraction at the edges (the sunlight's diffraction uses the scalar half-plane, averaged over polarisation), the petals' thickness, and the finite size of the star (about 1 mas, much smaller than the shadow). The errors are applied to first order in their size; for millimetre errors the outline is then right to better than a tenth of a micrometre. The ripple's spectrum (its range of periods and its slope) is illustrative, not that of a particular design's error budget.</p>
+<p>With “Real petals with the optimised profile” switched on, the drawing, the exact shadow, the petal errors and the image use the optimised profile; its edges bend at the profile's nodes, which become panel boundaries of the edge integral. So does the 3-D view, with the optimised shade's own shadow. Not included: vector diffraction at the edges (the starlight's diffraction is scalar; the sunlight's is solved for both polarisations and averaged), the petals' thickness, and the finite size of the star (about 1 mas, much smaller than the shadow). The errors are applied to first order in their size; for millimetre errors the outline is then right to better than a tenth of a micrometre. The ripple's spectrum (its range of periods and its slope) is illustrative, not that of a particular design's error budget.</p>
 </div></div>`));
   root.append(references([
     'W. Cash, “Detection of Earth-like planets around nearby stars using a petal-shaped occulter”, <em>Nature</em> 442, 51 (2006).',
@@ -485,8 +513,10 @@ export default function mount(root, meta) {
     'E. Cady, “Boundary diffraction wave integrals for diffraction modeling of external occulters”, <em>Opt. Express</em> 20, 15196 (2012).',
     'S. Seager <em>et al.</em>, “Exo-S: Starshade probe-class exoplanet direct imaging mission concept”, final report, NASA/JPL (2015).',
     'B. S. Gaudi <em>et al.</em>, “The Habitable Exoplanet Observatory (HabEx) mission concept study final report”, arXiv:2001.06683 (2020), §7.1 (starshade design).',
+    'S. O. Rice, “Diffraction of plane radio waves by a parabolic cylinder”, <em>Bell Syst. Tech. J.</em> 33, 417 (1954).',
+    'J. B. Keller, “Geometrical theory of diffraction”, <em>J. Opt. Soc. Am.</em> 52, 116 (1962).',
     'M. Born &amp; E. Wolf, <em>Principles of Optics</em>, 7th ed., §8.8 (Fresnel diffraction, Lommel functions).',
   ]));
 
-  return () => { clearTimeout(pTimer); pTicket++; clearTimeout(rTimer); [shape, map, prof, spec, ap, img, rip, opt, gl, v3].forEach((x) => x.destroy()); };
+  return () => { clearTimeout(pTimer); pTicket++; clearTimeout(rTimer); [shape, map, prof, spec, ap, img, rip, opt, gl, edg, v3].forEach((x) => x.destroy()); };
 }

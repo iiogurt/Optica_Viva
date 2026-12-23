@@ -310,7 +310,7 @@ test('edge glint: a reflecting torus sends R S a R_c / 4cos(β/2) towards the te
 
 test("edge glint: averaged over the Sun's azimuth the glinting radius adds up to the free edge length / 2π", async () => {
   const { OCCULTERS, glintSpots } = await import('../js/lib/starshade.js');
-  const o = { a: 12.5, b: 12.5, n: 6 }, N = 2, base = { beta: Math.PI / 3, a: 10e-6, refl: 0.1, z: 8e7, dpc: 10, M: 600 };
+  const o = { a: 12.5, b: 12.5, n: 6 }, N = 2, base = { beta: Math.PI / 3, a: 10e-6, refl: 0.1, z: 8e7, dpc: 10, lam: 550e-9, M: 600 };
   // the free edge length, from a fine polyline with the same rule (gaps and widths over 4a)
   const R1 = OCCULTERS.hyper.Rmax(o), psi = (r) => (Math.PI * OCCULTERS.hyper.A(r, o)) / N, M = 100000;
   let L = 0;
@@ -321,19 +321,21 @@ test("edge glint: averaged over the Sun's azimuth the glinting radius adds up to
   // the Sun's window is ±5.4 mrad: the azimuth grid must be finer
   const K = 1600;
   let acc = 0;
-  for (let i = 0; i < K; i++) acc += glintSpots(o, N, { ...base, phiS: (2 * Math.PI * (i + 0.5)) / K }).spots.reduce((s, q) => s + q.Rc, 0) / K;
+  for (let i = 0; i < K; i++) acc += glintSpots(o, N, { ...base, phiS: (2 * Math.PI * (i + 0.5)) / K }).spots.reduce((s, q) => s + (q.kind === 'facing' ? q.Rc : 0), 0) / K;
   assert.ok(Math.abs(acc / ((2 * N * L) / (2 * Math.PI)) - 1) < 3e-3, `mean ${acc}, L/2π ${(2 * N * L) / (2 * Math.PI)}`);
 });
 
-test('edge glint: flux ratio ∝ R a d²/z², spots on edges facing the Sun, and the image peak of one spot is its flux', async () => {
+test('edge glint: flux ratio ∝ d²/z², a well-rounded reflecting edge gives R a ⟨R_c⟩(d/AU)²/(4cos(β/2) z²), and the image peak of one spot is its flux', async () => {
   const { glintSpots, glintImage } = await import('../js/lib/starshade.js');
-  const o = { a: 12.5, b: 12.5, n: 6 }, p = { beta: 1, phiS: 0.4, a: 10e-6, refl: 0.1, z: 8e7, dpc: 10 };
-  const g = glintSpots(o, 16, p), h = glintSpots(o, 16, { ...p, a: 20e-6, refl: 0.2, dpc: 20, z: 4e7 });
+  const o = { a: 12.5, b: 12.5, n: 6 }, p = { beta: 1, phiS: 0.4, a: 10e-6, refl: 1, z: 8e7, dpc: 10, lam: 550e-9 };
+  const g = glintSpots(o, 16, p), h = glintSpots(o, 16, { ...p, dpc: 20, z: 4e7 });
   assert.ok(g.spots.length > 0);
-  assert.ok(Math.abs(h.total / g.total - 2 * 2 * 4 * 4) < 1e-9 * h.total, `${h.total / g.total}`);
-  // C = R a ⟨Rc⟩ (d/AU)² / (4 cos(β/2) z²) for each spot
-  const q = g.spots[0], AU = 206264.806 * 10;
-  assert.ok(Math.abs(q.C / ((0.1 * 10e-6 * q.Rc * AU * AU) / (4 * Math.cos(0.5) * 8e7 * 8e7)) - 1) < 1e-12);
+  assert.ok(Math.abs(h.total / g.total - 4 * 4) < 1e-9 * 16, `${h.total / g.total}`);
+  const q = g.spots.find((s) => s.kind === 'facing'), AU = 206264.806 * 10;
+  assert.ok(Math.abs(q.C / ((10e-6 * q.Rc * AU * AU) / (4 * Math.cos(0.5) * 8e7 * 8e7)) - 1) < 2e-3, 'geometrical optics at 18 λ');
+  // a partly reflecting edge: R of the mirror plus (1 − R) of the dark side's diffraction
+  const m = glintSpots(o, 16, { ...p, refl: 0.1 });
+  assert.ok(Math.abs(m.kf / (0.1 * g.kf + 0.9 * g.ka) - 1) < 1e-12 && m.ka === g.ka);
   const im = glintImage([q], { z: 8e7, D: 4, lam: 550e-9, half: 1e-6, n: 64 });
   assert.ok(Math.abs(im.peak / q.C - 1) < 1e-9, 'peak = flux ratio');
 });
@@ -362,14 +364,53 @@ test("knife-edge diffraction of sunlight: Keller's coefficient against Sommerfel
   }
 });
 
-test('glint: diffraction spots on edges facing the Sun and away from it, C_d = λ⟨R_c⟩(d/AU)²/(4π² sin³β z²)', async () => {
+test('glint of a knife edge: spots on edges facing the Sun and away from it, C_d = λ⟨R_c⟩(d/AU)²/(4π² sin³β z²)', async () => {
   const { glintSpots } = await import('../js/lib/starshade.js');
   const o = { a: 12.5, b: 12.5, n: 6 }, p = { beta: 1, phiS: 0.4, a: 0, refl: 0.1, z: 8e7, dpc: 10, lam: 550e-9 };
-  const g = glintSpots(o, 16, p), h = glintSpots(o, 16, { ...p, a: 10e-6 });
-  assert.equal(g.reflected, 0, 'a knife edge reflects nothing');
-  assert.ok(g.spots.every((q) => q.kind === 'diffract') && Math.abs(h.diffracted - g.diffracted) < 1e-6 * g.diffracted, 'diffraction does not depend on a (where the same edges are free)');
-  const AU = 206264.806 * 10;
-  for (const q of g.spots) assert.ok(Math.abs(q.C / ((550e-9 * q.Rc * AU * AU) / (4 * Math.PI ** 2 * Math.sin(1) ** 3 * 8e7 * 8e7)) - 1) < 1e-12);
-  // both orientations: more diffraction spots than reflection spots
-  assert.ok(h.spots.filter((q) => q.kind === 'diffract').length > h.spots.filter((q) => q.kind === 'reflect').length);
+  const g = glintSpots(o, 16, p), AU = 206264.806 * 10;
+  for (const kind of ['facing', 'away']) assert.ok(g.spots.some((q) => q.kind === kind), kind);
+  for (const q of g.spots) assert.ok(Math.abs(q.C / ((550e-9 * q.Rc * AU * AU) / (4 * Math.PI ** 2 * Math.sin(1) ** 3 * 8e7 * 8e7)) - 1) < 1e-7);
+  // rounding the edge darkens the side facing away from the Sun
+  assert.ok(glintSpots(o, 16, { ...p, a: 10e-6 }).away < 0.1 * g.away);
+});
+
+test('rounded edge: a knife edge gives Keller in each polarisation, a ≫ λ a curved mirror, and between them the Hermite series', async () => {
+  const { roundedEdge, sunEdge } = await import('../js/lib/roundedge.js');
+  const rad = Math.PI / 180, rel = (x, y, e, m) => assert.ok(Math.abs(x / y - 1) < e, `${m}: ${x} vs ${y}`);
+  for (const deg of [40, 60, 85]) for (const al of [90 - deg, 90 + deg]) {
+    const r = roundedEdge(0, [al * rad])[0], ph = Math.PI / 2, pp = al * rad + Math.PI;
+    [1, -1].forEach((sg, m) => rel(r[m], (1 / (8 * Math.PI)) * (1 / Math.cos((ph - pp) / 2) - sg / Math.cos((ph + pp) / 2)) ** 2, 1e-6, `Keller, α = ${al}°, polarisation ${m}`));
+  }
+  // a mirror of radius a sends k a sin(β/2)/2; edges facing away go dark steadily
+  for (const deg of [40, 60, 85]) { const e = sunEdge(20e-6, 500e-9, deg * rad); rel(e.facing, e.mirror, 2e-3, `mirror at β = ${deg}°`); }
+  let prev = Infinity;
+  for (const a of [0, 0.1, 0.3, 1, 3, 10, 30]) { const v = sunEdge(a * 1e-6, 500e-9, 60 * rad).away; assert.ok(v < prev, `dark side at ${a} µm`); prev = v; }
+  // the grid in τ has converged
+  roundedEdge(30, [0.5, 2.6]).flat().forEach((v, i) => rel(v, roundedEdge(30, [0.5, 2.6], Math.PI / 2, 0.07).flat()[i], 1e-5, 'τ step'));
+  // the classical series for α < φ: S = Σ (iw)ⁿ/n! D_n(e^{iπ/4}q₀)/D_{−n−1}(e^{−iπ/4}q₀), with D_n from Hermite's
+  // recurrence and D_{−n−1}(z) = e^{−z²/4}/n! ∫ tⁿ e^{−t²/2 − zt} dt; no differential equation involved
+  const mul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]], sub = (p, q) => [p[0] - q[0], p[1] - q[1]], sc = (p, k) => [p[0] * k, p[1] * k];
+  const div = (p, q) => sc(mul(p, [q[0], -q[1]]), 1 / (q[0] ** 2 + q[1] ** 2));
+  for (const x of [0.05, 0.3, 1]) {
+    const q0 = Math.sqrt(4 * Math.PI * x), c = q0 * Math.SQRT1_2, z = [c, c], zc = [c, -c], al = 30 * rad, w = Math.tan(al / 2), N = 40;
+    // He_n(z) and J_n = ∫ tⁿ e^{−t²/2 − z̄t} dt; the factors e^{∓z²/4} are equal and cancel
+    const He = [[1, 0], z], J = [];
+    for (let n = 1; n <= N; n++) He.push(sub(mul(z, He[n]), sc(He[n - 1], n)));
+    for (let n = 0; n <= N; n++) {
+      const M = 6000, T = 16, dt = T / M; let re = 0, im = 0;
+      for (let i = 0; i <= M; i++) { const t = i * dt, g = (i === 0 || i === M ? 1 : i % 2 ? 4 : 2) * t ** n * Math.exp(-t * t / 2 - c * t); re += g * Math.cos(c * t); im += g * Math.sin(c * t); }
+      J.push([(re * dt) / 3, (im * dt) / 3]);
+    }
+    const S = [[0, 0], [0, 0]]; let iw = [1, 0];
+    for (let n = 0; n < N; n++) {
+      const e = div(He[n], J[n]);
+      // derivatives: D_n′ = (z/2)D_n − D_{n+1}; D_{−n−1}′ = (z/2)D_{−n−1} − D_{−n}, D_{−n} = e^{−z²/4} J_{n−1}/(n−1)! (D_0 = e^{−z²/4})
+      const top = sub(sc(mul(z, He[n]), 0.5), He[n + 1]), bot = sub(sc(mul(zc, J[n]), 0.5), n ? sc(J[n - 1], n) : [1, 0]);
+      const m = mul([0, 1], div(top, bot)); // d/dq brings e^{iπ/4}/e^{−iπ/4} = i
+      [e, m].forEach((v, p) => { const u = mul(iw, v); S[p][0] += u[0]; S[p][1] += u[1]; });
+      iw = mul(iw, [0, w]);
+    }
+    const r = roundedEdge(2 * Math.PI * x, [al])[0];
+    S.forEach((v, p) => rel(r[p], (v[0] ** 2 + v[1] ** 2) / (4 * Math.cos(al / 2) ** 2 * 0.5), 1e-5, `series at a = ${x} λ, polarisation ${p}`));
+  }
 });
