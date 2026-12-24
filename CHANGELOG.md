@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.115.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for sensors, sampling and noise** (27 catalogue entries), among them Shannon's sampling theorem (1949), Schottky on shot noise (1918), Einstein's light quanta (1905), Bayer's patent (1976), the photon-transfer technique (1987) and Lippmann's light-field plate (1908).
@@ -1539,7 +1541,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.114.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.115.0...HEAD
+[1.115.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.114.0...v1.115.0
 [1.114.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.113.0...v1.114.0
 [1.113.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.112.0...v1.113.0
 [1.112.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.111.0...v1.112.0
