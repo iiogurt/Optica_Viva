@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for time and motion** (11 catalogue entries), among them Roget's wheel seen through a fence (1825), Shack on motion and the shutter (1964), Mahajan on random motion (1978) and the window of visibility (1986). The 1/f and 500 rules are marked as photographers' custom.
+
 ## [1.115.0] - 2026-12-24
 
 ### Added
