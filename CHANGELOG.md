@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources in the catalogue**, beginning with *Geometrical image formation* (24 entries): under each entry, where its effect or equation was first published or the earliest text found that states it, what that source gives, and a link to the paper, patent or scanned book. Among them are Halley's lens formula (1693), Fermat's derivation of refraction (1662), Lagrange's invariant (1803) and Derr's hyperfocal distance (1906). `scripts/sources.mjs` checks every DOI against Crossref's record. The other groups follow.
+
 ## [1.107.0] - 2026-12-24
 
 ### Added
