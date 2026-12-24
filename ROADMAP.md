@@ -1010,6 +1010,8 @@ Candidates, in order of how much the third dimension adds:
 
 ### v1.121 First translated explanation
 
+✅ **Shipped in v1.121.0.**
+
 - [x] **P2 · M** **Depth of field in German, French and Spanish**: the whole explanation, its tour, exercises, intuition check and glossary terms, as a trial for the owner to judge. *Each block is found by a fingerprint of its English text (`js/lib/explain.js`), so an outdated translation is never shown and `test/explain.test.mjs` flags it; the test also compares formulas, links and placeholders with the English.*
 
 ### v2.0 Learning platform
