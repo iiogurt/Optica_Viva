@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for stray light** (12 catalogue entries), among them Kepler's 42° limit for total reflection (1611), Fresnel's 1819 notebook, the Zeiss patent on anti-reflection layers (filed 1935), Cornu on halation (1890) and JPL's model of dust shadows (2005).
+
 ## [1.112.0] - 2026-12-24
 
 ### Added

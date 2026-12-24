@@ -384,4 +384,46 @@ export const SOURCES = {
   'Astronomical magnitudes': [
     ['N. Pogson, “Magnitudes of thirty-six of the minor planets …”, <em>Mon. Not. R. Astron. Soc.</em> 17, 12 (1856)', doi('10.1093/mnras/17.1.12'), 'a ratio of 2.512 for one magnitude'],
   ],
+
+  // ── Stray light ─────────────────────────────────────────────────────────────────────────
+  'Fresnel reflection': [
+    [FRESNEL + ', p. 649: a notebook of 1819', FRESNEL_L, 'an early derivation; at normal incidence it already gives this equation'],
+  ],
+  'Ghost images': [
+    ['T. Kojima, T. Matsumaru &amp; M. Banno, “Computer-simulation analysis of ghost images in photographic objectives”, <em>Proc. SPIE</em> 237, 504 (1980)', doi('10.1117/12.959121'), 'computed ghosts compared with ghosts on film'],
+    ['M. Hullin, E. Eisemann, H.-P. Seidel &amp; S. Lee, “Physically-based real-time lens flare rendering”, <em>ACM Trans. Graph.</em> 30(4) (2011)', doi('10.1145/2010324.1965003'), 'every pair of reflections traced through the lens'],
+  ],
+  'Anti-reflection coatings': [
+    ['Carl Zeiss, German patent 685 767, filed 1935 (1939)', 'https://patents.google.com/patent/DE685767C/de', 'more light through optical parts by a layer of lower index'],
+    ['J. Strong, “On a method of decreasing the reflection from nonmetallic substances”, <em>J. Opt. Soc. Am.</em> 26, 73–74 (1936)', doi('10.1364/JOSA.26.000073'), 'a method for reducing the reflection of glass and other nonmetals'],
+  ],
+  'Veiling glare': [
+    ['G. Kuwabara, “On the flare of lenses”, <em>J. Opt. Soc. Am.</em> 43, 53–57 (1953)', doi('10.1364/JOSA.43.000053'), 'glare from reflections told apart from glare by dust and scratches'],
+    ['J. J. McCann &amp; A. Rizzi, “Veiling glare: the dynamic range limit of HDR images”, <em>Proc. SPIE</em> 6492, 649213 (2007)', doi('10.1117/12.703042'), 'how glare limits the range a camera can record'],
+  ],
+  'Sensor (red-dot) flare': [
+    ['S. Bae et al., “Quantitative analysis of petal flare depending on pixel size in CMOS image sensors”, <em>Ext. Abstr. Solid State Devices and Materials</em> (2022)', doi('10.7567/SSDM.2022.G-5-02'), 'the flare against pixel size'],
+  ],
+  'Filter ghosts': [
+    ['M. A. Quijada et al., “Spectral and imaging performance of WFC3 interference filters”, <em>Proc. SPIE</em> 6265, 626531 (2006)', doi('10.1117/12.672352'), 'ghosts of 10–15% in some Hubble filters, and their replacement'],
+  ],
+  'Surface-roughness scatter': [
+    ['H. E. Bennett &amp; J. O. Porteus, “Relation between surface roughness and specular reflectance at normal incidence”, <em>J. Opt. Soc. Am.</em> 51, 123–129 (1961)', doi('10.1364/JOSA.51.000123'), 'the relation at normal incidence, with its experimental test'],
+    ['J. E. Harvey, N. Choi, S. Schroeder &amp; A. Duparré, “Total integrated scatter from surfaces with arbitrary roughness, correlation widths, and incident angles”, <em>Opt. Eng.</em> 51, 013402 (2012)', doi('10.1117/1.OE.51.1.013402'), 'other angles, and which roughness counts'],
+  ],
+  'Baffles & stray-light suppression': [
+    ['R. P. Breault, “Problems and techniques in stray radiation suppression”, <em>Proc. SPIE</em> 107, 2–23 (1977)', doi('10.1117/12.964591'), 'the three factors a designer can reduce'],
+  ],
+  'Total internal reflection': [
+    ['J. Kepler, <em>Dioptrice</em> (1611), proposition XIII', scan('DioptriceByJohannesKeplerAkaIoannisKepleri'), 'no ray inclined more than 42° leaves the crystal'],
+  ],
+  'Lens hoods': [
+    ['R. Crema, US patent 5,126,881, Leica Camera (1992)', 'https://patents.google.com/patent/US5126881A/en', 'one example: a hood with a rectangular opening and a mask for stray light'],
+  ],
+  'Dust & scratches on optics': [
+    ['R. G. Willson, M. W. Maimone, A. E. Johnson &amp; L. M. Scherr, “An optical model for image artifacts produced by dust particles on lenses”, <em>Proc. i-SAIRAS</em> (2005)', 'https://www-robotics.jpl.nasa.gov/media/documents/3_willson_11b.pdf', 'the shadow’s depth is the ratio of the particle’s area to the aperture’s'],
+  ],
+  Halation: [
+    ['A. Cornu, “Sur le halo des lames épaisses, ou halo photographique, et les moyens de le faire disparaître”, <em>J. Phys. Théor. Appl.</em> 9, 270–277 (1890)', doi('10.1051/jphystap:018900090027000'), 'the ring explained, and how to remove it'],
+  ],
 };
