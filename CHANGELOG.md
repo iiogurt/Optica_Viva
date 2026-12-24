@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for polarisation** (10 catalogue entries): Huygens on Iceland crystal (1690), Malus's squared cosine (1810), Brewster's tangent law (1815), Fresnel's intensity formulas and his naming of circular polarisation, Stokes's four constants (1852) and Jones's matrices (1941), among others.
+
 ## [1.113.0] - 2026-12-24
 
 ### Added
