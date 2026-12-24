@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.117.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for atmosphere and environment** (24 catalogue entries), among them Bouguer on extinction (1729), Young on supernumerary bows (1804), Rayleigh's blue sky (1871, 1899), Mie (1908), Koschmieder's visual range (1924), Kolmogorov's turbulence (1941), Babcock's proposal of adaptive optics (1953) and Fried on seeing (1966).
@@ -1551,7 +1553,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.116.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.117.0...HEAD
+[1.117.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.116.0...v1.117.0
 [1.116.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.115.0...v1.116.0
 [1.115.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.114.0...v1.115.0
 [1.114.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.113.0...v1.114.0
