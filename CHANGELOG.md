@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.119.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for lens design and manufacturing** (13 catalogue entries), among them Petzval's sum (1843), Piper on the telephoto lens and the best lens shape (1901), Chrétien's Hypergonar (1928), Levenberg's damped least squares (1944), Kingslake on zoom lenses (1960) and Rimmer on tolerances (1970).
@@ -1563,7 +1565,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.118.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.119.0...HEAD
+[1.119.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.118.0...v1.119.0
 [1.118.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.117.0...v1.118.0
 [1.117.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.116.0...v1.117.0
 [1.116.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.115.0...v1.116.0
