@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.110.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for diffraction and wave optics** (29 catalogue entries), among them Newton's rule for oblique thin films, Young's interference experiments (1804), Fresnel's prize memoir with Poisson's bright spot, Babinet's statement of his principle (1837), Rayleigh's criterion (1879), Högbom's CLEAN (1974) and Yee's grid (1966).
@@ -1513,7 +1515,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.109.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.110.0...HEAD
+[1.110.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.109.0...v1.110.0
 [1.109.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.108.0...v1.109.0
 [1.108.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.107.0...v1.108.0
 [1.107.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.1...v1.107.0
