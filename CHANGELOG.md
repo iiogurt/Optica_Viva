@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for sensors, sampling and noise** (27 catalogue entries), among them Shannon's sampling theorem (1949), Schottky on shot noise (1918), Einstein's light quanta (1905), Bayer's patent (1976), the photon-transfer technique (1987) and Lippmann's light-field plate (1908).
+
 ## [1.114.0] - 2026-12-24
 
 ### Added

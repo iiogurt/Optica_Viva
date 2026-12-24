@@ -26,6 +26,11 @@ const GARDNER = 'I. C. Gardner, “Validity of the cosine-fourth-power law of il
 const ISO2720 = 'ISO 2720, <em>General purpose photographic exposure meters (photoelectric type) — Guide to product specification</em> (1974)';
 const RAYLEIGH71 = 'J. W. Strutt (Lord Rayleigh), “On the light from the sky, its polarization and colour”, <em>Phil. Mag.</em> 41, 107–120 (1871)', RAYLEIGH71_L = doi('10.1080/14786447108640452');
 const JONES41 = 'R. C. Jones, “A new calculus for the treatment of optical systems I …”, <em>J. Opt. Soc. Am.</em> 31, 488–493 (1941)', JONES41_L = doi('10.1364/JOSA.31.000488');
+const SHANNON = 'C. E. Shannon, “Communication in the presence of noise”, <em>Proc. IRE</em> 37, 10–21 (1949)', SHANNON_L = doi('10.1109/JRPROC.1949.232969');
+const OSTER = 'G. Oster, M. Wasserman &amp; C. Zwerling, “Theoretical interpretation of moiré patterns”, <em>J. Opt. Soc. Am.</em> 54, 169 (1964)', OSTER_L = doi('10.1364/JOSA.54.000169');
+const JANESICK87 = 'J. R. Janesick, K. P. Klaasen &amp; T. Elliott, “Charge-coupled-device charge-collection efficiency and the photon-transfer technique”, <em>Opt. Eng.</em> 26, 972–980 (1987)', JANESICK87_L = doi('10.1117/12.7974183');
+const ROSE = 'A. Rose, “The sensitivity performance of the human eye on an absolute scale”, <em>J. Opt. Soc. Am.</em> 38, 196 (1948)', ROSE_L = doi('10.1364/JOSA.38.000196');
+const HASINOFF = 'S. W. Hasinoff, F. Durand &amp; W. T. Freeman, “Noise-optimal capture for high dynamic range photography”, <em>Proc. IEEE Conf. Computer Vision and Pattern Recognition</em>, 553–560 (2010)', HASINOFF_L = doi('10.1109/CVPR.2010.5540167');
 
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
@@ -463,5 +468,96 @@ export const SOURCES = {
   'Circular polarisers (cameras)': [
     [FRESNEL + ', p. 724', FRESNEL_L, 'where circular polarisation gets its name'],
     [JONES41, JONES41_L, 'polarisers and retarders combined as a product of matrices'],
+  ],
+
+  // ── Sensors, sampling and noise ─────────────────────────────────────────────────────────
+  'Nyquist sampling & aliasing': [
+    ['H. Nyquist, “Certain topics in telegraph transmission theory”, <em>Trans. AIEE</em> 47, 617–644 (1928)', doi('10.1109/T-AIEE.1928.5055024'), 'how fast signals can follow each other in a given bandwidth'],
+    [SHANNON, SHANNON_L, 'the sampling theorem'],
+  ],
+  'LED-wall moiré & refresh banding': [
+    [OSTER, OSTER_L, 'the beat between two line patterns, here the wall and the sensor'],
+  ],
+  Moiré: [
+    [OSTER, OSTER_L, 'the pattern two overlapping figures make, in general'],
+  ],
+  'Bayer CFA & false colour': [
+    ['B. E. Bayer, “Color imaging array”, US patent 3,971,065, Eastman Kodak (1976)', 'https://patents.google.com/patent/US3971065A/en', 'the filter mosaic'],
+  ],
+  'Optical low-pass filter': [
+    ['J. E. Greivenkamp, “Color dependent optical prefilter for the suppression of aliasing artifacts”, <em>Appl. Opt.</em> 29, 676 (1990)', doi('10.1364/AO.29.000676'), 'quartz plates that split each point, and a version that depends on colour'],
+  ],
+  'Pixel aperture & fill factor': [
+    ['S. K. Park, R. Schowengerdt &amp; M.-A. Kaczynski, “Modulation-transfer-function analysis for sampled image systems”, <em>Appl. Opt.</em> 23, 2572 (1984)', doi('10.1364/AO.23.002572'), 'the MTF of a system that samples its image'],
+  ],
+  'Photon shot noise': [
+    ['W. Schottky, “Über spontane Stromschwankungen in verschiedenen Elektrizitätsleitern”, <em>Ann. Phys.</em> 362, 541–567 (1918)', doi('10.1002/andp.19183622304'), 'the first theory of shot noise, for electrons'],
+    [ROSE, ROSE_L, 'the limit it sets on any picture'],
+  ],
+  'Read noise': [
+    ['M. H. White, D. R. Lampe, F. C. Blaha &amp; I. A. Mack, “Characterization of surface channel CCD image arrays at low light levels”, <em>IEEE J. Solid-State Circuits</em> 9, 1–12 (1974)', doi('10.1109/JSSC.1974.1050448'), 'noise of an early CCD at low light'],
+    [HASINOFF, HASINOFF_L, 'a camera noise model used to choose exposures and ISO'],
+  ],
+  'Dark current & hot pixels': [
+    ['R. Widenhorn, M. M. Blouke, A. Weber, A. Rest &amp; E. Bodegom, “Temperature dependence of dark current in a CCD”, <em>Proc. SPIE</em> 4669, 193–201 (2002)', doi('10.1117/12.463446'), 'measured from 222 to 291 K; the activation energy itself changes'],
+  ],
+  'Fixed-pattern noise (PRNU/DSNU)': [
+    ['A. El Gamal, B. Fowler, H. Min &amp; X. Liu, “Modeling and estimation of FPN components in CMOS image sensors”, <em>Proc. SPIE</em> 3301, 168–177 (1998)', doi('10.1117/12.304560'), 'a column part and a pixel part'],
+  ],
+  'Full-well & dynamic range': [
+    [JANESICK87, JANESICK87_L, 'the technique that measures both from one curve'],
+  ],
+  'ISO & ISO invariance': [
+    [HASINOFF, HASINOFF_L, 'when a higher ISO setting pays, from a noise model'],
+  ],
+  Quantisation: [
+    ['W. R. Bennett, “Spectra of quantized signals”, <em>Bell Syst. Tech. J.</em> 27, 446–472 (1948)', doi('10.1002/j.1538-7305.1948.tb01340.x'), 'the error of rounding, treated as noise'],
+  ],
+  'Quantum efficiency': [
+    ['A. Einstein, “Über einen die Erzeugung und Verwandlung des Lichtes betreffenden heuristischen Gesichtspunkt”, <em>Ann. Phys.</em> 322, 132–148 (1905)', doi('10.1002/andp.19053220607'), 'light absorbed in quanta, each able to free one electron'],
+    [ROSE, ROSE_L, 'the one number that ranks picture detectors'],
+  ],
+  'Blooming & smear': [
+    ['C. H. Séquin, “Blooming suppression in charge coupled area imaging devices”, <em>Bell Syst. Tech. J.</em> 51, 1923–1926 (1972)', doi('10.1002/j.1538-7305.1972.tb02693.x'), 'why a bright spot spreads, and a design that limits it'],
+  ],
+  'Pixel crosstalk': [
+    ['G. Agranov, V. Berezin &amp; R. H. Tsai, “Crosstalk and microlens study in a color CMOS image sensor”, <em>IEEE Trans. Electron Devices</em> 50, 4–11 (2003)', doi('10.1109/TED.2002.806473'), 'optical and electrical crosstalk measured apart'],
+  ],
+  'Cover-glass aberration': [
+    ['K. L. Bauer, “Ueber den scheinbaren Ort eines in einem dichteren durchsichtigen Medium befindlichen, sowie eines durch eine sogenannte planparallele Platte betrachteten Lichtpunktes”, <em>Ann. Phys.</em> 229, 572–587 (1875)', doi('10.1002/andp.18752291209'), 'where a point appears when seen through a plane-parallel plate'],
+  ],
+  Demosaicing: [
+    ['H. S. Malvar, L. He &amp; R. Cutler, “High-quality linear interpolation for demosaicing of Bayer-patterned color images”, <em>Proc. IEEE ICASSP</em> 3, 485 (2004)', doi('10.1109/ICASSP.2004.1326587'), 'the filter in this equation'],
+  ],
+  'Pixel shift & drizzle': [
+    ['A. S. Fruchter &amp; R. N. Hook, “Drizzle: A method for the linear reconstruction of undersampled images”, <em>Publ. Astron. Soc. Pac.</em> 114, 144–152 (2002)', doi('10.1086/338393'), 'shifted, undersampled exposures combined into one image'],
+  ],
+  'Photon transfer curve': [
+    [JANESICK87, JANESICK87_L, 'the curve as a standard test of a CCD'],
+  ],
+  'Detective quantum efficiency': [
+    [ROSE, ROSE_L, 'a real detector compared with an ideal one'],
+    ['R. Shaw, “The equivalent quantum efficiency of the photographic process”, <em>J. Photogr. Sci.</em> 11, 199–204 (1963)', doi('10.1080/00223638.1963.11736919'), 'the same for film, and how it depends on spatial frequency'],
+  ],
+  'Dual conversion gain': [
+    ['S. Sugawa et al., “A 100 dB dynamic range CMOS image sensor using a lateral overflow integration capacitor”, <em>IEEE ISSCC Dig. Tech. Pap.</em> 1, 352 (2005)', doi('10.1109/ISSCC.2005.1494014'), 'a related design: a second capacitor in each pixel takes the overflow'],
+  ],
+  'Up-the-ramp sampling': [
+    ['A. M. Fowler &amp; I. Gatley, “Demonstration of an algorithm for read-noise reduction in infrared arrays”, <em>Astrophys. J.</em> 353, L33 (1990)', doi('10.1086/185701'), 'many reads of one exposure'],
+    ['J. D. Garnett &amp; W. J. Forrest, “Multiply sampled read-limited and background-limited noise performance”, <em>Proc. SPIE</em> 1946, 395–404 (1993)', doi('10.1117/12.158692'), 'the noise that is left, in both limits'],
+  ],
+  'Electron-multiplying CCDs': [
+    ['M. S. Robbins &amp; B. J. Hadwen, “The noise performance of electron multiplying charge-coupled devices”, <em>IEEE Trans. Electron Devices</em> 50, 1227–1232 (2003)', doi('10.1109/TED.2003.813462'), 'the extra noise that multiplication adds'],
+  ],
+  'Back-side illumination': [
+    ['C. Tassin, Y. Thenoz &amp; J. Chabbal, “Thinned backside illuminated CCDs for ultraviolet imaging”, <em>Proc. SPIE</em> 932, 305–310 (1988)', doi('10.1117/12.946905'), 'an early chip thinned to about 10 µm and lit from behind'],
+  ],
+  'Time-delay integration': [
+    ['D. F. Barbe, “Imaging devices using the charge-coupled concept”, <em>Proc. IEEE</em> 63, 38–67 (1975)', doi('10.1109/PROC.1975.9707'), 'an early review of CCDs, time delay and integration included'],
+    ['B. K. Gibson &amp; P. Hickson, “Time-delay integration CCD read-out technique: image deformation”, <em>Mon. Not. R. Astron. Soc.</em> 258, 543–551 (1992)', doi('10.1093/mnras/258.3.543'), 'the blur left by shifting in steps'],
+  ],
+  'Light-field (plenoptic) cameras': [
+    ['G. Lippmann, “Épreuves réversibles donnant la sensation du relief”, <em>J. Phys. Théor. Appl.</em> 7, 821–825 (1908)', doi('10.1051/jphystap:019080070082100'), 'the plate covered with small lenses'],
+    ['R. Ng, “Fourier slice photography”, <em>ACM Trans. Graph.</em> 24, 735–744 (2005)', doi('10.1145/1073204.1073256'), 'refocusing after the exposure, and its limit'],
   ],
 };
