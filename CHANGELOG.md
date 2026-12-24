@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for the monochromatic aberrations** (18 catalogue entries), among them Young's lecture on the eye (1801), which already has the tangential Coddington equation, Petzval's report (1843), Seidel's five aberrations (1856), Abbe's sine condition (1873), Conrady's papers of 1905–1920 and Zernike's polynomials (1934).
+
 ## [1.108.0] - 2026-12-24
 
 ### Added
