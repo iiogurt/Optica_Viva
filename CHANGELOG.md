@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for atmosphere and environment** (24 catalogue entries), among them Bouguer on extinction (1729), Young on supernumerary bows (1804), Rayleigh's blue sky (1871, 1899), Mie (1908), Koschmieder's visual range (1924), Kolmogorov's turbulence (1941), Babcock's proposal of adaptive optics (1953) and Fried on seeing (1966).
+
 ## [1.116.0] - 2026-12-24
 
 ### Added
