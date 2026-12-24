@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.122.0] - 2026-12-24
+
 ### Added
 
 - **Every laboratory's explanation in German, French and Spanish**: the idea, things to try, rule of thumb, derivation, intuition check, guided tour and exercises of the 107 pages that were still English, and all 185 glossary definitions. The nine mission planners' advice, computed from your settings, is translated too. The catalogue's longer texts and the notes in the reference lists stay in English.
@@ -1606,7 +1608,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.121.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.122.0...HEAD
+[1.122.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.121.0...v1.122.0
 [1.121.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.120.1...v1.121.0
 [1.120.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.120.0...v1.120.1
 [1.120.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.119.0...v1.120.0
