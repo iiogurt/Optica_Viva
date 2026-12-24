@@ -24,6 +24,8 @@ const LAMBERT = 'J. H. Lambert, <em>Photometria</em> (1760), read in E. Anding�
 const CATRYSSE = 'P. B. Catrysse &amp; B. A. Wandell, “Optical efficiency of image sensor pixels”, <em>J. Opt. Soc. Am. A</em> 19, 1610–1620 (2002)', CATRYSSE_L = doi('10.1364/JOSAA.19.001610');
 const GARDNER = 'I. C. Gardner, “Validity of the cosine-fourth-power law of illumination”, <em>J. Res. Natl. Bur. Stand.</em> 39, 213 (1947)', GARDNER_L = doi('10.6028/jres.039.012');
 const ISO2720 = 'ISO 2720, <em>General purpose photographic exposure meters (photoelectric type) — Guide to product specification</em> (1974)';
+const RAYLEIGH71 = 'J. W. Strutt (Lord Rayleigh), “On the light from the sky, its polarization and colour”, <em>Phil. Mag.</em> 41, 107–120 (1871)', RAYLEIGH71_L = doi('10.1080/14786447108640452');
+const JONES41 = 'R. C. Jones, “A new calculus for the treatment of optical systems I …”, <em>J. Opt. Soc. Am.</em> 31, 488–493 (1941)', JONES41_L = doi('10.1364/JOSA.31.000488');
 
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
@@ -379,7 +381,7 @@ export const SOURCES = {
   ],
   'Infrared & ultraviolet photography': [
     ['R. W. Wood, “Photography by invisible rays”, <em>Photogr. J.</em> 50, 329 (1910)', '', 'photographs taken in infrared and ultraviolet light'],
-    ['J. W. Strutt (Lord Rayleigh), “On the light from the sky, its polarization and colour”, <em>Phil. Mag.</em> 41, 107–120 (1871)', doi('10.1080/14786447108640452'), 'the inverse fourth power of the wavelength'],
+    [RAYLEIGH71, RAYLEIGH71_L, 'the inverse fourth power of the wavelength'],
   ],
   'Astronomical magnitudes': [
     ['N. Pogson, “Magnitudes of thirty-six of the minor planets …”, <em>Mon. Not. R. Astron. Soc.</em> 17, 12 (1856)', doi('10.1093/mnras/17.1.12'), 'a ratio of 2.512 for one magnitude'],
@@ -425,5 +427,41 @@ export const SOURCES = {
   ],
   Halation: [
     ['A. Cornu, “Sur le halo des lames épaisses, ou halo photographique, et les moyens de le faire disparaître”, <em>J. Phys. Théor. Appl.</em> 9, 270–277 (1890)', doi('10.1051/jphystap:018900090027000'), 'the ring explained, and how to remove it'],
+  ],
+
+  // ── Polarisation ────────────────────────────────────────────────────────────────────────
+  "Brewster's angle": [
+    ['D. Brewster, “On the laws which regulate the polarisation of light by reflexion from transparent bodies …”, <em>Phil. Trans. R. Soc.</em> 105, 125–159 (1815)', doi('10.1098/rstl.1815.0010'), '“the index of refraction is the tangent of the angle of polarisation”'],
+  ],
+  "Malus's law (polarisers)": [
+    ['É. L. Malus, <em>Théorie de la double réfraction de la lumière dans les substances cristallisées</em> (1810), pp. 217 and 232', scan('india.history.resource.17234'), 'the squared cosine, for crystals and for light reflected twice'],
+  ],
+  'Sky polarisation': [
+    [RAYLEIGH71, RAYLEIGH71_L, 'the light scattered at each angle, and its polarisation'],
+  ],
+  Birefringence: [
+    ['C. Huygens, <em>Treatise on Light</em> (1690), ch. V, in S. P. Thompson’s translation', 'https://www.gutenberg.org/ebooks/14725', 'the double image in Iceland crystal from spheroidal waves'],
+  ],
+  'Stress birefringence': [
+    ['D. Brewster, “On the communication of the structure of doubly refracting crystals to glass, muriate of soda, fluor spar, and other substances, by mechanical compression and dilatation …”, <em>Phil. Trans. R. Soc.</em> 106, 156–178 (1816)', doi('10.1098/rstl.1816.0011'), 'pressed or stretched glass becomes doubly refracting'],
+    ['J. C. Maxwell, “On the equilibrium of elastic solids”, <em>Trans. R. Soc. Edinburgh</em> 20, 87–120 (1853)', doi('10.1017/S0080456800033044'), 'the theory of stress in solids, with its effect on polarised light'],
+  ],
+  'Polarisation aberrations': [
+    ['J. P. McGuire &amp; R. A. Chipman, “Polarization aberrations. 1. Rotationally symmetric optical systems”, <em>Appl. Opt.</em> 33, 5080–5100 (1994)', doi('10.1364/AO.33.005080'), 'their expansion over the pupil'],
+    ['J. B. Breckinridge, W. S. T. Lam &amp; R. A. Chipman, “Polarization aberrations in astronomical telescopes: the point spread function”, <em>Publ. Astron. Soc. Pac.</em> 127, 445–468 (2015)', doi('10.1086/681280'), 'what they do to a telescope’s image'],
+  ],
+  'Fresnel equations': [
+    [FRESNEL + ', pp. 645–649', FRESNEL_L, 'the intensities for both polarisations, compared with measurements'],
+  ],
+  'Stokes parameters & Mueller matrices': [
+    ['G. G. Stokes, “On the composition and resolution of streams of polarized light from different sources” (1852), in <em>Mathematical and Physical Papers</em> 3, 233–258 (1901)', scan('MathematicalAndPhysicalPapersIii'), 'four constants describe any mixture of light; Mueller’s matrices came later'],
+  ],
+  'Waveplates & retardance': [
+    [FRESNEL + ', pp. 395–397', FRESNEL_L, 'the thickness of quartz that delays one ray by half a wave'],
+    [JONES41, JONES41_L, 'a retarder written as a matrix'],
+  ],
+  'Circular polarisers (cameras)': [
+    [FRESNEL + ', p. 724', FRESNEL_L, 'where circular polarisation gets its name'],
+    [JONES41, JONES41_L, 'polarisers and retarders combined as a product of matrices'],
   ],
 };
