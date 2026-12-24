@@ -33,6 +33,10 @@ const ROSE = 'A. Rose, “The sensitivity performance of the human eye on an abs
 const HASINOFF = 'S. W. Hasinoff, F. Durand &amp; W. T. Freeman, “Noise-optimal capture for high dynamic range photography”, <em>Proc. IEEE Conf. Computer Vision and Pattern Recognition</em>, 553–560 (2010)', HASINOFF_L = doi('10.1109/CVPR.2010.5540167');
 const SHACK = 'R. V. Shack, “The influence of image motion and shutter operation on the photographic transfer function”, <em>Appl. Opt.</em> 3, 1171–1181 (1964)', SHACK_L = doi('10.1364/AO.3.001171');
 const WATSON13 = 'A. B. Watson, “High frame rates and human vision: a view through the window of visibility”, <em>SMPTE Motion Imaging J.</em> 122, 18–32 (2013)', WATSON13_L = doi('10.5594/j18266XY');
+const FRIED66 = 'D. L. Fried, “Optical resolution through a randomly inhomogeneous medium for very long and very short exposures”, <em>J. Opt. Soc. Am.</em> 56, 1372–1379 (1966)', FRIED66_L = doi('10.1364/JOSA.56.001372');
+const GREENWOOD = 'D. P. Greenwood, “Bandwidth specification for adaptive optics systems”, <em>J. Opt. Soc. Am.</em> 67, 390–393 (1977)', GREENWOOD_L = doi('10.1364/JOSA.67.000390');
+const KOSCHMIEDER = 'H. Koschmieder, “Theorie der horizontalen Sichtweite”, <em>Beitr. Phys. freien Atmos.</em> 12, 33–53 (1924)';
+const HOWELL89 = 'S. B. Howell, “Two-dimensional aperture photometry: signal-to-noise ratio of point-source observations and optimal data-extraction techniques”, <em>Publ. Astron. Soc. Pac.</em> 101, 616 (1989)', HOWELL89_L = doi('10.1086/132477');
 
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
@@ -600,5 +604,92 @@ export const SOURCES = {
   ],
   'Star trails & the 500 rule': [
     ['S. Aoki, B. Guinot, G. H. Kaplan, H. Kinoshita, D. D. McCarthy &amp; P. K. Seidelmann, “The new definition of Universal Time”, <em>Astron. Astrophys.</em> 105, 359–361 (1982)', 'https://ui.adsabs.harvard.edu/abs/1982A%26A...105..359A/abstract', 'the Earth’s rotation rate; the 500 rule itself is photographers’ custom'],
+  ],
+
+  // ── Atmosphere and environment ──────────────────────────────────────────────────────────
+  'Astronomical seeing': [
+    [FRIED66, FRIED66_L, 'how turbulence limits long and short exposures'],
+  ],
+  'Kolmogorov turbulence': [
+    ['A. N. Kolmogorov, “The local structure of turbulence in incompressible viscous fluid for very large Reynolds numbers” (1941), English translation in <em>Proc. R. Soc. Lond. A</em> 434, 9–13 (1991)', doi('10.1098/rspa.1991.0075'), 'the statistics of turbulent flow'],
+    ['R. J. Noll, “Zernike polynomials and atmospheric turbulence”, <em>J. Opt. Soc. Am.</em> 66, 207–211 (1976)', doi('10.1364/JOSA.66.000207'), 'the same spectrum for the phase of a light wave'],
+  ],
+  'Scintillation (twinkling)': [
+    ['A. T. Young, “Photometric error analysis. VI. Confirmation of Reiger’s theory of scintillation”, <em>Astron. J.</em> 72, 747 (1967)', doi('10.1086/110303'), 'how the noise depends on airmass and aperture'],
+    ['D. Dravins, L. Lindegren, E. Mezey &amp; A. T. Young, “Atmospheric intensity scintillation of stars. III. Effects for different telescope apertures”, <em>Publ. Astron. Soc. Pac.</em> 110, 610–633 (1998)', doi('10.1086/316161'), 'measurements on La Palma, extended to 8 m telescopes'],
+  ],
+  'Adaptive optics': [
+    ['H. W. Babcock, “The possibility of compensating astronomical seeing”, <em>Publ. Astron. Soc. Pac.</em> 65, 229 (1953)', doi('10.1086/126606'), 'the first proposal'],
+    [GREENWOOD, GREENWOOD_L, 'the error left by a corrector that lags behind'],
+  ],
+  'Shack–Hartmann wavefront sensing': [
+    ['B. C. Platt &amp; R. Shack, “History and principles of Shack–Hartmann wavefront sensing”, <em>J. Refract. Surg.</em> 17, S573–S577 (2001)', doi('10.3928/1081-597X-20010901-13'), 'the sensor, told by its inventors'],
+  ],
+  'Greenwood frequency & AO bandwidth': [
+    [GREENWOOD, GREENWOOD_L, 'the bandwidth as a weighted sum over the wind along the path'],
+  ],
+  'Isoplanatic angle': [
+    ['D. L. Fried, “Anisoplanatism in adaptive optics”, <em>J. Opt. Soc. Am.</em> 72, 52–61 (1982)', doi('10.1364/JOSA.72.000052'), 'the angle beyond which a correction no longer fits'],
+  ],
+  'Lucky imaging & speckle interferometry': [
+    ['A. Labeyrie, “Attainment of diffraction limited resolution in large telescopes by Fourier analysing speckle patterns in star images”, <em>Astron. Astrophys.</em> 6, 85 (1970)', 'https://ui.adsabs.harvard.edu/abs/1970A%26A.....6...85L/abstract', 'speckle interferometry'],
+    ['D. L. Fried, “Probability of getting a lucky short-exposure image through turbulence”, <em>J. Opt. Soc. Am.</em> 68, 1651–1658 (1978)', doi('10.1364/JOSA.68.001651'), 'how often a sharp frame comes along'],
+  ],
+  'Atmospheric refraction': [
+    ['A. V. Filippenko, “The importance of atmospheric differential refraction in spectrophotometry”, <em>Publ. Astron. Soc. Pac.</em> 94, 715 (1982)', doi('10.1086/131052'), 'the shift between colours, with tables for the telescope'],
+    ['B. Edlén, “The refractive index of air”, <em>Metrologia</em> 2, 71–80 (1966)', doi('10.1088/0026-1394/2/2/002'), 'the index it follows from'],
+  ],
+  'Extinction & airmass': [
+    ['P. Bouguer, <em>Essai d’optique, sur la gradation de la lumière</em>, Paris (1729)', 'https://archive.org/details/UFIE003101_TO0324_PNI-2703_000000', 'light falling off along a logarithmic curve through a medium'],
+    ['F. Kasten &amp; A. T. Young, “Revised optical air mass tables and approximation formula”, <em>Appl. Opt.</em> 28, 4735–4738 (1989)', doi('10.1364/AO.28.004735'), 'the airmass near the horizon, where sec z fails'],
+  ],
+  'Aerial perspective & haze': [
+    [KOSCHMIEDER, '', 'the contrast lost to scattered light with distance'],
+    ['A. Bucholtz, “Rayleigh-scattering calculations for the terrestrial atmosphere”, <em>Appl. Opt.</em> 34, 2765–2773 (1995)', doi('10.1364/AO.34.002765'), 'the scattering coefficient of clean air'],
+  ],
+  'Visual range (Koschmieder)': [
+    [KOSCHMIEDER, '', 'the theory that carries his name'],
+  ],
+  'Heat shimmer & mirages': [
+    ['W. H. Lehn &amp; M. B. El-Arini, “Computer-graphics analysis of atmospheric refraction”, <em>Appl. Opt.</em> 17, 3146–3151 (1978)', doi('10.1364/AO.17.003146'), 'the view computed from rays through a temperature profile'],
+    ['A. T. Young, “Inferior mirages: an improved model”, <em>Appl. Opt.</em> 54, B170 (2015)', doi('10.1364/AO.54.00B170'), 'the mirage over hot ground'],
+  ],
+  'Image stacking (√N)': [
+    [HOWELL89, HOWELL89_L, 'the “CCD equation” for one exposure, which stacking applies N times'],
+  ],
+  'Sky background & light pollution': [
+    [HOWELL89, HOWELL89_L, 'the background’s share of the noise'],
+    ['P. Cinzano, F. Falchi &amp; C. D. Elvidge, “The first World Atlas of the artificial night sky brightness”, <em>Mon. Not. R. Astron. Soc.</em> 328, 689–707 (2001)', doi('10.1046/j.1365-8711.2001.04882.x'), 'how bright the night sky is around the world'],
+  ],
+  'Rayleigh scattering & the blue sky': [
+    [RAYLEIGH71, RAYLEIGH71_L, 'the inverse fourth power of the wavelength'],
+    ['Lord Rayleigh, “On the transmission of light through an atmosphere containing small particles in suspension, and on the origin of the blue of the sky”, <em>Phil. Mag.</em> 47, 375–384 (1899)', doi('10.1080/14786449908621276'), 'how much light the air itself takes from the beam'],
+  ],
+  'Mie scattering & haze': [
+    ['G. Mie, “Beiträge zur Optik trüber Medien, speziell kolloidaler Metallösungen”, <em>Ann. Phys.</em> 330, 377–445 (1908)', doi('10.1002/andp.19083300302'), 'the exact solution for a sphere of any size'],
+  ],
+  'Fried parameter': [
+    [FRIED66, FRIED66_L, 'the paper that defines it'],
+  ],
+  'Laser guide stars & the cone effect': [
+    ['R. Foy &amp; A. Labeyrie, “Feasibility of adaptive telescope with laser probe”, <em>Astron. Astrophys.</em> 152, L29–L31 (1985)', 'https://ui.adsabs.harvard.edu/abs/1985A%26A...152L..29F/abstract', 'the laser guide star proposed for astronomy'],
+    ['D. L. Fried &amp; J. F. Belsher, “Analysis of fundamental limits to artificial-guide-star adaptive-optics-system performance for astronomical imaging”, <em>J. Opt. Soc. Am. A</em> 11, 277–287 (1994)', doi('10.1364/JOSAA.11.000277'), 'this equation, with values of d₀'],
+  ],
+  'Green flash': [
+    ['A. T. Young, “Green flashes and mirages”, <em>Opt. Photonics News</em> 10, 31 (1999)', doi('10.1364/OPN.10.3.000031'), 'its history, and why it is a kind of mirage'],
+  ],
+  'Ice-crystal halos & sundogs': [
+    ['G. P. Können, “Polarization and intensity distributions of refraction halos”, <em>J. Opt. Soc. Am.</em> 73, 1629–1640 (1983)', doi('10.1364/JOSA.73.001629'), 'the light near the halo angle, worked out for ice crystals'],
+  ],
+  'Supernumerary bows & fogbows': [
+    ['T. Young, “The Bakerian Lecture. Experiments and calculations relative to physical optics”, <em>Phil. Trans. R. Soc.</em> 94, 1–16 (1804)', doi('10.1098/rstl.1804.0001'), 'the extra bows explained by interference'],
+    ['D. K. Lynch &amp; P. Schwartz, “Rainbows and fogbows”, <em>Appl. Opt.</em> 30, 3415–3420 (1991)', doi('10.1364/AO.30.003415'), 'bows from drops of 3 to 300 µm by Mie theory'],
+  ],
+  Glory: [
+    ['H. C. van de Hulst, “A theory of the anti-coronae”, <em>J. Opt. Soc. Am.</em> 37, 16–22 (1947)', doi('10.1364/JOSA.37.000016'), 'the rings as diffraction by small drops'],
+    ['H. M. Nussenzveig, “Complex angular momentum theory of the rainbow and the glory”, <em>J. Opt. Soc. Am.</em> 69, 1068–1079 (1979)', doi('10.1364/JOSA.69.001068'), 'which waves carry the light back'],
+  ],
+  Coronas: [
+    ['J. A. Lock &amp; L. Yang, “Mie theory model of the corona”, <em>Appl. Opt.</em> 30, 3408–3414 (1991)', doi('10.1364/AO.30.003408'), 'the colours for clouds of mixed drop sizes'],
   ],
 };
