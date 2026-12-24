@@ -1030,7 +1030,7 @@ Ideas worth keeping but not yet scheduled:
 
 - *(from v1.67 TLCI)* A mid-scale external check of TLCI and TLMF against the EBU's own software (its download is blocked to automated clients here).
 - *(from v1.9 field-dependent PSF; real-ray Zernike maps of a centred three-mirror anastigmat done in v1.73, JWST's published prescription off axis with PSFs from the traced wavefronts in v1.104, the fit over JWST's segmented pupil in v1.105)* Roman's telescope, once its prescription is published in a citable form.
-- *(from the catalogue explorer; print, references and symbol legends done in v1.72, primary sources of all 258 entries in v1.108–v1.120)* Translated legends (with the explanations, owner-gated). Originals for the entries that cite a later study or handbook (listed in the pull requests of v1.108–v1.120).
+- *(from the catalogue explorer; print, references and symbol legends done in v1.72, primary sources of all 258 entries in v1.108–v1.120)* Translated legends (with the explanations, owner-gated). Scans of the sources still without a link (Monoyer 1872, Wood 1910, Chrétien 1922, Koschmieder 1924, Brown 1966, Granger & Cupery 1972, ISO 2720), and origins of the 1/f, 500 and 1/1500 rules, the constant f-number of zooms and the noise of vignetting correction: not found so far (last looked in v1.120.1).
 
 ---
 
