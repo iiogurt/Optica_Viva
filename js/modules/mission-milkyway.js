@@ -8,6 +8,7 @@ import { cameraOptions, resolveCamera } from '../lib/equipment.js';
 import { BORTLE, surfaceRate } from '../lib/stacking.js';
 import { plan, SIDEREAL, milkywayShot } from '../lib/milkyway.js';
 import { t, localNum } from '../lib/i18n.js';
+import { x as expl } from '../lib/explain.js';
 
 const titleOf = (id) => MODULES.find((m) => m.id === id)?.title || id;
 const fmtT = (t) => (t >= 60 ? (t / 60).toFixed(t >= 600 ? 0 : 1) + ' min' : (t >= 10 || Number.isInteger(t) ? t.toFixed(0) : t.toPrecision(2)) + ' s');
@@ -31,10 +32,10 @@ export default function mount(root, meta) {
   }, () => update());
   const calc = liveCalc('Your plan');
   const steps = [
-    missionStep(1, 'Exposure per shot', 'mission-milkyway', ''),
-    missionStep(2, 'Aperture', 'vignetting', titleOf('vignetting')),
-    missionStep(3, 'ISO', 'noise', titleOf('noise')),
-    missionStep(4, 'Frames to stack', 'stacking', titleOf('stacking')),
+    missionStep(1, expl('Exposure per shot'), 'mission-milkyway', ''),
+    missionStep(2, expl('Aperture'), 'vignetting', titleOf('vignetting')),
+    missionStep(3, expl('ISO'), 'noise', titleOf('noise')),
+    missionStep(4, expl('Frames to stack'), 'stacking', titleOf('stacking')),
   ];
   steps[0].el.querySelector('.mstep-lab').remove();
   const shots = stage({ aspect: 2.5, label: 'Your photograph, computed from the plan: a crop at 100 %, one frame and the stack', draw: drawShots, minH: 200 });
@@ -48,23 +49,26 @@ export default function mount(root, meta) {
     P = { st: { ...st }, ...plan({ sensor: resolveCamera(st.sensor), f: st.f, N: st.N, dec: st.dec, bortle: st.bortle, mu: st.mu }) };
     const r = P;
     steps[0].set({
-      answer: `${fmtT(r.t)} <small>(limit ${r.trail.t.toFixed(1)} s)</small>`,
-      why: `In ${r.trail.t.toFixed(1)} s a star drifts by the larger of two pixels and its own blur. The 500 rule would allow ${r.t500.toFixed(0)} s (${(r.t500 / r.trail.t).toFixed(1)}× too long for ${r.pitch.toFixed(1)} µm pixels); the NPF rule ${r.tNPF.toFixed(0)} s.`,
+      answer: expl('{t} <small>(limit {limit} s)</small>', { t: fmtT(r.t), limit: r.trail.t.toFixed(1) }),
+      why: expl('In {limit} s a star drifts by the larger of two pixels and its own blur. The 500 rule would allow {t500} s ({ratio}× too long for {pitch} µm pixels); the NPF rule {npf} s.', { limit: r.trail.t.toFixed(1), t500: r.t500.toFixed(0), ratio: (r.t500 / r.trail.t).toFixed(1), pitch: r.pitch.toFixed(1), npf: r.tNPF.toFixed(0) }),
       tex: String.raw`t \le \frac{\max(2p,\ 2.44\lambda N)}{f\,\omega\cos\delta} = ${texNum(r.trail.t, 3)}\ \text{s}`,
     });
     steps[1].set({
-      answer: `f/${st.N.toPrecision(2)} <small>(${(16 / (st.N * st.N)).toFixed(1)}× the light of f/4)</small>`,
-      why: 'Light per shot grows with the square of the aperture, so use the widest one. If stars in the corners look like seagulls (coma) or the corners are dark, close down by a third to two-thirds of a stop.',
+      answer: expl('f/{N} <small>({ratio}× the light of f/4)</small>', { N: st.N.toPrecision(2), ratio: (16 / (st.N * st.N)).toFixed(1) }),
+      why: expl('Light per shot grows with the square of the aperture, so use the widest one. If stars in the corners look like seagulls (coma) or the corners are dark, close down by a third to two-thirds of a stop.'),
       tex: String.raw`E \propto \frac{t}{N^2}`,
     });
     steps[2].set({
       answer: `ISO ${r.iso}`,
-      why: `Above about ISO ${(Math.round(r.isoInv / 100) * 100).toFixed(0)} the camera's read noise stops falling (${r.sigma.toFixed(1)} e⁻ here), so a higher ISO only clips bright stars sooner. Each shot collects ${r.sky.toFixed(r.sky < 10 ? 1 : 0)} sky electrons per pixel; read noise is ${(r.readShare * 100).toFixed(0)} % of the noise${r.readShare > 0.3 ? ', a sign that short shots cost you some signal' : ''}.`,
+      why: expl('Above about ISO {iso} the camera\'s read noise stops falling ({sigma} e⁻ here), so a higher ISO only clips bright stars sooner.', { iso: (Math.round(r.isoInv / 100) * 100).toFixed(0), sigma: r.sigma.toFixed(1) }) + ' ' + (r.readShare > 0.3
+        ? expl('Each shot collects {sky} sky electrons per pixel; read noise is {share} % of the noise, a sign that short shots cost you some signal.', { sky: r.sky.toFixed(r.sky < 10 ? 1 : 0), share: (r.readShare * 100).toFixed(0) })
+        : expl('Each shot collects {sky} sky electrons per pixel; read noise is {share} % of the noise.', { sky: r.sky.toFixed(r.sky < 10 ? 1 : 0), share: (r.readShare * 100).toFixed(0) })),
       tex: String.raw`\sigma_r = \sqrt{\sigma_\text{pre}^2 + (\sigma_\text{post}/g)^2} = ${texNum(r.sigma, 3)}\ e^-`,
     });
     steps[3].set({
-      answer: `${r.frames} frames <small>(${fmtT(r.total)} in total)</small>`,
-      why: `Detail at ${st.mu.toFixed(1)} mag/″² reaches a signal-to-noise ratio of 5, enough to show, after ${r.frames} shots of ${fmtT(r.t)}. Under a pristine Bortle 1 sky ${r.frames1} would do.${r.frames > 400 ? ' That many frames suggests a star tracker, which allows minutes per shot.' : ''}`,
+      answer: expl('{n} frames <small>({t} in total)</small>', { n: String(r.frames), t: fmtT(r.total) }),
+      why: expl('Detail at {mu} mag/″² reaches a signal-to-noise ratio of 5, enough to show, after {n} shots of {t}. Under a pristine Bortle 1 sky {n1} would do.', { mu: st.mu.toFixed(1), n: String(r.frames), t: fmtT(r.t), n1: String(r.frames1) })
+        + (r.frames > 400 ? ' ' + expl('That many frames suggests a star tracker, which allows minutes per shot.') : ''),
       tex: String.raw`N = \left(\frac{5}{\mathrm{SNR}_1}\right)^2,\quad \mathrm{SNR}_1 = ${texNum(r.s1, 3)}`,
     });
     calc.say(t('<strong>f/{N} · {v2} · ISO {iso} · {frames} frames</strong> ({v5}). Each star trails {trailPx} pixels per shot; the stack shows detail down to {mu} mag/″² under a Bortle {bortle} sky.', { N: st.N.toPrecision(2), v2: fmtT(r.t), iso: r.iso, frames: r.frames, v5: fmtT(r.total), trailPx: r.trailPx.toFixed(1), mu: st.mu.toFixed(1), bortle: st.bortle }));

@@ -5,7 +5,8 @@ import { plot, logRange, range } from '../lib/plot.js';
 import { MODULES } from '../app.js';
 import { moire } from '../lib/virtual.js';
 import { plan } from '../lib/ledset.js';
-import { t } from '../lib/i18n.js';
+import { t, localNum } from '../lib/i18n.js';
+import { x as expl } from '../lib/explain.js';
 
 const titleOf = (id) => MODULES.find((m) => m.id === id)?.title || id;
 const pct = (x) => (x * 100 < 0.1 ? '< 0.1 %' : (x * 100).toPrecision(2) + ' %');
@@ -35,9 +36,9 @@ export default function mount(root, meta) {
   }, () => update());
   const calc = liveCalc('Your plan');
   const steps = [
-    missionStep(1, 'Shutter angle for mains light', 'motion', titleOf('motion')),
-    missionStep(2, 'LED fixtures', 'motion', titleOf('motion')),
-    missionStep(3, 'LED wall distance', 'vp', titleOf('vp')),
+    missionStep(1, expl('Shutter angle for mains light'), 'motion', titleOf('motion')),
+    missionStep(2, expl('LED fixtures'), 'motion', titleOf('motion')),
+    missionStep(3, expl('LED wall distance'), 'vp', titleOf('vp')),
   ];
   const bands = stage({ aspect: 2.4, label: '', draw: drawBands, cls: 'plain', minH: 200 });
   const moi = stage({ aspect: 2.4, label: '', draw: drawMoire, cls: 'plain', minH: 200 });
@@ -49,19 +50,25 @@ export default function mount(root, meta) {
     P = { st, fps, ...plan({ fps, angle: st.angle, mains: +st.mains, depth: st.depth, pwm: st.pwm, duty: st.duty, readout: st.readout / 1000, f: st.f, N: st.N, s: st.s, Z: st.Z, p: st.p }) };
     const r = P, best = r.angles.reduce((b, a) => (Math.abs(a - 180) < Math.abs(b - 180) ? a : b), r.angles[0]);
     steps[0].set({
-      answer: r.mainsBands < 0.005 ? `${st.angle.toFixed(1)}° <small>(flicker-free)</small>` : `${best.toFixed(1)}° <small>(now ${pct(r.mainsBands)} bands)</small>`,
-      why: `Mains lights flicker at ${r.fl} Hz. At ${fps} fps the exposure is ${(r.t * 1000).toFixed(1)} ms; it spans whole flicker cycles at ${r.angles.map((a) => a.toFixed(1) + '°').join(', ')}. ${r.mainsBands < 0.005 ? 'This angle is one of them.' : `About ${r.nMains.toFixed(1)} dark bands would roll through the frame.`}`,
+      answer: r.mainsBands < 0.005 ? expl('{a}° <small>(flicker-free)</small>', { a: st.angle.toFixed(1) }) : expl('{a}° <small>(now {p} bands)</small>', { a: best.toFixed(1), p: pct(r.mainsBands) }),
+      why: expl('Mains lights flicker at {fl} Hz. At {fps} fps the exposure is {ms} ms; it spans whole flicker cycles at {angles}.', { fl: r.fl, fps, ms: (r.t * 1000).toFixed(1), angles: r.angles.map((a) => a.toFixed(1) + '°').join(', ') })
+        + ' ' + (r.mainsBands < 0.005 ? expl('This angle is one of them.') : expl('About {n} dark bands would roll through the frame.', { n: r.nMains.toFixed(1) })),
       tex: String.raw`\theta = 360^\circ\cdot\frac{k\,f_\text{fps}}{f_\text{flicker}},\quad \text{bands} = 2m\,\bigl|\mathrm{sinc}(f t)\bigr| = ${texNum(r.mainsBands * 100, 3)}\,\%`,
     });
     steps[1].set({
-      answer: r.fixtureBands < 0.01 ? `Fine <small>(${pct(r.fixtureBands)})</small>` : `${pct(r.fixtureBands)} <small>bands</small>`,
-      why: `A fixture dimmed to ${(st.duty * 100).toFixed(0)} % by ${Math.round(st.pwm)} Hz PWM flickers ${(st.pwm * r.t).toFixed(1)} times per exposure${r.fixtureBands < 0.01 ? ', enough to average out.' : `, leaving ${r.nFixture.toFixed(0)} thin bands; use fixtures with a higher PWM frequency, run them near full power, or choose a shutter angle that spans whole PWM cycles.`}`,
+      answer: r.fixtureBands < 0.01 ? expl('Fine <small>({p})</small>', { p: pct(r.fixtureBands) }) : expl('{p} <small>bands</small>', { p: pct(r.fixtureBands) }),
+      why: r.fixtureBands < 0.01
+        ? expl('A fixture dimmed to {duty} % by {f} Hz PWM flickers {n} times per exposure, enough to average out.', { duty: (st.duty * 100).toFixed(0), f: String(Math.round(st.pwm)), n: (st.pwm * r.t).toFixed(1) })
+        : expl('A fixture dimmed to {duty} % by {f} Hz PWM flickers {n} times per exposure, leaving {k} thin bands; use fixtures with a higher PWM frequency, run them near full power, or choose a shutter angle that spans whole PWM cycles.', { duty: (st.duty * 100).toFixed(0), f: String(Math.round(st.pwm)), n: (st.pwm * r.t).toFixed(1), k: r.nFixture.toFixed(0) }),
       tex: String.raw`\frac{\Delta L}{L} = ${texNum(r.fixtureBands * 100, 3)}\,\%`,
     });
     const m = r.moire;
     steps[2].set({
-      answer: m.contrast < 0.01 ? 'No moiré' : r.safe ? `≥ ${r.safe.toFixed(1)} m` : 'Too close',
-      why: `The wall's grid lands on the sensor at ${m.nu.toFixed(0)} cycles/mm against a pixel limit of ${m.nyquist.toFixed(0)}; ${m.aliased ? 'it aliases into moiré' : 'it is resolved as a grid'} with ${pct(m.contrast)} contrast. ${m.contrast < 0.01 ? 'That is below the 1 % at which it shows.' : r.safe ? `Keep the wall at least ${r.safe.toFixed(1)} m away with focus on the actor, or open the aperture.` : 'Increase the distance or defocus the wall.'}`,
+      answer: m.contrast < 0.01 ? expl('No moiré') : r.safe ? localNum(`≥ ${r.safe.toFixed(1)} m`) : expl('Too close'),
+      why: (m.aliased
+        ? expl('The wall\'s grid lands on the sensor at {nu} cycles/mm against a pixel limit of {ny}; it aliases into moiré with {p} contrast.', { nu: m.nu.toFixed(0), ny: m.nyquist.toFixed(0), p: pct(m.contrast) })
+        : expl('The wall\'s grid lands on the sensor at {nu} cycles/mm against a pixel limit of {ny}; it is resolved as a grid with {p} contrast.', { nu: m.nu.toFixed(0), ny: m.nyquist.toFixed(0), p: pct(m.contrast) }))
+        + ' ' + (m.contrast < 0.01 ? expl('That is below the 1 % at which it shows.') : r.safe ? expl('Keep the wall at least {d} m away with focus on the actor, or open the aperture.', { d: r.safe.toFixed(1) }) : expl('Increase the distance or defocus the wall.')),
       tex: String.raw`\nu_w = \frac{1}{m\,p} = ${texNum(m.nu, 3)}\ \text{mm}^{-1}`,
     });
     calc.say(t('<strong>{fps} fps at {ang}°</strong> ({ms} ms) for {mains} Hz mains; at your {yours}°, LED fixtures leave {led} bands; the wall shows {moire} moiré at {Z} m.', { fps, ang: r.mainsBands < 0.005 ? st.angle.toFixed(1) : best.toFixed(1), ms: (exposureMs(fps, r.mainsBands < 0.005 ? st.angle : best)).toFixed(1), mains: st.mains, yours: st.angle.toFixed(1), led: pct(r.fixtureBands), moire: pct(m.contrast), Z: st.Z.toFixed(1) })
@@ -108,7 +115,7 @@ export default function mount(root, meta) {
   root.append(theory('How the plan is computed', String.raw`
 <div class="theory-cols"><div>
 <h3>Flicker and the rolling shutter</h3>
-<p>A light modulated as \(1 + m\cos(2\pi f t)\), integrated over an exposure \(t\) that starts at a different moment for each row (the readout takes \(T_r\)), gives rows of brightness \(1 + m\,\mathrm{sinc}(ft)\cos\phi_\text{row}\): bands of peak-to-peak contrast \(2m|\mathrm{sinc}(ft)|\), zero when \(ft\) is a whole number. About \(T_r f\) bands fill the frame. LED fixtures dimmed by pulse-width modulation are treated as square waves of frequency \(f_p\) and duty \(d\), with the exact band amplitude of the virtual-production laboratory.</p>
+<p>A light modulated as \(1 + m\cos(2\pi f t)\), integrated over an exposure \(t_e\) that starts at a different moment for each row (the readout takes \(T_r\)), gives rows of brightness \(1 + m\,\mathrm{sinc}(ft_e)\cos\phi_\text{row}\): bands of peak-to-peak contrast \(2m|\mathrm{sinc}(ft_e)|\), zero when \(ft_e\) is a whole number. About \(T_r f\) bands fill the frame. LED fixtures dimmed by pulse-width modulation are treated as square waves of frequency \(f_p\) and duty \(d\), with the exact band amplitude of the virtual-production laboratory.</p>
 </div><div>
 <h3>LED-wall moiré</h3>
 <p>The wall's pixel grid of pitch \(p\) is imaged at magnification \(m\) and lands on the sensor at \(\nu_w = 1/(mp)\). Its contrast is the grid's own modulation times the defocus, lens and photosite MTFs at \(\nu_w\), as in the virtual-production laboratory (6 µm photosites, 30 % emitter fill). Above the sensor's Nyquist frequency it aliases into moiré; below, the grid itself is visible. The plan looks for the nearest wall distance beyond which the contrast stays under 1 %.</p>

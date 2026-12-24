@@ -12,7 +12,7 @@ import { t, N_ } from '../lib/i18n.js';
 const TINT = { 405: [0.62, 0.36, 1], 532: [0.35, 1, 0.4], 633: [1, 0.3, 0.22] };
 
 export default function mount(root, meta) {
-  root.append(header({ ...meta, domains: ['photo', 'cinema'] }));
+  root.append(header({ ...meta, domains: ['photo', 'video'] }));
   root.append(idea(String.raw`<p>Shine a laser pointer on a wall and the spot looks grainy and glittery, and the grains seem to move when you move your head. A laser's light waves all march in step. A wall is rough on the scale of the light's wavelength, so the light reflected from neighbouring bumps arrives at your eye with random delays and adds up in some places and cancels in others: <em>speckle</em>.</p>
 <p>Ordinary light is a jumble of many independent waves whose speckle patterns blur into each other, so you never notice it. Laser projectors, holography and laser cameras fight speckle by mixing many independent patterns.</p>`, [
     'Turn the <strong>Surface roughness</strong> down to zero: does the speckle go away, and what is left at the edges of the print?',
@@ -137,7 +137,7 @@ export default function mount(root, meta) {
     plot(ctx, w, hh, {
       title: R.kind === 'edge' ? N_('Across the edge') : N_('Across the bars'), x: { min: x0, max: x1, label: N_('position (µm)') }, y: { min: 0, max: R.kind === 'edge' && ctl.state.rough === 0 ? 1.4 : 4, label: N_('intensity / paper') },
       series: [{ data: b, color: '#ffffff', width: 1.6, dash: [5, 4], label: N_('incoherent') }, { data: a, color: '#6be3a4', width: 1.6, label: N_('laser, this setting') }],
-      hlines: R.kind === 'edge' ? [{ y: 1.187, label: N_('coherent overshoot 1.18'), color: 'rgba(255,214,120,0.6)' }] : [], legend: true,
+      hlines: R.kind === 'edge' ? [{ y: 1.187, label: N_('coherent overshoot 1.19'), color: 'rgba(255,214,120,0.6)' }] : [], legend: true,
     });
   }
 
@@ -162,7 +162,7 @@ export default function mount(root, meta) {
 <p>The sum of M independent fully developed patterns follows a gamma law with contrast \(1/\sqrt M\). Independent patterns come from diffusers moved during the exposure, wavelength or polarisation diversity, an extended source (several angles of illumination), or camera pixels larger than a grain. Laser projectors combine several of these.</p>
 </div><div>
 <h3>Coherent imaging</h3>
-<p>With coherent illumination a lens is linear in the field: the image field is the object field filtered by the pupil, so the transfer function is the pupil itself, flat up to NA/λ and zero beyond. Incoherent imaging is linear in intensity with the OTF, the pupil's autocorrelation, which extends to 2NA/λ but falls gradually. An edge imaged coherently rings, with the amplitude overshoot of Gibbs's phenomenon, 1.09, an intensity overshoot of 18 %; the incoherent edge does not. Partially coherent light (a source of size σ times the pupil) passes frequencies up to (1 + σ)NA/λ, which is why microscope condensers and lithography scanners shape their sources.</p>
+<p>With coherent illumination a lens is linear in the field: the image field is the object field filtered by the pupil, so the transfer function is the pupil itself, flat up to NA/λ and zero beyond. Incoherent imaging is linear in intensity with the OTF, the pupil's autocorrelation, which extends to 2NA/λ but falls gradually. An edge imaged coherently rings, with the amplitude overshoot of Gibbs's phenomenon, 1.09, an intensity overshoot of 19 %; the incoherent edge does not. Partially coherent light (a source of size σ times the pupil) passes frequencies up to (1 + σ)NA/λ, which is why microscope condensers and lithography scanners shape their sources.</p>
 </div></div>`));
   root.append(references([
     'J. W. Goodman, "Statistical properties of laser speckle patterns", in <i>Laser Speckle and Related Phenomena</i>, ed. J. C. Dainty, Springer (1975).',

@@ -13,7 +13,7 @@ import { t, N_ } from '../lib/i18n.js';
 const SUN = (0.5333 / 2) * (Math.PI / 180); // the Sun's angular radius
 
 export default function mount(root, meta) {
-  root.append(header({ ...meta, domains: ['photo', 'cinema'] }));
+  root.append(header({ ...meta, domains: ['photo', 'video'] }));
   root.append(idea(String.raw`<p>Photograph a street lamp or the Sun with the lens stopped down, and a neat grid of red dots may appear around it. These are not ordinary lens ghosts. The sensor's surface is a regular pattern of tiny lenses, one per pixel, and a regular pattern bends light into a few fixed directions, as the grooves of a CD do (theirs are finer, so a CD spreads the colours wider). That light goes back up, glass just above the sensor reflects it down again, and every direction becomes a dot. Mostly red light makes the trip, because the filter lets red through on the way in but reflects it on the way back.</p>`, [
     'Open the aperture from <strong>f/11</strong> to <strong>f/2.8</strong>: do the dots stay separate?',
     'Switch the filter to <strong>absorbing glass</strong>: what happens to the colour and the brightness of the dots?',

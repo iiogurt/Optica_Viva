@@ -27,8 +27,8 @@ test('TDI stages: the smallest standard count that reaches the SNR, or an explic
   // exactly at the threshold: the same count, met
   const exact = designFor({ gsd: 0.5, H: 500000, p: 5e-6, Q: 1, snrTarget: ok.snr });
   assert.equal(exact.N, ok.N); assert.ok(exact.targetMet);
-  // the report's case: 256 stages give SNR 90, the requirement of 200 is not met and says so
+  // the report's case: 256 stages give SNR 101, the requirement of 200 is not met and says so
   const no = designFor({ gsd: 0.25, H: 500000, p: 5e-6, Q: 2, snrTarget: 200 });
   assert.equal(no.targetMet, false); assert.equal(no.N, 256); assert.equal(no.maxStages, 256);
-  assert.ok(Math.abs(no.snr - 90.2) < 0.1, `SNR ${no.snr}`);
+  assert.ok(Math.abs(no.snr - 101.45) < 0.1, `SNR ${no.snr}`);
 });

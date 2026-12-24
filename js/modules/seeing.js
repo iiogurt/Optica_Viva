@@ -156,7 +156,7 @@ export default function mount(root, meta) {
 
   // ── Your camera through turbulence: the view through a long lens across shimmering air ──
   const CW = 320, CH = 240, GW = 81, GH = 61, SN = 512, SL0 = 2; // warp nodes every 4 px; 512² tilt maps; outer scale 2 m
-  const camSec = h('section.block', {}, h('h2', {}, 'Your camera through turbulence'));
+  const camSec = h('section.block', {}, h('h2', {}, t('Your camera through turbulence')));
   const cctl = controls({
     fov: { type: 'range', label: 'Field of view across the frame', min: 0.05, max: 2, log: true, value: 0.3, unit: '°' },
     D: { type: 'range', label: 'Lens aperture diameter', min: 2, max: 30, log: true, value: 10, unit: 'cm' },

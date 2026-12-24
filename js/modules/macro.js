@@ -5,17 +5,17 @@ import { passes, costAt, observe } from '../lib/budget.js';
 import { plot, logRange } from '../lib/plot.js';
 import { oetf } from '../lib/color.js';
 import { closeUp, macroDoF, airyDiameter, optimalNw, stackFrames } from '../lib/macro.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
 
 const D2R = Math.PI / 180, COC = 0.03, LAM = 550, PX = 0.006; // full-frame CoC (mm), λ (nm), 24 MP pixel (mm)
 // Representative unit-focusing lenses: pupil magnification m_p, front vertex ahead of the front
 // principal plane (negative: H lies in front of the lens, as in a telephoto) and barrel length.
 const LENSES = {
-  sym50: { name: '50 mm f/2.8 symmetric + extension tubes', f: 50, N: 2.8, mp: 1, front: 14, len: 32 },
-  mac100: { name: '100 mm f/2.8 macro (unit focusing)', f: 100, N: 2.8, mp: 0.8, front: 48, len: 95 },
-  ret35: { name: '35 mm f/2 retrofocus + extension', f: 35, N: 2, mp: 2, front: 58, len: 62 },
-  rev35: { name: '35 mm retrofocus, reversed', f: 35, N: 2, mp: 0.5, front: -3, len: 62 },
-  tele180: { name: '180 mm f/3.5 telephoto macro', f: 180, N: 3.5, mp: 0.6, front: -32, len: 135 },
+  sym50: { name: N_('50 mm f/2.8 symmetric + extension tubes'), f: 50, N: 2.8, mp: 1, front: 14, len: 32 },
+  mac100: { name: N_('100 mm f/2.8 macro (unit focusing)'), f: 100, N: 2.8, mp: 0.8, front: 48, len: 95 },
+  ret35: { name: N_('35 mm f/2 retrofocus + extension'), f: 35, N: 2, mp: 2, front: 58, len: 62 },
+  rev35: { name: N_('35 mm retrofocus, reversed'), f: 35, N: 2, mp: 0.5, front: -3, len: 62 },
+  tele180: { name: N_('180 mm f/3.5 telephoto macro'), f: 180, N: 3.5, mp: 0.6, front: -32, len: 135 },
 };
 
 export default function mount(root, meta) {

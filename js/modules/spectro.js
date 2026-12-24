@@ -4,7 +4,7 @@ import { plot } from '../lib/plot.js';
 import { wavelengthRGB } from '../lib/color.js';
 import { index } from '../lib/glass.js';
 import { SOURCES, diffractionAngle, wavelengthAt, blazeAngle, angularDispersion, gratingR, blazeEfficiency, dndl, prismDeviation, prismR, observe, intrinsic, slitR, combinedR, slitThroughput, sunAt, echellePosition, echelleOrders } from '../lib/spectro.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
 
 const D2R = Math.PI / 180, L0 = 380, L1 = 760, APEX = 60 * D2R;
 const GLASS = ['N-SF11', 'N-SF5', 'F2', 'N-BK7', 'Fused silica', 'CaF2'];
@@ -45,12 +45,12 @@ export default function mount(root, meta) {
     const st = ctl.state, m = +st.m, lc = st.zc, R = Rof(st, lc);
     const thB = blazeAngle(st.lamB, st.rho, 1), alpha = thB; // Littrow mounting at the first-order blaze
     M = { st, R, thB, alpha, img: null };
-    const rows = [['Resolving power R at ' + lc.toFixed(1) + ' nm', R.toFixed(0)], ['Smallest resolvable δλ = λ/R', (lc / R < 0.1 ? (1000 * lc / R).toFixed(1) + ' pm' : (lc / R).toFixed(3) + ' nm')]];
+    const rows = [[t('Resolving power R at {l} nm', { l: lc.toFixed(1) }), R.toFixed(0)], [N_('Smallest resolvable δλ = λ/R'), (lc / R < 0.1 ? (1000 * lc / R).toFixed(1) + ' pm' : (lc / R).toFixed(3) + ' nm')]];
     if (st.disp === 'grating') {
       const beta = diffractionAngle(m, lc, st.rho, alpha), N = st.rho * st.W;
-      rows.push(['Grooves illuminated N', N.toFixed(0)], ['Blaze angle (Littrow)', (thB / D2R).toFixed(2) + '°'], ['Diffraction angle β at λ', Number.isFinite(beta) ? (beta / D2R).toFixed(2) + '°' : 'evanescent'],
-        ['Angular dispersion', Number.isFinite(beta) ? (angularDispersion(m, st.rho, beta) / D2R * 3600).toFixed(0) + '″/nm' : '—'], ['Blaze efficiency at λ (scalar)', (100 * blazeEfficiency(m, lc, st.rho, alpha, thB)).toFixed(0) + ' %'],
-        ['Free spectral range λ/m', (lc / m).toFixed(0) + ' nm']);
+      rows.push([N_('Grooves illuminated N'), N.toFixed(0)], [N_('Blaze angle (Littrow)'), (thB / D2R).toFixed(2) + '°'], [N_('Diffraction angle β at λ'), Number.isFinite(beta) ? (beta / D2R).toFixed(2) + '°' : t('evanescent')],
+        [N_('Angular dispersion'), Number.isFinite(beta) ? (angularDispersion(m, st.rho, beta) / D2R * 3600).toFixed(0) + '″/nm' : '—'], [N_('Blaze efficiency at λ (scalar)'), (100 * blazeEfficiency(m, lc, st.rho, alpha, thB)).toFixed(0) + ' %'],
+        [N_('Free spectral range λ/m'), (lc / m).toFixed(0) + ' nm']);
       calc.say(t('With {v1} grooves in order {m}, the resolving power is <strong>R = {v3}</strong>: at {lc} nm it separates lines <strong>{v5} nm</strong> apart.', { v1: fmt(N, 4), m, v3: fmt(R, 4), lc: lc.toFixed(1), v5: (lc / R).toFixed(3) }));
       calc.set(String.raw`\begin{aligned}
       m\lambda &= d(\sin\alpha + \sin\beta),\quad d = ${texNum(1e6 / st.rho, 4)}\ \text{nm}\\
@@ -59,15 +59,15 @@ export default function mount(root, meta) {
       \end{aligned}`);
     } else {
       const dn = dndl(st.glass, lc);
-      rows.push(['n and dn/dλ at λ', `${index(st.glass, lc).toFixed(4)}, ${(dn * 1e3).toFixed(4)} /µm`], ['Deviation at minimum', (prismDeviation(st.glass, lc, APEX) / D2R).toFixed(2) + '°'],
-        ['Angular dispersion', ((2 * Math.sin(APEX / 2) / Math.sqrt(1 - (index(st.glass, lc) * Math.sin(APEX / 2)) ** 2)) * Math.abs(dn) / D2R * 3600).toFixed(1) + '″/nm']);
+      rows.push([N_('n and dn/dλ at λ'), `${index(st.glass, lc).toFixed(4)}, ${(dn * 1e3).toFixed(4)} /µm`], [N_('Deviation at minimum'), (prismDeviation(st.glass, lc, APEX) / D2R).toFixed(2) + '°'],
+        [N_('Angular dispersion'), ((2 * Math.sin(APEX / 2) / Math.sqrt(1 - (index(st.glass, lc) * Math.sin(APEX / 2)) ** 2)) * Math.abs(dn) / D2R * 3600).toFixed(1) + '″/nm']);
       calc.say(t('This {glass} prism with a {base} mm base reaches <strong>R = {v3}</strong>: at {lc} nm it separates lines <strong>{v5} nm</strong> apart, and it spreads blue light far more than red.', { glass: st.glass, base: st.base, v3: fmt(R, 4), lc: lc.toFixed(1), v5: (lc / R).toFixed(3) }));
       calc.set(String.raw`\begin{aligned}
       R &= b\left|\frac{dn}{d\lambda}\right| = ${texNum(st.base, 3)}\ \text{mm}\times${texNum(Math.abs(dn) * 1e6, 4)}\ \text{mm}^{-1} = ${texNum(R, 4)}\\
       \delta\lambda &= \lambda/R = ${texNum(lc / R, 3)}\ \text{nm}
       \end{aligned}`);
     }
-    rows.push(['Na D doublet (0.597 nm)', lc / R <= 0.597 && R >= 987 ? 'resolved' : 'blended (needs R ≥ 987)']);
+    rows.push([N_('Na D doublet (0.597 nm)'), lc / R <= 0.597 && R >= 987 ? t('resolved') : t('blended (needs R ≥ 987)')]);
     ro.replaceChildren(readouts(rows));
     [strip, zoom, aux].forEach((x) => x.redraw());
   }
@@ -177,9 +177,9 @@ export default function mount(root, meta) {
   }
 
   // ── astronomical échelle spectrograph ──
-  const ECH = { r2: { name: 'R2 échelle (θB = 63.4°), 31.6 lines/mm', rho: 31.6, thB: Math.atan(2) }, r4: { name: 'R4 échelle (θB = 76.0°), 31.6 lines/mm', rho: 31.6, thB: Math.atan(4) }, r4b: { name: 'R4 échelle, 41.6 lines/mm', rho: 41.6, thB: Math.atan(4) } };
+  const ECH = { r2: { name: N_('R2 échelle (θB = 63.4°), 31.6 lines/mm'), rho: 31.6, thB: Math.atan(2) }, r4: { name: N_('R4 échelle (θB = 76.0°), 31.6 lines/mm'), rho: 31.6, thB: Math.atan(4) }, r4b: { name: N_('R4 échelle, 41.6 lines/mm'), rho: 41.6, thB: Math.atan(4) } };
   const FCAM = 750, DET = 61.44, SLITLEN = 4; // camera focal length (mm), 4096 × 15 µm detector, slit length (″)
-  const sec2 = h('section.block', {}, h('h2', {}, 'The astronomical spectrograph: slit, seeing and the échelle'));
+  const sec2 = h('section.block', {}, h('h2', {}, t('The astronomical spectrograph: slit, seeing and the échelle')));
   const ectl = controls({
     D: { type: 'range', label: 'Telescope diameter', min: 0.5, max: 40, log: true, value: 8.2, unit: 'm' },
     seeing: { type: 'range', label: 'Seeing FWHM', min: 0.2, max: 2.5, step: 0.05, value: 0.8, unit: '″' },

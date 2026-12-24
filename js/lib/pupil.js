@@ -1,6 +1,7 @@
 // Fourier-optics core: aperture (pupil) synthesis, Zernike polynomials, monochromatic and
 // polychromatic PSFs via the Fraunhofer integral  I(u) ∝ |𝔽{P(x) e^{i2πW(x)/λ}}|².
 
+import { N_ } from './i18n.js';
 import { fft2d } from './fft.js';
 import { spectralBasis } from './color.js';
 
@@ -56,10 +57,10 @@ export function zernike(j, rho, theta) {
   return Math.sqrt(2 * (n + 1)) * zernikeRadial(n, m, rho) * ang;
 }
 export const ZERNIKE_NAMES = {
-  1: 'Piston', 2: 'Tilt X', 3: 'Tilt Y', 4: 'Defocus', 5: 'Oblique astigmatism', 6: 'Vertical astigmatism',
-  7: 'Vertical coma', 8: 'Horizontal coma', 9: 'Vertical trefoil', 10: 'Oblique trefoil', 11: 'Primary spherical',
-  12: 'Secondary astigmatism (V)', 13: 'Secondary astigmatism (O)', 14: 'Vertical quadrafoil', 15: 'Oblique quadrafoil',
-  16: 'Secondary coma (H)', 17: 'Secondary coma (V)', 22: 'Secondary spherical',
+  1: N_('Piston'), 2: N_('Tilt X'), 3: N_('Tilt Y'), 4: N_('Defocus'), 5: N_('Oblique astigmatism'), 6: N_('Vertical astigmatism'),
+  7: N_('Vertical coma'), 8: N_('Horizontal coma'), 9: N_('Vertical trefoil'), 10: N_('Oblique trefoil'), 11: N_('Primary spherical'),
+  12: N_('Secondary astigmatism (V)'), 13: N_('Secondary astigmatism (O)'), 14: N_('Vertical quadrafoil'), 15: N_('Oblique quadrafoil'),
+  16: N_('Secondary coma (H)'), 17: N_('Secondary coma (V)'), 22: N_('Secondary spherical'),
 };
 
 // ── Aperture synthesis ──────────────────────────────────────────────────────────────────

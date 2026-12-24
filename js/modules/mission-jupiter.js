@@ -7,6 +7,7 @@ import { dispersion } from '../lib/adc.js';
 import { TELESCOPES, ASTROCAMS } from '../lib/equipment.js';
 import { gaussianExact } from '../lib/macro.js';
 import { t } from '../lib/i18n.js';
+import { x as expl } from '../lib/explain.js';
 
 const titleOf = (id) => MODULES.find((m) => m.id === id)?.title || id;
 const fmtT = (t) => (t >= 60 ? (t / 60).toFixed(1) + ' min' : t.toFixed(0) + ' s');
@@ -54,11 +55,11 @@ export default function mount(root, meta) {
   let seen = { ...ctl.state };
   const calc = liveCalc('Your plan');
   const steps = [
-    missionStep(1, 'Focal ratio', 'sampling', titleOf('sampling')),
-    missionStep(2, 'Exposure per frame', 'seeing', titleOf('seeing')),
-    missionStep(3, 'Capture length', null, ''),
-    missionStep(4, 'Frames to keep', 'lucky', titleOf('lucky')),
-    missionStep(5, 'Dispersion corrector', 'adc', titleOf('adc')),
+    missionStep(1, expl('Focal ratio'), 'sampling', titleOf('sampling')),
+    missionStep(2, expl('Exposure per frame'), 'seeing', titleOf('seeing')),
+    missionStep(3, expl('Capture length'), null, ''),
+    missionStep(4, expl('Frames to keep'), 'lucky', titleOf('lucky')),
+    missionStep(5, expl('Dispersion corrector'), 'adc', titleOf('adc')),
   ];
   const view = stage({ aspect: 2.6, label: 'Jupiter on your sensor (each block is a pixel)', draw: drawJupiter, minH: 230 });
   root.append(lab([h('div.msteps', {}, ...steps.map((s) => s.el)), view.el], [h('div.card', {}, ctl.el), calc.el]));
@@ -69,36 +70,39 @@ export default function mount(root, meta) {
     P = { st: { ...st }, ...plan({ D: st.D / 100, N0: st.N0, pitch: st.pitch, fwhm: st.fwhm, wind: st.wind, alt: st.alt, diam: st.diam, fps: st.fps }) };
     const r = P;
     steps[0].set({
-      answer: `f/${r.N.toFixed(1)} <small>(${r.barlow < 1.05 ? 'no Barlow needed' : `Barlow ${r.barlow.toFixed(1)}×`})</small>`,
-      why: `Two pixels per finest detail the telescope can pass, in green light. That gives ${r.scale.toFixed(2)}″ per pixel and a Jupiter ${r.discPx.toFixed(0)} pixels wide. More magnification only spreads the same light over more pixels.`,
+      answer: r.barlow < 1.05 ? expl('f/{N} <small>(no Barlow needed)</small>', { N: r.N.toFixed(1) }) : expl('f/{N} <small>(Barlow {b}×)</small>', { N: r.N.toFixed(1), b: r.barlow.toFixed(1) }),
+      why: expl('Two pixels per finest detail the telescope can pass, in green light. That gives {scale}″ per pixel and a Jupiter {px} pixels wide. More magnification only spreads the same light over more pixels.', { scale: r.scale.toFixed(2), px: r.discPx.toFixed(0) }),
       tex: String.raw`N = \frac{2p}{\lambda} = \frac{2\times${texNum(st.pitch, 3)}\ \mu\text{m}}{0.5\ \mu\text{m}} = ${texNum(r.N, 3)}`,
     });
     steps[1].set({
-      answer: `${(r.t * 1000).toFixed(1)} ms <small>(${r.rate.toFixed(0)} fps)</small>`,
+      answer: expl('{ms} ms <small>({fps} fps)</small>', { ms: (r.t * 1000).toFixed(1), fps: r.rate.toFixed(0) }),
       why: r.frozen
-        ? `The air's pattern changes every ${(r.tau * 1000).toFixed(1)} ms (its coherence time with ${st.wind} m/s wind high up); frames this short freeze it. Raise the gain until the histogram reaches about 70 %.`
+        ? expl('The air\'s pattern changes every {tau} ms (its coherence time with {wind} m/s wind high up); frames this short freeze it. Raise the gain until the histogram reaches about 70 %.', { tau: (r.tau * 1000).toFixed(1), wind: st.wind })
         : r.smear < 1.5
-        ? `<strong>Almost frozen.</strong> The air's pattern changes every ${(r.tau * 1000).toFixed(2)} ms (with ${st.wind} m/s wind high up and ${st.fwhm}″ seeing), a little faster than the 2 ms a planetary camera needs to collect enough light per frame. Each frame averages ${r.smear.toFixed(1)} coherence times, which softens the sharpest frames slightly: the stack will fall a little short of the telescope's full resolution. Raise the gain until the histogram reaches about 70 %.`
-        : `<strong>The air cannot be frozen tonight.</strong> Its pattern changes every ${(r.tau * 1000).toFixed(2)} ms (with ${st.wind} m/s wind high up and ${st.fwhm}″ seeing), faster than the 2 ms a planetary camera needs to collect enough light per frame. Each frame therefore averages ${r.smear.toFixed(1)} coherence times: fewer frames are sharp and even those are softened, so lucky imaging will not recover the telescope's full resolution. Calmer upper winds or better seeing help; a shorter frame only adds noise. Raise the gain until the histogram reaches about 70 %.`,
+        ? expl('<strong>Almost frozen.</strong> The air\'s pattern changes every {tau} ms (with {wind} m/s wind high up and {fwhm}″ seeing), a little faster than the 2 ms a planetary camera needs to collect enough light per frame. Each frame averages {x} coherence times, which softens the sharpest frames slightly: the stack will fall a little short of the telescope\'s full resolution. Raise the gain until the histogram reaches about 70 %.', { tau: (r.tau * 1000).toFixed(2), wind: st.wind, fwhm: st.fwhm, x: r.smear.toFixed(1) })
+        : expl('<strong>The air cannot be frozen tonight.</strong> Its pattern changes every {tau} ms (with {wind} m/s wind high up and {fwhm}″ seeing), faster than the 2 ms a planetary camera needs to collect enough light per frame. Each frame therefore averages {x} coherence times: fewer frames are sharp and even those are softened, so lucky imaging will not recover the telescope\'s full resolution. Calmer upper winds or better seeing help; a shorter frame only adds noise. Raise the gain until the histogram reaches about 70 %.', { tau: (r.tau * 1000).toFixed(2), wind: st.wind, fwhm: st.fwhm, x: r.smear.toFixed(1) }),
       tex: String.raw`\tau_0 = 0.314\,\frac{r_0}{v} = 0.314\times\frac{${texNum(r.r0 * 100, 3)}\ \text{cm}}{${st.wind}\ \text{m/s}} = ${texNum(r.tau * 1000, 3)}\ \text{ms},\quad t = \max(\tau_0,\ 2\ \text{ms}) = ${texNum(r.t * 1000, 3)}\ \text{ms}${r.frozen ? '' : String.raw` = ${texNum(r.smear, 2)}\,\tau_0`}`,
     });
     steps[2].set({
-      answer: `${fmtT(r.rot.t)} <small>(${fmt(r.frames, 3)} frames)</small>`,
-      why: `Jupiter turns once in 9 h 56 min, so detail at the centre of the disc moves ${(r.rot.rate * 60).toFixed(2)}″ per minute. After ${fmtT(r.rot.t)} it has moved by the telescope's resolution of ${r.res.toFixed(2)}″. Derotation software can stretch this to several captures.`,
+      answer: expl('{t} <small>({n} frames)</small>', { t: fmtT(r.rot.t), n: fmt(r.frames, 3) }),
+      why: expl('Jupiter turns once in 9 h 56 min, so detail at the centre of the disc moves {rate}″ per minute. After {t} it has moved by the telescope\'s resolution of {res}″. Derotation software can stretch this to several captures.', { rate: (r.rot.rate * 60).toFixed(2), t: fmtT(r.rot.t), res: r.res.toFixed(2) }),
       tex: String.raw`t = \frac{\lambda/D}{\omega_J\,\theta_J/2} = ${texNum(r.rot.t, 3)}\ \text{s}`,
     });
     steps[3].set({
-      answer: `best ${(r.keep * 100).toFixed(0)} % <small>(${fmt(r.kept, 3)} frames)</small>`,
+      answer: expl('best {p} % <small>({n} frames)</small>', { p: (r.keep * 100).toFixed(0), n: fmt(r.kept, 3) }),
       why: r.Dr0 < 3.5
-        ? `With ${st.D} cm of aperture and r₀ = ${(r.r0 * 100).toFixed(1)} cm, D/r₀ is only ${r.Dr0.toFixed(1)}: most frames are close to sharp, so keep about half and gain signal.`
+        ? expl('With {D} cm of aperture and r₀ = {r0} cm, D/r₀ is only {q}: most frames are close to sharp, so keep about half and gain signal.', { D: st.D, r0: (r.r0 * 100).toFixed(1), q: r.Dr0.toFixed(1) })
         : r.pLucky > r.keep
-          ? `D/r₀ = ${r.Dr0.toFixed(1)}: Fried's formula gives ${(Math.min(1, r.pLucky) * 100).toPrecision(2)} % nearly sharp frames, so keeping the best half still selects only good ones.`
-          : `D/r₀ = ${r.Dr0.toFixed(1)}: Fried's formula gives only ${(r.pLucky * 100).toPrecision(2)} % nearly sharp frames, so keep about that share.`,
+          ? expl('D/r₀ = {q}: Fried\'s formula gives {p} % nearly sharp frames, so keeping the best half still selects only good ones.', { q: r.Dr0.toFixed(1), p: (Math.min(1, r.pLucky) * 100).toPrecision(2) })
+          : expl('D/r₀ = {q}: Fried\'s formula gives only {p} % nearly sharp frames, so keep about that share.', { q: r.Dr0.toFixed(1), p: (r.pLucky * 100).toPrecision(2) }),
       tex: String.raw`P \approx 5.6\,e^{-0.1557\,(D/r_0)^2} = ${texNum(Math.min(1, r.pLucky), 3)}`,
     });
     steps[4].set({
-      answer: r.adc ? 'Use one' : 'Not needed',
-      why: `At ${st.alt}° altitude the air spreads violet to red over ${r.disp.toFixed(2)}″, ${r.disp > r.res ? `${(r.disp / r.res).toFixed(1)} times` : 'less than'} the telescope's resolution of ${r.res.toFixed(2)}″. ${r.adc ? 'Colour fringes will soften the detail unless a corrector or a monochrome camera with filters is used.' : 'The colours stay within half a resolution element.'}`,
+      answer: r.adc ? expl('Use one') : expl('Not needed'),
+      why: (r.disp > r.res
+        ? expl('At {alt}° altitude the air spreads violet to red over {disp}″, {x} times the telescope\'s resolution of {res}″.', { alt: st.alt, disp: r.disp.toFixed(2), x: (r.disp / r.res).toFixed(1), res: r.res.toFixed(2) })
+        : expl('At {alt}° altitude the air spreads violet to red over {disp}″, less than the telescope\'s resolution of {res}″.', { alt: st.alt, disp: r.disp.toFixed(2), res: r.res.toFixed(2) }))
+        + ' ' + (r.adc ? expl('Colour fringes will soften the detail unless a corrector or a monochrome camera with filters is used.') : expl('The colours stay within half a resolution element.')),
       tex: String.raw`\Delta R = [n(400) - n(700)]\tan z = ${texNum(r.disp, 3)}''`,
     });
     const v = { N: r.N.toFixed(1), ms: (r.t * 1000).toFixed(1), fps: r.rate.toFixed(0), cap: fmtT(r.rot.t), keep: (r.keep * 100).toFixed(0), adc: r.adc ? ' · ' + t('with ADC') : '', px: r.discPx.toFixed(0), fwhm: st.fwhm, res: r.res.toFixed(2), x: r.smear.toFixed(1) };
@@ -142,7 +146,7 @@ export default function mount(root, meta) {
       for (let y = 0; y < n; y++) { const ys = y + s; if (ys < 0 || ys >= n) continue; for (let x = 0; x < n; x++) moved[y * n + x] = ch[ys * n + x]; }
       return gaussianExact(moved, n, n, sigma);
     });
-    imgs = { n, list: [['Long exposure (seeing)', make(Math.hypot(sigSee, sigDiff))], ['Lucky stack, no corrector', make(sigDiff, shift)], ['Lucky stack with corrector', make(sigDiff)]] };
+    imgs = { n, list: [[expl('Long exposure (seeing)'), make(Math.hypot(sigSee, sigDiff))], [expl('Lucky stack, no corrector'), make(sigDiff, shift)], [expl('Lucky stack with corrector'), make(sigDiff)]] };
   }
 
   function drawJupiter(ctx, w, hh) {

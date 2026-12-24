@@ -698,7 +698,7 @@ export default function mount(root, meta) {
     cnt.forEach((c, i) => { if (c) ctx.fillRect(X(lo) + i * bw + 1, Y(c), bw - 2, Y(0) - Y(c)); });
   }
 
-  root.append(h('section.block', {}, h('h2', {}, 'Prescription editor'),
+  root.append(h('section.block', {}, h('h2', {}, t('Prescription editor')),
     h('div.card', {},
       h('p.note', {}, t('Edit the custom lens surface by surface (R = ∞ for a plane; leave Semi-Ø empty for automatic clear apertures, or set it to vignette oblique beams). Changes are traced immediately and travel in the page link, so a design can be shared. Import a Zemax .zmx (sequential STANDARD/EVENASPH) or an Optica Viva .json; unknown glasses are modelled from their n_d and V_d.')),
       h('div.rx-actions', {},

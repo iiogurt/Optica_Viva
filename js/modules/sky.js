@@ -117,7 +117,7 @@ export default function mount(root, meta) {
   update();
 
   root.append(rule(String.raw`\[\beta_R \propto \lambda^{-4}:\quad \frac{\beta_R(450)}{\beta_R(700)} \approx 6\]
-<p>Molecules scatter light with a strength proportional to \(1/\lambda^4\), so blue is scattered about six times more than red, and a clear sky is blue. Straight up, air dims green light by about 9 % (an optical depth of 0.097); at sunset the light crosses about 38 times as much air, which leaves under 3 % of the blue and most of the red: the Sun turns orange and red.</p>`,
+<p>Molecules scatter light with a strength proportional to \(1/\lambda^4\), so blue is scattered about six times more than red, and a clear sky is blue. Straight up, air dims green light by about 9 % (an optical depth of 0.097); at sunset the light crosses about 38 times as much air, which leaves under 3 % of the green, almost none of the blue and up to a quarter of the red: the Sun turns orange and red.</p>`,
     String.raw`Only light scattered once is counted, which makes the sky near the horizon and the twilight sky too dark (in real skies multiple scattering adds 20–50 % there). The haze is one uniform kind of particle, the ozone band a simple shape, and refraction (which lifts the setting Sun by half a degree) is left out.`));
   root.append(theory('Scattering in the atmosphere', String.raw`
 <div class="theory-cols"><div>

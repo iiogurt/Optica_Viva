@@ -11,7 +11,7 @@ export default function mount(root, meta) {
   root.append(idea(String.raw`<p>Water swallows red light first: a few metres down, a red fish looks brown and everything turns blue-green. The light loses colour twice, once on its way down from the surface and again on its way from the subject to the camera, so getting close matters as much as staying shallow. A flash restores the colours, because its light only travels the short distance to the subject and back.</p>
 <p>The camera's window to the water changes the picture too. A flat window magnifies and narrows the view like a glass of water; a curved dome keeps the wide view but makes the lens focus on a ghost image just in front of the dome.</p>`, [
     'Take the colour chart from 2 m to 15 m deep without the strobe: reds fade first, then oranges.',
-    'At 15 m, move the subject from 3 m to 0.5 m: half the colour loss comes from the distance.',
+    'At 15 m, move the subject from 3 m to 0.5 m: the reds hardly recover, because most of the colour loss comes from the depth.',
     'Swing the <strong>strobes</strong> outwards: the lit water in front of the lens moves away, and with it the backscatter.',
   ]));
 
@@ -118,7 +118,7 @@ export default function mount(root, meta) {
   root.append(theory('Water, ports and strobes', String.raw`
 <div class="theory-cols"><div>
 <h3>Absorption</h3>
-<p>The page uses the pure-water absorption coefficients of Pope &amp; Fry (1997), from 0.006 m⁻¹ at 420 nm to 0.6 m⁻¹ at 700 nm, plus dissolved organic matter \(a_g(\lambda) = a_g(440)\,e^{-0.015(\lambda-440)}\) (0.3 m⁻¹ for coastal water, 1.2 m⁻¹ for a green lake), which absorbs blue and turns water green. CIE daylight D65 crosses depth \(z\) and distance \(r\); a 5500 K strobe crosses \(2r\). The chart shows the CIE test colours (TCS 1–14) and a grey card, converted to sRGB; white balance adapts the grey card to neutral with the Bradford transform, as a camera's custom white balance does, but cannot recover light that is no longer there.</p>
+<p>The page uses the pure-water absorption coefficients of Pope &amp; Fry (1997), from 0.0045 m⁻¹ at 420 nm to 0.6 m⁻¹ at 700 nm, plus dissolved organic matter \(a_g(\lambda) = a_g(440)\,e^{-0.015(\lambda-440)}\) (0.3 m⁻¹ for coastal water, 1.2 m⁻¹ for a green lake), which absorbs blue and turns water green. CIE daylight D65 crosses depth \(z\) and distance \(r\); a 5500 K strobe crosses \(2r\). The chart shows the CIE test colours (TCS 1–14) and a grey card, converted to sRGB; white balance adapts the grey card to neutral with the Bradford transform, as a camera's custom white balance does, but cannot recover light that is no longer there.</p>
 </div><div>
 <h3>Ports</h3>
 <p>Behind a flat port a ray at angle \(\theta_a\) in air left the water at \(\theta_w = \arcsin(\sin\theta_a/n)\), with \(n = 1.333\): the field narrows and the image is magnified by about \(n\) at the centre and more at the edges (pincushion distortion). Water's dispersion (\(n_F - n_C \approx 0.006\)) spreads colours at the frame's edge. A dome centred on the entrance pupil keeps the field but acts as a negative lens: from \(n/u + 1/v = (1-n)/R\), a subject at infinity forms a virtual image \(R/(n-1) \approx 3R\) in front of the dome, which the lens must focus on.</p>

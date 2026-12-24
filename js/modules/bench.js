@@ -25,7 +25,7 @@ export default function mount(root, meta) {
   ]));
   const glasses = Object.keys(GLASSES).filter((g) => !['SK16'].includes(g));
   const ctl = controls({
-    scene: { type: 'seg', label: 'On the bench', value: 'prism', options: [['prism', 'Prism'], ['lens', 'Lens'], ['ball', 'Glass ball']] },
+    scene: { type: 'seg', label: 'On the bench', value: 'prism', options: [['prism', 'Prism'], ['lens', 'Single lens'], ['ball', 'Glass ball']] },
     glass: { type: 'select', label: 'Glass', value: 'N-SF11', options: glasses.map((g) => [g, g]) },
     rot: { type: 'range', label: 'Prism rotation', min: -45, max: 10, step: 0.5, value: -30, unit: '°', when: (st) => st.scene === 'prism' },
     dist: { type: 'range', label: 'Screen distance', min: 0.1, max: 3, step: 0.01, value: 2 },
@@ -97,7 +97,7 @@ export default function mount(root, meta) {
   update();
 
   root.append(rule(String.raw`\[D_\text{min} = 2\arcsin\!\left(n\sin\tfrac{A}{2}\right) - A\]
-<p>A prism of apex angle \(A\) bends light least when the ray passes through it symmetrically. For a 60° prism of N-BK7 (\(n_d = 1.517\)) that is 38.7°; blue light at the F line (\(n_F = 1.522\)) is bent about 0.6° more than red at the C line, so a beam 2 m away spreads into a spectrum about 2 cm wide.</p>`,
+<p>A prism of apex angle \(A\) bends light least when the ray passes through it symmetrically. For a 60° prism of N-BK7 (\(n_d = 1.517\)) that is 38.7°; blue light at the F line (\(n_F = 1.522\)) is bent about 0.7° more than red at the C line, so a beam 2 m away spreads into a spectrum about 2.5 cm wide.</p>`,
     String.raw`Ray optics: valid while the glass is much larger than the wavelength. The colours separate because \(n\) changes with \(\lambda\) (the Sellmeier formula holds between the glass's absorption bands, roughly 0.3–2 µm); the beam's width blurs the spectrum, and a real prism also reflects 4–10 % at each face.`));
   root.append(theory('Dispersion, traced photon by photon', String.raw`
 <div class="theory-cols"><div>
@@ -107,7 +107,7 @@ export default function mount(root, meta) {
 <p>Each photon gets one wavelength, drawn uniformly between 400 and 700 nm, and a starting point across a round white beam. It is traced exactly through the glass: the shapes are convex intersections of half-spaces, spheres and a cylinder, so one routine finds where a ray enters and leaves. At every surface Snell's law refracts it with the index for its wavelength; the unpolarised Fresnel reflectance decides at random between reflection and transmission (Russian roulette, so energy is conserved on average), and total internal reflection happens where it must. Where the photon meets the screen, its colour-matching values \(\bar x, \bar y, \bar z\) are added to that cell. Hundreds of thousands of photons per pass build up the caustic, and the screen is shown in sRGB.</p>
 </div><div>
 <h3>What to look for</h3>
-<p><b>Prism.</b> The spectrum is narrowest and brightest near minimum deviation; a flint fans it out three times as far as a crown. <b>Lens.</b> A biconvex N-BK7 lens focuses blue in front of red (longitudinal chromatic aberration); rays far from the axis cross early (spherical aberration), so the focus is a caustic, not a point. <b>Glass ball.</b> A ball lens has strong spherical aberration: its marginal rays focus far inside the paraxial focus \(f = nR/(2(n-1))\), and the screen shows the bright caustic ring.</p>
+<p><b>Prism.</b> The spectrum is narrowest and brightest near minimum deviation; a dense flint (N-SF11) fans it out more than five times as far as a crown (N-BK7). <b>Lens.</b> A biconvex N-BK7 lens focuses blue in front of red (longitudinal chromatic aberration); rays far from the axis cross early (spherical aberration), so the focus is a caustic, not a point. <b>Glass ball.</b> A ball lens has strong spherical aberration: its marginal rays focus far inside the paraxial focus \(f = nR/(2(n-1))\), and the screen shows the bright caustic ring.</p>
 <h3>Checks and limits</h3>
 <p>The tests trace single rays and compare the prism's deviation with \(D = i + \arcsin(n\sin(A - r_1)) - A\) (to 10⁻⁴°) and the ball's paraxial focus with \(nR/(2(n-1))\). Not modelled: the absorption of the glass, polarisation-dependent colours, diffraction at the beam's edge and the screen's own scattering; the beam is perfectly collimated.</p>
 </div></div>`));

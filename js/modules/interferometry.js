@@ -69,7 +69,7 @@ export default function mount(root, meta) {
   }
 
   // ── aperture synthesis ──
-  const sec2 = h('section.block', {}, h('h2', {}, 'Aperture synthesis: from u-v coverage to an image'));
+  const sec2 = h('section.block', {}, h('h2', {}, t('Aperture synthesis: from u-v coverage to an image')));
   const actl = controls({
     array: { type: 'select', label: 'Array', value: 'eht', options: Object.entries(ARRAYS).map(([k, a]) => [k, a.name]) },
     dec: { type: 'range', label: 'Declination of the source', min: -80, max: 80, step: 1, value: 12, unit: '°' },
@@ -153,7 +153,7 @@ export default function mount(root, meta) {
 </div><div>
 <h3>Dirty images and CLEAN</h3>
 <p>Inverting the sampled visibilities gives the <em>dirty image</em>: the true sky convolved with the <em>dirty beam</em>, the Fourier transform of the sampling pattern. Sparse coverage makes the beam's sidelobes strong. Uniform weighting gives every sampled cell equal weight and sharpens the beam; natural weighting maximises sensitivity. Högbom's CLEAN (1974) assumes the sky is a set of point sources. It repeatedly finds the residual peak, subtracts a fraction (gain 0.1) of the beam there, records the component, and finally restores the components with a clean Gaussian beam. It is the simplest of the deconvolution methods; the EHT used regularised maximum-likelihood imaging as well.</p>
-<p>The resolution is \(\lambda/B_\text{max}\). At 1.3 mm on baselines of up to 10 000 km that is 25 µas, enough to resolve the 42 µas ring around M87*. The sky here is gridded on 128² cells. Visibilities are noise-free and perfectly calibrated (no atmospheric phase, no closure quantities), which real data never are.</p>
+<p>The resolution is \(\lambda/B_\text{max}\). At 1.3 mm on baselines of up to 10 000 km that is 27 µas, enough to resolve the 42 µas ring around M87*. The sky here is gridded on 128² cells. Visibilities are noise-free and perfectly calibrated (no atmospheric phase, no closure quantities), which real data never are.</p>
 </div></div>`));
   root.append(references([
     'A. A. Michelson &amp; F. G. Pease, “Measurement of the diameter of α Orionis with the interferometer”, <em>Astrophys. J.</em> 53, 249 (1921).',

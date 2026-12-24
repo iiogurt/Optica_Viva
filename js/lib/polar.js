@@ -82,7 +82,7 @@ export function rayleighTau(lam) {
 }
 
 // Single-scattering degree of polarisation at scattering angle γ, scaled by the peak value pmax
-// (pure Rayleigh with the depolarisation factor of air gives 0.94; real skies reach 0.7–0.8
+// (pure Rayleigh with the depolarisation factor of air gives 0.95; real skies reach 0.7–0.8
 // because of multiple scattering, aerosols and ground reflection).
 export const rayleighDoP = (cosG, pmax = 1) => pmax * (1 - cosG * cosG) / (1 + cosG * cosG);
 

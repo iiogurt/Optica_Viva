@@ -4,14 +4,17 @@ import { header, lab, idea, rule, theory, references, liveCalc, missionStep } fr
 import { MODULES } from '../app.js';
 import { SENSORS } from '../lib/sensors.js';
 import { plan, FRAMINGS } from '../lib/portrait.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
+import { x as expl } from '../lib/explain.js';
 import { latest } from '../lib/compute.js';
 import { passes } from '../lib/budget.js';
 import { paint, bilinear, encode, keyOf } from '../lib/pixels.js';
 import { aces } from '../lib/flarescene.js';
 
+// option names of js/lib/portrait.js, translated by the toolkit
+N_('Head and shoulders'); N_('Half body'); N_('Full body');
 const titleOf = (id) => MODULES.find((m) => m.id === id)?.title || id;
-const cm = (m) => (m < 1 ? (m * 100).toFixed(m < 0.1 ? 1 : 0) + ' cm' : m.toFixed(2) + ' m');
+const cm = (m) => (!isFinite(m) ? '∞' : m < 1 ? (m * 100).toFixed(m < 0.1 ? 1 : 0) + ' cm' : m.toFixed(2) + ' m');
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'video'] }));
@@ -33,10 +36,10 @@ export default function mount(root, meta) {
   }, () => update());
   const calc = liveCalc('Your plan');
   const steps = [
-    missionStep(1, 'Distance and lens', 'perspective', titleOf('perspective')),
-    missionStep(2, 'Aperture', 'dof', titleOf('dof')),
-    missionStep(3, 'Background', 'bokeh', titleOf('bokeh')),
-    missionStep(4, 'Light', 'lighting', titleOf('lighting')),
+    missionStep(1, expl('Distance and lens'), 'perspective', titleOf('perspective')),
+    missionStep(2, expl('Aperture'), 'dof', titleOf('dof')),
+    missionStep(3, expl('Background'), 'bokeh', titleOf('bokeh')),
+    missionStep(4, expl('Light'), 'lighting', titleOf('lighting')),
   ];
   const view = stage({ aspect: 2.6, label: 'Seen from above: camera, sharp zone, face, light and background (sideways distances compressed)', draw: drawTop, minH: 200 });
   const shot = stage({ aspect: 2 / 3, label: 'Your photograph, computed from the plan', draw: drawShot, minH: 300, maxH: 620 });
@@ -80,27 +83,35 @@ export default function mount(root, meta) {
     P = { st: { ...st }, ...plan({ sensor: st.sensor, framing: st.framing, d: st.d, N: st.N, B: st.B, light: st.light, ld: st.ld }) };
     const r = P, fmm = r.f * 1000;
     steps[0].set({
-      answer: `${fmm.toFixed(0)} mm <small>at ${st.d.toFixed(1)} m</small>`,
-      why: `From ${st.d.toFixed(1)} m the nose is drawn <strong>${(r.nose * 100).toFixed(0)} %</strong> larger, relative to the ears, than from far away${r.nose > 0.05 ? `; step back to about ${r.natural.toFixed(1)} m to bring it below 5 %` : ', which looks natural'}. A ${fmm.toFixed(0)} mm lens then fills the frame.`,
+      answer: expl('{f} mm <small>at {d} m</small>', { f: fmm.toFixed(0), d: st.d.toFixed(1) }),
+      why: (r.nose > 0.05
+        ? expl('From {d} m the nose is drawn <strong>{p} %</strong> larger, relative to the ears, than from far away; step back to about {n} m to bring it below 5 %.', { d: st.d.toFixed(1), p: (r.nose * 100).toFixed(0), n: r.natural.toFixed(1) })
+        : expl('From {d} m the nose is drawn <strong>{p} %</strong> larger, relative to the ears, than from far away, which looks natural.', { d: st.d.toFixed(1), p: (r.nose * 100).toFixed(0) }))
+        + ' ' + expl('A {f} mm lens then fills the frame.', { f: fmm.toFixed(0) }),
       tex: String.raw`f = \frac{h_\text{sensor}\,d}{H_\text{frame} + h_\text{sensor}} = ${texNum(fmm, 3)}\ \text{mm}`,
     });
     const STOPS = [1.2, 1.4, 1.8, 2, 2.8, 4, 5.6, 8, 11, 16];
     const nRec = Math.max(st.N, STOPS.find((v) => v >= r.nFace - 0.05) ?? 16);
     steps[1].set({
-      answer: `f/${nRec.toPrecision(2)} <small>(sharp zone ${cm(r.dof)} at f/${st.N.toPrecision(2)})</small>`,
+      answer: expl('f/{rec} <small>(sharp zone {dof} at f/{N})</small>', { rec: nRec.toPrecision(2), dof: cm(r.dof), N: st.N.toPrecision(2) }),
       why: r.dof >= 0.06
-        ? `At f/${st.N.toPrecision(2)} about ${cm(r.dof)} around the eyes is sharp, enough for both eyes in a three-quarter view.`
-        : `At f/${st.N.toPrecision(2)} only ${cm(r.dof)} is sharp; close down to about f/${(STOPS.find((v) => v >= r.nFace - 0.05) ?? 16).toPrecision(2)} to keep both eyes sharp when the face is turned, or keep the face square to the camera.`,
+        ? expl('At f/{N} about {dof} around the eyes is sharp, enough for both eyes in a three-quarter view.', { N: st.N.toPrecision(2), dof: cm(r.dof) })
+        : expl('At f/{N} only {dof} is sharp; close down to about f/{rec} to keep both eyes sharp when the face is turned, or keep the face square to the camera.', { N: st.N.toPrecision(2), dof: cm(r.dof), rec: (STOPS.find((v) => v >= r.nFace - 0.05) ?? 16).toPrecision(2) }),
       tex: String.raw`\text{DoF} \approx \frac{2Nc\,d^2}{f^2} = ${texNum(r.dof * 100, 3)}\ \text{cm}`,
     });
     steps[2].set({
-      answer: `${(r.bgShare * 100).toFixed(1)} % <small>of the frame per blur disc</small>`,
-      why: `A point of light ${st.B.toFixed(1)} m behind the subject becomes a disc ${(r.bg * 1000).toFixed(2)} mm wide on the sensor. ${r.bgShare > 0.03 ? 'That melts the background into soft shapes.' : r.bgShare > 0.01 ? 'The background is soft but still recognisable.' : 'The background stays fairly sharp: open up, step closer or move the subject away from the wall.'}`,
+      answer: expl('{p} % <small>of the frame per blur disc</small>', { p: (r.bgShare * 100).toFixed(1) }),
+      why: expl('A point of light {b} m behind the subject becomes a disc {disc} mm wide on the sensor.', { b: st.B.toFixed(1), disc: (r.bg * 1000).toFixed(2) }) + ' '
+        + (r.bgShare > 0.03 ? expl('That melts the background into soft shapes.') : r.bgShare > 0.01 ? expl('The background is soft but still recognisable.') : expl('The background stays fairly sharp: open up, step closer or move the subject away from the wall.')),
       tex: String.raw`c_\text{bg} = \frac{f^2}{N(d-f)}\cdot\frac{B}{d+B}`,
     });
+    const deg = (r.ang * 180 / Math.PI).toFixed(0);
     steps[3].set({
-      answer: `${(r.ang * 180 / Math.PI).toFixed(0)}° wide <small>(${r.ang > 0.5 ? 'soft' : r.ang > 0.2 ? 'medium' : 'hard'} light)</small>`,
-      why: `A ${cm(st.light)} light at ${st.ld.toFixed(1)} m looks ${(r.ang * 180 / Math.PI).toFixed(0)}° wide from the face${r.ang < 0.5 ? '; bring it closer, to about its own diameter, for soft light' : ''}. The background ${st.B.toFixed(1)} m behind gets ${r.fall.toFixed(1)} stops less light than the face.`,
+      answer: r.ang > 0.5 ? expl('{a}° wide <small>(soft light)</small>', { a: deg }) : r.ang > 0.2 ? expl('{a}° wide <small>(medium light)</small>', { a: deg }) : expl('{a}° wide <small>(hard light)</small>', { a: deg }),
+      why: (r.ang < 0.5
+        ? expl('A {size} light at {d} m looks {a}° wide from the face; bring it closer, to about its own diameter, for soft light.', { size: cm(st.light), d: st.ld.toFixed(1), a: deg })
+        : expl('A {size} light at {d} m looks {a}° wide from the face.', { size: cm(st.light), d: st.ld.toFixed(1), a: deg }))
+        + ' ' + expl('The background {b} m behind gets {s} stops less light than the face.', { b: st.B.toFixed(1), s: r.fall.toFixed(1) }),
       tex: String.raw`\theta = 2\arctan\frac{S}{2d} = ${texNum(r.ang * 180 / Math.PI, 3)}^\circ`,
     });
     calc.say(t('<strong>{fmm} mm · {d} m · f/{nRec} · {v4} light at {ld} m</strong>. The nose is {v6} % enlarged, {v7} of depth is sharp at f/{N}, and background lights become discs {v9} % of the frame wide.', { fmm: fmm.toFixed(0), d: st.d.toFixed(1), nRec: nRec.toPrecision(2), v4: cm(st.light), ld: st.ld.toFixed(1), v6: (r.nose * 100).toFixed(0), v7: cm(r.dof), N: st.N.toPrecision(2), v9: (r.bgShare * 100).toFixed(1) }));
@@ -118,7 +129,7 @@ export default function mount(root, meta) {
     if (!P) return;
     const { st } = P, total = st.d + st.B + 0.3, sx = (w - 60) / total, X = (z) => 30 + z * sx, cy = hh / 2 + 14;
     // sharp zone
-    ctx.fillStyle = 'rgba(107,227,164,0.18)'; ctx.fillRect(X(st.d - (st.d - P.near)), cy - 40, Math.max(2, (P.far - P.near) * sx), 80);
+    ctx.fillStyle = 'rgba(107,227,164,0.18)'; ctx.fillRect(X(st.d - (st.d - P.near)), cy - 40, Math.max(2, (Math.min(P.far, total) - P.near) * sx), 80);
     // camera
     ctx.fillStyle = '#e9ebf3'; ctx.fillRect(X(0) - 12, cy - 9, 18, 18); ctx.fillRect(X(0) + 6, cy - 5, 8, 10);
     // face
@@ -146,7 +157,7 @@ export default function mount(root, meta) {
   root.append(theory('How the plan is computed', String.raw`
 <div class="theory-cols"><div>
 <h3>Distance, perspective and focal length</h3>
-<p>The tip of the nose is taken 11 cm in front of the plane of the ears, as in the perspective laboratory, so its size relative to the ears is \((d + 0.01)/(d - 0.108)\). The focal length that makes the scene height \(H\) fill the sensor's long side \(h\) follows from the thin-lens magnification \(m = h/H = f/(d-f)\): \(f = hd/(H + h)\).</p>
+<p>The tip of the nose is taken 11.8 cm in front of the plane of the ears, as in the perspective laboratory, so its size relative to the ears is \((d + 0.01)/(d - 0.108)\). The focal length that makes the scene height \(H\) fill the sensor's long side \(h\) follows from the thin-lens magnification \(m = h/H = f/(d-f)\): \(f = hd/(H + h)\).</p>
 <h3>Depth of field</h3>
 <p>The near and far limits use the thin-lens formulas of the depth-of-field laboratory with \(c = \text{diagonal}/1500\) (29 µm on full frame). For a three-quarter view, the two eyes are about 6 cm apart in depth; the suggested aperture is the widest that keeps that much sharp, from \(\text{DoF} \approx 2Ncd^2/f^2\).</p>
 </div><div>

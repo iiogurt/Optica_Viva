@@ -12,7 +12,7 @@ import { LAMBDA, xyz, chromaticity, uv1960, blackbody, daylight, cri, tm30, samp
 import { t, N_ } from '../lib/i18n.js';
 
 const css = (rgb) => `rgb(${rgb.map((v) => Math.round(255 * oetf(Math.min(1, Math.max(0, v))))).join(',')})`;
-const TCS_NAMES = ['Light greyish red', 'Dark greyish yellow', 'Strong yellow green', 'Moderate yellowish green', 'Light bluish green', 'Light blue', 'Light violet', 'Light reddish purple', 'Strong red (R9)', 'Strong yellow', 'Strong green', 'Strong blue', 'Light yellowish pink (skin)', 'Moderate olive green (leaf)'];
+const TCS_NAMES = [N_('Light greyish red'), N_('Dark greyish yellow'), N_('Strong yellow green'), N_('Moderate yellowish green'), N_('Light bluish green'), N_('Light blue'), N_('Light violet'), N_('Light reddish purple'), N_('Strong red (R9)'), N_('Strong yellow'), N_('Strong green'), N_('Strong blue'), N_('Light yellowish pink (skin)'), N_('Moderate olive green (leaf)')];
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'video'] }));
@@ -38,7 +38,7 @@ export default function mount(root, meta) {
   root.append(lab([h('div.card', { style: { padding: '6px' } }, spdView.el), swatches, h('div.grid-2', {}, h('div.card', { style: { padding: '6px' } }, bars.el), diagram.el), solid3.el], [h('div.card', {}, ctl.el), h('div.card', {}, ro), calc.el]));
 
   // ── fidelity and gamut: CIE 2017 Rf and ANSI/IES TM-30 Rg, for the same light ──
-  const secF = h('section.block', {}, h('h2', {}, 'Beyond Ra: 99 samples, fidelity Rf and gamut Rg (CIE 2017, ANSI/IES TM-30)'));
+  const secF = h('section.block', {}, h('h2', {}, t('Beyond Ra: 99 samples, fidelity Rf and gamut Rg (CIE 2017, ANSI/IES TM-30)')));
   const fro = h('div'), fcalc = liveCalc('Fidelity and gamut');
   const cvg = stage({ aspect: 1.75, label: 'Colour vector graphic: 16 hue bins in CAM02-UCS', draw: drawCVG, minH: 320 });
   const shifts = stage({ aspect: 2.6, label: '', draw: drawShifts, cls: 'plain', minH: 240 });
@@ -46,7 +46,7 @@ export default function mount(root, meta) {
   root.append(secF);
 
   // ── TLCI-2012: the same light judged by a standard broadcast camera and display ──
-  const secT = h('section.block', {}, h('h2', {}, 'Through a television camera: TLCI-2012 (EBU Tech 3355)'));
+  const secT = h('section.block', {}, h('h2', {}, t('Through a television camera: TLCI-2012 (EBU Tech 3355)')));
   const tro = h('div'), tcalc = liveCalc('Television lighting consistency'), adviceEl = h('div.card', { style: { padding: '10px 12px', overflowX: 'auto' } });
   const tctl = controls({
     tmode: { type: 'seg', label: 'Compare with', value: 'tlci', options: [['tlci', 'Its own reference (TLCI)'], ['tlmf', 'A second light (TLMF)']] },
@@ -91,7 +91,7 @@ export default function mount(root, meta) {
     R_9 &= ${texNum(r.R[8], 3)},\quad R_a = \tfrac18\textstyle\sum_{i=1}^{8}R_i = ${texNum(r.Ra, 3)}
     \end{aligned}`);
     swatches.replaceChildren(
-      h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--fg-dim)', marginBottom: '6px' } }, h('span', {}, `Upper half: reference (${r.cct < 5000 ? 'black body' : 'daylight'} at ${r.cct.toFixed(0)} K) · lower half: ${S.name}`), h('span', {}, 'colours as seen by an adapted observer')),
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--fg-dim)', marginBottom: '6px' } }, h('span', {}, r.cct < 5000 ? t('Upper half: reference (black body at {T} K) · lower half: {s}', { T: r.cct.toFixed(0), s: t(S.name) }) : t('Upper half: reference (daylight at {T} K) · lower half: {s}', { T: r.cct.toFixed(0), s: t(S.name) })), h('span', {}, t('colours as seen by an adapted observer'))),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px' } }, ...cols.map((c, i) => h('div', { title: `TCS${String(i + 1).padStart(2, '0')} ${TCS_NAMES[i]}: R${i + 1} = ${r.R[i].toFixed(1)}`, style: { borderRadius: '6px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' } },
         h('div', { style: { height: '30px', background: css(c.ref) } }), h('div', { style: { height: '30px', background: css(c.test) } }),
         h('div', { style: { fontSize: '10.5px', padding: '3px 4px', fontFamily: '"JetBrains Mono", monospace', color: r.R[i] < 50 ? 'var(--warn)' : 'var(--fg-dim)' } }, `R${i + 1} ${r.R[i].toFixed(0)}`)))),
@@ -113,7 +113,7 @@ export default function mount(root, meta) {
     const n = (s) => { const m = Math.max(...s); return s.map((v) => v / m); };
     const spd = n(C.S.spd), rf = n(C.r.ref);
     const P = plot(ctx, w, hh, {
-      title: t('Spectral power distribution: {s}', { s: C.S.name }), x: { min: 380, max: 780, label: 'wavelength (nm)' }, y: { min: 0, max: 1.08, label: 'relative power' },
+      title: t('Spectral power distribution: {s}', { s: t(C.S.name) }), x: { min: 380, max: 780, label: 'wavelength (nm)' }, y: { min: 0, max: 1.08, label: 'relative power' },
       series: [{ data: LAMBDA.map((l, i) => [l, rf[i]]), color: 'rgba(255,255,255,0.6)', width: 1.4, dash: [5, 3], label: t('reference ({T} K)', { T: C.r.cct.toFixed(0) }) }, { data: LAMBDA.map((l, i) => [l, spd[i]]), color: '#ffffff', width: 2, label: 'test source' }],
       legend: true,
     });
@@ -219,7 +219,7 @@ export default function mount(root, meta) {
     F = { f, binCol };
     const refName = f.cct < 4000 ? t('black body') : f.cct > 5000 ? t('CIE daylight') : t('black body and CIE daylight mixed, {p} % daylight', { p: (100 * (f.cct - 4000) / 1000).toFixed(0) });
     fro.replaceChildren(readouts([
-      ['Light source', S.name],
+      ['Light source', t(S.name)],
       ['Fidelity index Rf', f.Rf.toFixed(1)],
       ['Gamut index Rg', f.Rg.toFixed(1)],
       ['General CRI Ra (R1–R8)', r.Ra.toFixed(1)],
@@ -294,7 +294,7 @@ export default function mount(root, meta) {
   // CCT and distance, the colourist's advice and a chart coded 0–255 from the camera signal ([60])
   let TL = null, lastS = null;
   const matchSpd = (k) => (k === 'bb3200' ? blackbody(3200) : k === 'day5600' ? daylight(5600) : ILLUMINANTS[k].spd);
-  const matchName = (k) => (k === 'bb3200' ? t('Tungsten 3200 K (black body)') : k === 'day5600' ? t('Daylight 5600 K (CIE D series)') : ILLUMINANTS[k].name);
+  const matchName = (k) => (k === 'bb3200' ? t('Tungsten 3200 K (black body)') : k === 'day5600' ? t('Daylight 5600 K (CIE D series)') : t(ILLUMINANTS[k].name));
   function updateTLCI(S) {
     lastS = S;
     const st = tctl.state, matching = st.tmode === 'tlmf';
@@ -341,7 +341,7 @@ export default function mount(root, meta) {
     adviceEl.replaceChildren(
       h('div', { style: { fontSize: '13px', fontWeight: '600', marginBottom: '6px' } }, t("Colourist's advice: how much to correct in each hue sector")),
       h('table', { style: { borderCollapse: 'collapse', fontSize: '12.5px' } },
-        h('thead', {}, h('tr', {}, ...['Sector', 'Lightness', 'Chroma', 'Hue'].map((x) => h('th', { style: { textAlign: 'left', padding: '2px 10px', color: 'var(--fg-dim)', fontWeight: '500' } }, t(x))))),
+        h('thead', {}, h('tr', {}, ...[N_('Sector'), N_('Lightness'), N_('Chroma'), N_('Hue')].map((x) => h('th', { style: { textAlign: 'left', padding: '2px 10px', color: 'var(--fg-dim)', fontWeight: '500' } }, t(x))))),
         h('tbody', {}, ...q.advice.map((a) => h('tr', {}, h('td', { style: { padding: '2px 10px', fontFamily: '"JetBrains Mono", monospace' }, title: a.interpolated ? t('no patch in this sector: taken from its neighbours') : '' }, a.sector + (a.interpolated ? ' *' : '')), cell(a.L), cell(a.C), cell(a.H))))),
       h('p', { style: { fontSize: '12px', color: 'var(--fg-dim)', margin: '6px 0 0' } }, t('+ increase, − reduce; for hue, + turns the colours anticlockwise (red towards yellow). One step is 3.16/6 ≈ 0.53 ΔE. * no patch in this sector: taken from its neighbours.')),
     );  checker.redraw();
@@ -374,10 +374,10 @@ export default function mount(root, meta) {
   }
 
   // ── camera colour: sensitivities, white balance and the colour matrix ──
-  const SCENES = { D65: 'CIE D65 daylight', A: 'CIE A (tungsten)', FL11: 'CIE FL11 (tri-band fluorescent)', 'LED-B3': 'CIE LED-B3 (phosphor white)', 'LED-RGB1': 'CIE LED-RGB1 (RGB mix)', HP1: 'CIE HP1 (sodium)' };
+  const SCENES = { D65: N_('CIE D65 daylight'), A: N_('CIE A (tungsten)'), FL11: 'CIE FL11 (tri-band fluorescent)', 'LED-B3': N_('CIE LED-B3 (phosphor white)'), 'LED-RGB1': 'CIE LED-RGB1 (RGB mix)', HP1: N_('CIE HP1 (sodium)') };
   const spdOf = (k) => (k === 'D65' ? daylight(6504) : ILLUMINANTS[k].spd);
-  const PATCHES = [...TCS.map((r, i) => ({ name: `TCS${String(i + 1).padStart(2, '0')} ${TCS_NAMES[i]}`, r })), ...EXTRA_PATCHES];
-  const sec2 = h('section.block', {}, h('h2', {}, 'Camera colour: spectral sensitivities, white balance and the colour matrix'));
+  const PATCHES = [...TCS.map((r, i) => ({ name: `TCS${String(i + 1).padStart(2, '0')} ${t(TCS_NAMES[i])}`, r })), ...EXTRA_PATCHES.map((p) => ({ ...p, name: t(p.name) }))];
+  const sec2 = h('section.block', {}, h('h2', {}, t('Camera colour: spectral sensitivities, white balance and the colour matrix')));
   const cctl = controls({
     cam: { type: 'select', label: 'Sensor', value: 'cmos', options: Object.entries(CAMERAS).map(([k, c]) => [k, c.name]) },
     ill: { type: 'select', label: 'Scene illuminant', value: 'A', options: Object.entries(SCENES) },
@@ -410,7 +410,7 @@ export default function mount(root, meta) {
     \overline{\Delta E_{00}} &= ${texNum(r.mean, 3)}
     \end{aligned}`);
     chart.replaceChildren(
-      h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--fg-dim)', marginBottom: '6px' } }, h('span', {}, 'Left: what an observer adapted to the scene sees · right: the camera after white balance and matrix'), h('span', {}, 'ΔE₀₀ per patch')),
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--fg-dim)', marginBottom: '6px' } }, h('span', {}, t('Left: what an observer adapted to the scene sees · right: the camera after white balance and matrix')), h('span', {}, t('ΔE₀₀ per patch'))),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: '6px' } }, ...PATCHES.map((p, i) => h('div', { title: `${p.name}: ΔE00 = ${r.dE[i].toFixed(2)}`, style: { borderRadius: '6px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' } },
         h('div', { style: { display: 'flex', height: '40px' } }, h('div', { style: { flex: 1, background: css(xyzToSRGB(r.truth[i])) } }), h('div', { style: { flex: 1, background: css(xyzToSRGB(r.cam[i])) } })),
         h('div', { style: { fontSize: '10.5px', padding: '3px 4px', fontFamily: '"JetBrains Mono", monospace', color: r.dE[i] > 5 ? 'var(--warn)' : 'var(--fg-dim)' } }, r.dE[i].toFixed(1))))),
@@ -421,7 +421,7 @@ export default function mount(root, meta) {
     if (!K) return;
     const mx = Math.max(...K.sens.flat()), cm = Math.max(...CMF.flat());
     plot(ctx, w, hh, {
-      title: t('Spectral sensitivities: {c}', { c: CAMERAS[K.st.cam].name }), x: { min: 380, max: 780, label: 'wavelength (nm)' }, y: { min: 0, max: 1.1, label: 'relative sensitivity' },
+      title: t('Spectral sensitivities: {c}', { c: t(CAMERAS[K.st.cam].name) }), x: { min: 380, max: 780, label: 'wavelength (nm)' }, y: { min: 0, max: 1.1, label: 'relative sensitivity' },
       series: [
         ...['x̄', 'ȳ', 'z̄'].map((n, c) => ({ data: LAMBDA.map((l, i) => [l, CMF[c][i] / cm]), color: 'rgba(255,255,255,0.35)', width: 1, dash: [4, 3], label: c === 0 ? 'CIE x̄ ȳ z̄ (eye)' : undefined })),
         ...K.sens.map((s, c) => ({ data: LAMBDA.map((l, i) => [l, s[i] / mx]), color: ['#ff6b6b', '#6be3a4', '#6ad7ff'][c], width: 2.2, label: ['R', 'G', 'B'][c] })),
@@ -431,7 +431,7 @@ export default function mount(root, meta) {
   }
 
   // ── metamerism ──
-  const sec3 = h('section.block', {}, h('h2', {}, 'Metamerism: same colour, different spectra'));
+  const sec3 = h('section.block', {}, h('h2', {}, t('Metamerism: same colour, different spectra')));
   const mctl = controls({
     base: { type: 'select', label: 'Original sample', value: '12', options: PATCHES.map((p, i) => [String(i), p.name]) },
     strength: { type: 'range', label: 'Metameric black added', min: 0, max: 1, step: 0.01, value: 1, fmt: (v) => (v * 100).toFixed(0) + ' %' },
@@ -449,15 +449,15 @@ export default function mount(root, meta) {
     const sens = CAMERAS.cmos.sens;
     const camOf = (spd) => { const c = cameraColour({ sens, spd, patches: [...PATCHES.map((p) => p.r), r1, r2] }); const n = c.cam.length; return [c.cam[n - 2], c.cam[n - 1]]; };
     const pairs = [
-      ['Eye, daylight D65', observed(r1, D65), observed(r2, D65)],
-      ['Eye, ' + SCENES[st.other], observed(r1, other), observed(r2, other)],
-      ['Camera (CMOS model), D65', ...camOf(D65)],
-      ['Camera, ' + SCENES[st.other], ...camOf(other)],
+      [t('Eye, daylight D65'), observed(r1, D65), observed(r2, D65)],
+      [t('Eye, {s}', { s: t(SCENES[st.other]) }), observed(r1, other), observed(r2, other)],
+      [t('Camera (CMOS model), D65'), ...camOf(D65)],
+      [t('Camera, {s}', { s: t(SCENES[st.other]) }), ...camOf(other)],
     ].map(([n, a, b]) => ({ n, a, b, dE: deltaE00(cielab(a), cielab(b)) }));
     MM = { r1, r2 };
     mro.replaceChildren(readouts(pairs.map((p) => [p.n, 'ΔE₀₀ ' + p.dE.toFixed(2)])));
     mpair.replaceChildren(
-      h('div', { style: { fontSize: '12px', color: 'var(--fg-dim)', marginBottom: '6px' } }, 'Each pair: original (left) and its metamer (right). They are built to match exactly for the CIE observer in daylight.'),
+      h('div', { style: { fontSize: '12px', color: 'var(--fg-dim)', marginBottom: '6px' } }, t('Each pair: original (left) and its metamer (right). They are built to match exactly for the CIE observer in daylight.')),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' } }, ...pairs.map((p) => h('div', {},
         h('div', { style: { display: 'flex', height: '56px', borderRadius: '6px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' } }, h('div', { style: { flex: 1, background: css(xyzToSRGB(p.a)) } }), h('div', { style: { flex: 1, background: css(xyzToSRGB(p.b)) } })),
         h('div', { style: { fontSize: '11px', marginTop: '4px', color: 'var(--fg-dim)' } }, p.n),

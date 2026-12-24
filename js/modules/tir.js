@@ -162,8 +162,8 @@ export default function mount(root, meta) {
 
   const bk = index('N-BK7', LAM), ba = index('N-BAK4', LAM);
   root.append(rule(String.raw`\[\sin\theta_c = \frac{1}{n}\]
-<p>Inside glass of index \(n\), light meeting the surface beyond \(\theta_c\) is totally reflected. For N-BK7 (\(n = ${fmt(bk, 4)}\) at 550 nm) \(\theta_c = ${fmt(critical(bk) / D2R, 3)}^\circ\); for N-BAK4 (\(n = ${fmt(ba, 4)}\)) it is \(${fmt(critical(ba) / D2R, 3)}^\circ\). A Porro prism meets the axial ray at 45°, so the margin inside the glass is \(45^\circ - \theta_c\): the cone of an objective stays totally reflected up to f/${fmt(fastestN(bk), 2)} in N-BK7 and f/${fmt(fastestN(ba), 2)} in N-BAK4.</p>`,
-    String.raw`Only for rays in the plane of the face's normal and the axis; skew rays and the field angle shift the margin. Total reflection is total only if nothing touches the face: dirt, glue or a second glass closer than about a wavelength lets light through (frustrated TIR).`));
+<p>Inside glass of index \(n\), light meeting the surface beyond \(\theta_c\) is totally reflected. For N-BK7 (\(n = {nBK}\) at 550 nm) \(\theta_c = {critBK}^\circ\); for N-BAK4 (\(n = {nBA}\)) it is \({critBA}^\circ\). A Porro prism meets the axial ray at 45°, so the margin inside the glass is \(45^\circ - \theta_c\): the cone of an objective stays totally reflected up to f/{fBK} in N-BK7 and f/{fBA} in N-BAK4.</p>`,
+    String.raw`Only for rays in the plane of the face's normal and the axis; skew rays and the field angle shift the margin. Total reflection is total only if nothing touches the face: dirt, glue or a second glass closer than about a wavelength lets light through (frustrated TIR).`, { nBK: fmt(bk, 4), critBK: fmt(critical(bk) / D2R, 3), nBA: fmt(ba, 4), critBA: fmt(critical(ba) / D2R, 3), fBK: fmt(fastestN(bk), 2), fBA: fmt(fastestN(ba), 2) }));
   root.append(theory('Reflection with nowhere to go', String.raw`
 <div class="theory-cols"><div>
 <h3>The critical angle and the evanescent wave</h3>
@@ -173,7 +173,7 @@ export default function mount(root, meta) {
 <h3>The phase of total reflection</h3>
 <p>The reflected light's phase changes differently for the two polarisations (Born &amp; Wolf §1.5.4):</p>
 \[\tan\frac{\delta_s}{2} = \frac{\sqrt{n^2\sin^2\theta - 1}}{n\cos\theta},\qquad \tan\frac{\delta_p}{2} = \frac{n\sqrt{n^2\sin^2\theta - 1}}{\cos\theta}.\]
-<p>The difference \(\Delta = \delta_p - \delta_s\), with \(\tan(\Delta/2) = \cos\theta\sqrt{\sin^2\theta - 1/n^2}/\sin^2\theta\), peaks at \(\tan(\Delta_\text{max}/2) = (n^2 - 1)/2n\): ${fmt(maxRetardance(1.51).D / D2R, 3)}° for \(n = 1.51\). Fresnel's rhomb uses two reflections of 45° each (at 48.6° or 54.6° in glass of 1.51) to turn linear into circular polarisation with almost no dependence on wavelength.</p>
+<p>The difference \(\Delta = \delta_p - \delta_s\), with \(\tan(\Delta/2) = \cos\theta\sqrt{\sin^2\theta - 1/n^2}/\sin^2\theta\), peaks at \(\tan(\Delta_\text{max}/2) = (n^2 - 1)/2n\): {peak}° for \(n = 1.51\). Fresnel's rhomb uses two reflections of 45° each (at 48.6° or 54.6° in glass of 1.51) to turn linear into circular polarisation with almost no dependence on wavelength.</p>
 <h3>Frustrated total internal reflection</h3>
 <p>Bring a second block of glass within a fraction of a wavelength and the evanescent wave reaches it and becomes a travelling wave again: light tunnels across the gap, the optical analogue of quantum tunnelling. For a gap \(d\) the page sums the multiple reflections in the gap (the Airy sum) with \(e^{2i\beta} = e^{-2\kappa d}\):</p>
 \[r = r_{12}\,\frac{1 - e^{-2\kappa d}}{1 - r_{12}^2 e^{-2\kappa d}},\qquad T = 1 - |r|^2,\]
@@ -184,7 +184,7 @@ export default function mount(root, meta) {
 <p>A ray tilted towards one face meets the other face of the same prism less steeply, so each prism dims two opposite sides of the pupil, and the second prism, turned by 90°, the other two: with a fast objective in N-BK7 the bright exit pupil seen behind the eyepiece takes a squarish outline with grey edges. N-BAK4's higher index lowers \(\theta_c\) by about 1.7° and keeps the pupil round down to about f/3.3. These are computed consequences of the geometry; real binoculars also lose light at the eight air–glass surfaces and to vignetting by the prism housings, which the page leaves out.</p>
 <h3>Approximations</h3>
 <p>One wavelength (550 nm); plane faces exactly at 45°; light from a point on the axis or at one field angle; polarisation through the second prism without the small rotation that skew rays pick up; no absorption in the glass and no coatings. The side view shows rays in one plane only.</p>
-</div></div>`));
+</div></div>`, { peak: fmt(maxRetardance(1.51).D / D2R, 3) }));
   root.append(references([
     'M. Born &amp; E. Wolf, <i>Principles of Optics</i>, 7th ed., Cambridge University Press (1999), §1.5.4: total reflection.',
     'E. Hecht, <i>Optics</i>, 5th ed., Pearson (2017): total internal reflection, the Fresnel rhomb and frustrated TIR.',

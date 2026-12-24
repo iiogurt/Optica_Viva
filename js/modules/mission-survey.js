@@ -3,7 +3,8 @@ import { h, controls, stage, imageCanvas, texNum } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc, missionStep } from '../lib/page.js';
 import { MODULES } from '../app.js';
 import { DORI, security, drone } from '../lib/survey.js';
-import { t } from '../lib/i18n.js';
+import { t, localNum } from '../lib/i18n.js';
+import { x as expl } from '../lib/explain.js';
 
 const titleOf = (id) => MODULES.find((m) => m.id === id)?.title || id;
 const isSec = (st) => st.mode === 'sec', isDrone = (st) => st.mode === 'drone';
@@ -11,7 +12,7 @@ const COL = { Detection: '#9aa1b5', Observation: '#6ad7ff', Recognition: '#ffb54
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['video', 'photo'] }));
-  root.append(idea(String.raw`<p>Whether a camera can recognise a face or count cracks in a roof depends on one number: how many pixels land on each metre of the target. A wide-angle security camera with millions of pixels may still give a face at 20 m only a handful of them. Standards for security cameras name four levels, from merely seeing that someone is there to telling who it is.</p>
+  root.append(idea(String.raw`<p>Whether a camera can recognise a face or count cracks in a roof depends on one number: how many pixels land on each metre of the target. A wide-angle security camera with millions of pixels may still give a face at 20 m only a handful of them. Standards for security cameras name four levels, from merely noticing that someone is there to telling who it is.</p>
 <p>A camera moving over the ground, on a drone, adds two more limits: the shutter must be short enough that the ground does not smear, and photos must overlap enough to be stitched into a map.</p>`, [
     'With the security camera, walk the person from 5 m to 30 m: watch the face lose its features.',
     'Swap the 4 mm lens for 12 mm: recognition reaches three times farther, but the view narrows.',
@@ -42,7 +43,7 @@ export default function mount(root, meta) {
     const el = steps[k].el;
     el.querySelector('h3').textContent = title;
     el.querySelector('.mstep-lab')?.remove();
-    if (labId) el.append(h('a.mstep-lab', { href: '#/' + labId }, 'Explore: ' + titleOf(labId) + ' →'));
+    if (labId) el.append(h('a.mstep-lab', { href: '#/' + labId }, t('Explore: {lab} →', { lab: t(titleOf(labId)) })));
   };
 
   let M = null;
@@ -51,25 +52,25 @@ export default function mount(root, meta) {
     if (isSec(st)) {
       const r = security({ nx: st.nx, w: st.w / 1000, f: st.f / 1000, d: st.d, v: st.v, t: 1 / st.t });
       M = { st, r };
-      setTitle(0, 'Pixels on the person', 'sampling'); setTitle(1, 'Reach of each level', 'sensor'); setTitle(2, 'Motion blur', 'shake'); setTitle(3, 'Rolling shutter', 'motion');
+      setTitle(0, expl('Pixels on the person'), 'sampling'); setTitle(1, expl('Reach of each level'), 'sensor'); setTitle(2, expl('Motion blur'), 'shake'); setTitle(3, expl('Rolling shutter'), 'motion');
       steps[0].set({
         answer: `${r.ppm.toFixed(0)} px/m <small>(${t(r.level)})</small>`,
-        why: `At ${st.d} m the view is ${r.width.toFixed(1)} m wide, so each metre gets ${r.ppm.toFixed(0)} pixels and a face (16 cm wide) about ${(0.16 * r.ppm).toFixed(0)}. IEC 62676-4 asks for 25, 62.5, 125 and 250 px/m to detect, observe, recognise and identify a person.`,
+        why: expl('At {d} m the view is {w} m wide, so each metre gets {ppm} pixels and a face (16 cm wide) about {n}. IEC 62676-4 asks for 25, 62.5, 125 and 250 px/m to detect, observe, recognise and identify a person.', { d: st.d, w: r.width.toFixed(1), ppm: r.ppm.toFixed(0), n: (0.16 * r.ppm).toFixed(0) }),
         tex: String.raw`\rho = \frac{n_x f}{w\,d} = ${texNum(r.ppm, 3)}\ \text{px/m}`,
       });
       steps[1].set({
-        answer: `${r.maxDist[2][1].toFixed(0)} m <small>to recognise</small>`,
-        why: r.maxDist.map(([n, x]) => `${n}: up to ${x.toFixed(0)} m`).join(' · ') + `. A longer lens reaches farther in proportion but sees a narrower ${(r.hfov * 180 / Math.PI).toFixed(0)}° field.`,
+        answer: expl('{d} m <small>to recognise</small>', { d: r.maxDist[2][1].toFixed(0) }),
+        why: r.maxDist.map(([n, x]) => expl('{level}: up to {d} m', { level: t(n), d: x.toFixed(0) })).join(' · ') + '. ' + expl('A longer lens reaches farther in proportion but sees a narrower {a}° field.', { a: (r.hfov * 180 / Math.PI).toFixed(0) }),
         tex: String.raw`d_\text{max} = \frac{n_x f}{w\,\rho_\text{level}}`,
       });
       steps[2].set({
-        answer: `${r.blur.toFixed(1)} px <small>of blur</small>`,
-        why: `Walking at ${st.v} m/s for 1/${Math.round(st.t)} s smears a person by ${r.blur.toFixed(1)} pixels at this pixel density. ${r.blur > 1 ? `Use 1/${Math.ceil(st.v * r.ppm)} s or faster for under one pixel; at night that needs more light or gain.` : 'That is below a pixel.'}`,
+        answer: expl('{b} px <small>of blur</small>', { b: r.blur.toFixed(1) }),
+        why: expl('Walking at {v} m/s for 1/{t} s smears a person by {b} pixels at this pixel density.', { v: st.v, t: Math.round(st.t), b: r.blur.toFixed(1) }) + ' ' + (r.blur > 1 ? expl('Use 1/{t} s or faster for under one pixel; at night that needs more light or gain.', { t: String(Math.ceil(st.v * r.ppm)) }) : expl('That is below a pixel.')),
         tex: String.raw`b = v\,t\,\rho`,
       });
       steps[3].set({
-        answer: `${r.skew.toFixed(0)} px skew`,
-        why: `A 20 ms rolling readout lets a walking person move ${(st.v * 0.02 * 100).toFixed(0)} cm between the top and bottom rows, ${r.skew.toFixed(0)} pixels here: upright edges lean slightly.`,
+        answer: expl('{n} px skew', { n: r.skew.toFixed(0) }),
+        why: expl('A 20 ms rolling readout lets a walking person move {d} cm between the top and bottom rows, {n} pixels here: upright edges lean slightly.', { d: (st.v * 0.02 * 100).toFixed(0), n: r.skew.toFixed(0) }),
         tex: String.raw`s = v\,T_\text{read}\,\rho`,
       });
       calc.say(t('At {d} m this camera gives <strong>{ppm} pixels per metre</strong> ({level}); it can recognise a person up to <strong>{rec} m</strong> and identify one up to {ident} m.', { d: st.d, ppm: r.ppm.toFixed(0), level: t(r.level), rec: r.maxDist[2][1].toFixed(0), ident: r.maxDist[3][1].toFixed(0) }));
@@ -77,25 +78,27 @@ export default function mount(root, meta) {
     } else {
       const p = 2.4e-6, r = drone({ A: st.A, p, f: st.df / 1000, sw: 13.2e-3, sh: 8.8e-3, v: st.dv, overlap: st.overlap, t: 1 / st.dt, readout: st.shutter === 'rolling' ? 0.03 : 0 });
       M = { st, r };
-      setTitle(0, 'Ground sample distance', 'earthobs'); setTitle(1, 'Photo interval', null); setTitle(2, 'Shutter', 'shake'); setTitle(3, 'Rolling shutter', 'motion');
+      setTitle(0, expl('Ground sample distance'), 'earthobs'); setTitle(1, expl('Photo interval'), null); setTitle(2, expl('Shutter'), 'shake'); setTitle(3, expl('Rolling shutter'), 'motion');
       steps[0].set({
-        answer: `${(r.gsd * 100).toFixed(1)} cm`,
-        why: `A 20 MP 1″ sensor (2.4 µm pixels) behind ${st.df} mm at ${st.A} m: each pixel covers ${(r.gsd * 100).toFixed(1)} cm, and one photo ${r.across.toFixed(0)} × ${r.along.toFixed(0)} m.`,
+        answer: localNum(`${(r.gsd * 100).toFixed(1)} cm`),
+        why: expl('A 20 MP 1″ sensor (2.4 µm pixels) behind {f} mm at {A} m: each pixel covers {gsd} cm, and one photo {w} × {h} m.', { f: st.df, A: st.A, gsd: (r.gsd * 100).toFixed(1), w: r.across.toFixed(0), h: r.along.toFixed(0) }),
         tex: String.raw`\text{GSD} = \frac{A\,p}{f} = ${texNum(r.gsd * 100, 3)}\ \text{cm}`,
       });
       steps[1].set({
-        answer: `every ${r.interval.toFixed(1)} s`,
-        why: `For ${(st.overlap * 100).toFixed(0)} % forward overlap the drone may fly ${(r.along * (1 - st.overlap)).toFixed(0)} m between photos; at ${st.dv} m/s that is one photo every ${r.interval.toFixed(1)} s.`,
+        answer: expl('every {t} s', { t: r.interval.toFixed(1) }),
+        why: expl('For {o} % forward overlap the drone may fly {d} m between photos; at {v} m/s that is one photo every {t} s.', { o: (st.overlap * 100).toFixed(0), d: (r.along * (1 - st.overlap)).toFixed(0), v: st.dv, t: r.interval.toFixed(1) }),
         tex: String.raw`\Delta t = \frac{L_\text{along}(1-o)}{v}`,
       });
       steps[2].set({
         answer: `≤ 1/${Math.ceil(1 / r.tMax)} s`,
-        why: `To keep motion blur under half a pixel, the shutter must be shorter than ${(r.tMax * 1000).toFixed(2)} ms. At 1/${Math.round(st.dt)} s the blur is ${r.blur.toFixed(2)} px${r.blur > 0.5 ? ': too much for sharp maps' : ''}.`,
+        why: expl('To keep motion blur under half a pixel, the shutter must be shorter than {ms} ms.', { ms: (r.tMax * 1000).toFixed(2) }) + ' ' + (r.blur > 0.5
+          ? expl('At 1/{t} s the blur is {b} px: too much for sharp maps.', { t: Math.round(st.dt), b: r.blur.toFixed(2) })
+          : expl('At 1/{t} s the blur is {b} px.', { t: Math.round(st.dt), b: r.blur.toFixed(2) })),
         tex: String.raw`t \le \frac{\text{GSD}}{2v}`,
       });
       steps[3].set({
-        answer: st.shutter === 'rolling' ? `${r.skew.toFixed(0)} px skew` : 'none',
-        why: st.shutter === 'rolling' ? `A 30 ms rolling readout lets the drone move ${(st.dv * 0.03).toFixed(2)} m during one frame: ${r.skew.toFixed(0)} pixels of skew, which mapping software must model or a mechanical shutter avoid.` : 'A mechanical or global shutter exposes all rows at once: no skew.',
+        answer: st.shutter === 'rolling' ? expl('{n} px skew', { n: r.skew.toFixed(0) }) : expl('none'),
+        why: st.shutter === 'rolling' ? expl('A 30 ms rolling readout lets the drone move {d} m during one frame: {n} pixels of skew, which mapping software must model or a mechanical shutter avoid.', { d: (st.dv * 0.03).toFixed(2), n: r.skew.toFixed(0) }) : expl('A mechanical or global shutter exposes all rows at once: no skew.'),
         tex: String.raw`s = \frac{v\,T_\text{read}}{\text{GSD}}`,
       });
       calc.say((st.shutter === 'rolling'
@@ -115,7 +118,7 @@ export default function mount(root, meta) {
       // the DORI zones along the distance axis, and the face at this pixel density
       const r = M.r, dmax = Math.max(80, r.maxDist[0][1] * 1.1), x0 = 20, x1 = w - 220, X = (d) => x0 + (Math.log(d / 1) / Math.log(dmax / 1)) * (x1 - x0);
       let prev = 1;
-      [...r.maxDist].reverse().forEach(([name, dm]) => { ctx.fillStyle = COL[name]; ctx.globalAlpha = 0.35; ctx.fillRect(X(prev), 40, X(Math.min(dm, dmax)) - X(prev), 26); ctx.globalAlpha = 1; ctx.fillStyle = '#e9ebf3'; ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'center'; if (X(Math.min(dm, dmax)) - X(prev) > 60) ctx.fillText(name, (X(prev) + X(Math.min(dm, dmax))) / 2, 57); prev = dm; });
+      [...r.maxDist].reverse().forEach(([name, dm]) => { ctx.fillStyle = COL[name]; ctx.globalAlpha = 0.35; ctx.fillRect(X(prev), 40, X(Math.min(dm, dmax)) - X(prev), 26); ctx.globalAlpha = 1; ctx.fillStyle = '#e9ebf3'; ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'center'; if (X(Math.min(dm, dmax)) - X(prev) > 60) ctx.fillText(t(name), (X(prev) + X(Math.min(dm, dmax))) / 2, 57); prev = dm; });
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(M.st.d), 34); ctx.lineTo(X(M.st.d), 72); ctx.stroke();
       ctx.fillStyle = '#9aa1b5'; ctx.textAlign = 'center';
       for (const tk of [1, 2, 5, 10, 20, 50, 100]) if (tk <= dmax) { ctx.fillRect(X(tk), 66, 1, 5); ctx.fillText(tk + ' m', X(tk), 84); }
@@ -157,7 +160,7 @@ export default function mount(root, meta) {
   update();
 
   root.append(rule(String.raw`\[\rho = \frac{n_x\,f}{w\,d}\]
-<p>Pixels per metre on the target fall in proportion to distance. A 2560-pixel camera with a 4 mm lens on a 5.6 mm sensor sees a 14 m wide view at 10 m: 183 px/m, enough to recognise a person (125 px/m) but not to identify one (250 px/m), which needs the person within 7 m or a lens three times longer. For a drone the same law gives the ground sample distance \(Ap/f\): 2.4 µm pixels behind 8.8 mm from 80 m cover 2.2 cm.</p>`,
+<p>Pixels per metre on the target fall in proportion to distance. A 2560-pixel camera with a 4 mm lens on a 5.6 mm sensor sees a 14 m wide view at 10 m: 183 px/m, enough to recognise a person (125 px/m) but not to identify one (250 px/m), which needs the person within 7 m or a lens 1.4 times longer. For a drone the same law gives the ground sample distance \(Ap/f\): 2.4 µm pixels behind 8.8 mm from 80 m cover 2.2 cm.</p>`,
     String.raw`Pixel density is necessary, not sufficient: the lens must resolve those pixels, compression and noise at night remove detail, and recognition by people or software also depends on lighting, angle and contrast. The DORI levels refer to a person at the target distance in good conditions.`));
 
   root.append(theory('How the plan is computed', String.raw`

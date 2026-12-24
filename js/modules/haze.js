@@ -15,7 +15,7 @@ const RIDGES = [
 const COLS = 33;
 
 export default function mount(root, meta) {
-  root.append(header({ ...meta, domains: ['photo', 'cinema'] }));
+  root.append(header({ ...meta, domains: ['photo', 'video'] }));
   root.append(idea(String.raw`<p>Distant mountains look paler and bluer than near ones, layer behind layer, until the farthest merge with the sky. Painters call it <em>aerial perspective</em>. The air between you and the mountain does two things: it scatters away some of the mountain's own light, and it scatters sunlight towards you, adding a veil of brightness called <em>airlight</em>. The farther away, the more veil and the less mountain.</p>
 <p>The air's molecules scatter blue light much more than red, which tints the veil blue; dust and droplets (haze) scatter all colours and make it white. Through haze, a camera that sees infrared light can see much farther.</p>`, [
     'Lower the <strong>Visual range</strong> from 100 km to 10 km: which ridge disappears first, and what colour is the veil?',

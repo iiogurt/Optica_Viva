@@ -7,7 +7,7 @@ import { latest } from '../lib/compute.js';
 import { makeLight, shadowGeometry, angularSize, catchlight, falloff, flashAperture, fresnel0 } from '../lib/lighting.js';
 import { t, N_ } from '../lib/i18n.js';
 
-const PRESETS = { bulb: ['Bare flash or bulb', 5], small: ['Small softbox', 60], large: ['Large softbox', 120], window: ['Window or scrim', 200] };
+const PRESETS = { bulb: [N_('Bare flash or bulb'), 5], small: [N_('Small softbox'), 60], large: [N_('Large softbox'), 120], window: [N_('Window or scrim'), 200] };
 const R_HEAD = 0.1;
 
 export default function mount(root, meta) {
@@ -20,7 +20,7 @@ export default function mount(root, meta) {
   ]));
 
   const ctl = controls({
-    preset: { type: 'select', label: 'Light', value: 'small', options: Object.entries(PRESETS).map(([k, p]) => [k, `${p[0]} (${p[1]} cm)`]) },
+    preset: { type: 'select', label: 'Light', value: 'small', options: Object.entries(PRESETS).map(([k, p]) => [k, `${t(p[0])} (${p[1]} cm)`]) },
     size: { type: 'range', label: 'Light diameter', min: 3, max: 200, log: true, value: 60, unit: 'cm' },
     dist: { type: 'range', label: 'Light distance to the subject', min: 0.5, max: 4, log: true, value: 1, unit: 'm' },
     az: { type: 'range', label: 'Light direction (0° = from the camera)', min: -80, max: 80, step: 1, value: 35, unit: '°' },

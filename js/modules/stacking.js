@@ -93,10 +93,10 @@ export default function mount(root, meta) {
     const ideal = (Fo * N * st.t) / Math.sqrt(N * (Fo + Fs) * st.t);
     ro.replaceChildren(readouts([
       ['Sky per pixel', Fs.toFixed(2) + ' e⁻/s'],
-      ['Galaxy one scale length out', Fo.toFixed(3) + ' e⁻/s (' + (100 * Fo / Fs).toFixed(1) + ' % of the sky)'],
+      ['Galaxy one scale length out', t('{f} e⁻/s ({p} % of the sky)', { f: Fo.toFixed(3), p: (100 * Fo / Fs).toFixed(1) })],
       ['Sub-exposures', `${N} × ${fmtT(st.t)}`],
       ['SNR per pixel: one sub · stack', `${snr1.toFixed(2)} · ${snr.toFixed(1)}`],
-      ['Read noise costs', ((1 - snr / ideal) * 100).toFixed(1) + ' % of the SNR'],
+      ['Read noise costs', t('{p} % of the SNR', { p: ((1 - snr / ideal) * 100).toFixed(1) })],
       ['Sky-limited from (σ_r² = 0.1 F_sky t)', fmtT(tsky)],
     ]));
     calc.say(t('{N} subs of {v2} give the galaxy\'s outskirts a signal-to-noise ratio of <strong>{snr}</strong> per pixel (one sub: {snr1}). Subs longer than <strong>{v5}</strong> are sky-limited, so read noise hardly matters.', { N, v2: fmtT(st.t), snr: snr.toFixed(1), snr1: snr1.toFixed(2), v5: fmtT(tsky) }));

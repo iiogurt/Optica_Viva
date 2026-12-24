@@ -16,7 +16,7 @@ const MAPN = 200, ZOOMN = 170;
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['space'] }));
   root.append(idea(String.raw`<p>When a star passes almost exactly in front of a more distant star, its gravity bends the distant star's light towards us like a lens. The distant star brightens for a few weeks and fades again in a smooth, symmetric curve; the stars are far too close together to be seen apart, so we only see the brightening.</p>
-<p>If the lensing star has a planet, the planet's own small lens adds a short blip: a few hours for an Earth, a day or two for a Jupiter. Roman, NASA's next survey telescope, will watch millions of stars every 15 minutes to catch these blips, even from planets far from their star.</p>`, [
+<p>If the lensing star has a planet, the planet's own small lens adds a short blip: an hour or two for an Earth, a day or two for a Jupiter. Roman, NASA's next survey telescope, will watch millions of stars every 15 minutes to catch these blips, even from planets far from their star.</p>`, [
     'Play the event, then lower the <strong>Planet mass</strong> to one Earth: does the blip get weaker, shorter, or both?',
     'Move the <strong>Planet distance</strong> until the planet\'s caustic leaves the source\'s path: what remains of the signal?',
     'Make the <strong>Source star</strong> a giant of 10 solar radii: predict what happens to an Earth-mass planet\'s blip.',
@@ -169,7 +169,7 @@ export default function mount(root, meta) {
     const At = CUR ? interp(CUR.curve.tau, CUR.curve.A, tau) : NaN, A1 = CUR ? interp(CUR.curve.tau, CUR.curve.single, tau) : NaN;
     const det = CUR && CUR.data.dchi2 > DCHI2;
     ro.replaceChildren(readouts([
-      ['Einstein radius θ_E', `${fmt(E.thetaE, 3)} mas = ${fmt(E.rE, 3)} AU at the lens`],
+      ['Einstein radius θ_E', t('{m} mas = {a} AU at the lens', { m: fmt(E.thetaE, 3), a: fmt(E.rE, 3) })],
       ['Einstein time t_E', `${fmt(E.tE, 3)} d`],
       ['Source size ρ = θ*/θ_E', `${fmt(E.rho, 3)} (θ* = ${fmt(E.thetaS * 1000, 3)} µas)`],
       ['Mass ratio q, separation s', `${fmt(p.q, 3)}, ${fmt(p.s, 3)} θ_E`],

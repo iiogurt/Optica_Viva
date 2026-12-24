@@ -88,7 +88,7 @@ export default function mount(root, meta) {
 
   // ── Photon by photon: single photoelectrons build the ramp, the reads sample it ──
   const PN = 30, PDT = 10, PT = PN * PDT, SPEED = 15; // 30 reads, 10 s apart; 15 s of exposure per second
-  const sec1 = h('section.block', {}, h('h2', {}, 'Photon by photon: the ramp as it grows'));
+  const sec1 = h('section.block', {}, h('h2', {}, t('Photon by photon: the ramp as it grows')));
   const pctl = controls({
     f: { type: 'range', label: 'Photoelectrons per second', min: 0.005, max: 2, log: true, value: 0.05, unit: 'e⁻/s' },
     sigma: { type: 'range', label: 'Read noise (per read)', min: 0, max: 10, step: 0.05, value: 0.25, unit: 'e⁻', hint: 'Below about 0.5 e⁻ every single electron shows as a step in the reads.' },
@@ -153,7 +153,7 @@ export default function mount(root, meta) {
   restartPh();
 
   // ── IPC ──
-  const sec2 = h('section.block', {}, h('h2', {}, 'Inter-pixel capacitance'));
+  const sec2 = h('section.block', {}, h('h2', {}, t('Inter-pixel capacitance')));
   const ictl = controls({ alpha: { type: 'range', label: 'Coupling α to each neighbour', min: 0, max: 0.03, step: 0.0005, value: 0.015, fmt: (v) => (v * 100).toFixed(2) + ' %' } }, () => updI());
   const iro = h('div');
   const ipcView = stage({ aspect: 2, label: 'A single hot pixel (left) as recorded with IPC (right), log scale', draw: drawIPC, minH: 180 });
@@ -178,7 +178,7 @@ export default function mount(root, meta) {
   }
 
   // ── CTI ──
-  const sec3 = h('section.block', {}, h('h2', {}, 'Charge-transfer inefficiency in a radiation-damaged CCD'));
+  const sec3 = h('section.block', {}, h('h2', {}, t('Charge-transfer inefficiency in a radiation-damaged CCD')));
   const cctl = controls({
     eps: { type: 'range', label: 'Charge lost per transfer (CTI)', min: 1e-6, max: 1e-3, log: true, value: 3e-5, fmt: (v) => v.toExponential(1) },
     tau: { type: 'range', label: 'Trap release time', min: 0.5, max: 20, log: true, value: 3, unit: 'pixels' },
@@ -212,7 +212,7 @@ export default function mount(root, meta) {
   }
 
   // ── persistence ──
-  const sec4 = h('section.block', {}, h('h2', {}, 'Persistence'));
+  const sec4 = h('section.block', {}, h('h2', {}, t('Persistence')));
   const pplot = stage({ aspect: 2.6, label: '', draw: (ctx, w, hh) => {
     const ts = logRange(10, 1e4, 80);
     plot(ctx, w, hh, { title: 'Charge released after a bright exposure (power-law decay, illustrative)', x: { min: 10, max: 1e4, log: true, label: 'time after the bright exposure (s)' }, y: { min: 1e-3, max: 10, log: true, label: 'persistence (e⁻/s)' },

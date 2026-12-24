@@ -64,7 +64,7 @@ export default function mount(root, meta) {
     const gap = 10, side = Math.min((w - 5 * gap) / 4, hh - 50), y = 44;
     [[B.single, B.m], [B.long, B.m], [B.avg, B.m], [B.sr, B.M]].forEach(([img, m], k) => show(ctx, img, m, m, gap + k * (side + gap), y, side));
     ctx.fillStyle = '#9aa1b5'; ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'left';
-    ['1 short frame', '1 long, shaken', `average of ${ctl.state.N}`, `super-resolution of ${ctl.state.N}`].forEach((t, k) => ctx.fillText(t, gap + k * (side + gap), 38));
+    [t('1 short frame'), t('1 long, shaken'), t('average of {n}', { n: ctl.state.N }), t('super-resolution of {n}', { n: ctl.state.N })].forEach((s, k) => ctx.fillText(s, gap + k * (side + gap), 38));
   }
   function drawPortrait(ctx, w, hh) {
     ctx.fillStyle = '#05060a'; ctx.fillRect(0, 0, w, hh);
@@ -78,7 +78,7 @@ export default function mount(root, meta) {
   update();
 
   root.append(rule(String.raw`\[\mathrm{SNR}_N = \sqrt{N}\;\mathrm{SNR}_1\]
-<p>Averaging \(N\) aligned frames improves the signal-to-noise ratio by \(\sqrt N\) as long as photon noise dominates: 16 frames are 4 times cleaner, as good as one exposure 16 times longer but free of its shake. Each frame adds its own read noise, so in very dim light a burst falls a little behind a single long exposure: with 20 photons per white pixel and 2 e⁻ of read noise, 8 frames reach 87 % of its signal-to-noise ratio.</p>`,
+<p>Averaging \(N\) aligned frames improves the signal-to-noise ratio by \(\sqrt N\) as long as photon noise dominates: 16 frames are 4 times cleaner, as good as one exposure 16 times longer but free of its shake. Each frame adds its own read noise, so in very dim light a burst falls a little behind a single long exposure: with 20 photons per white pixel and 2 e⁻ of read noise, 8 frames reach 92 % of its signal-to-noise ratio.</p>`,
     String.raw`It assumes perfect alignment and a still scene; real merges reject moving parts, which costs some of the gain there, and alignment errors blur fine detail. Super-resolution also needs the shifts to be spread over the pixel and the lens to resolve detail finer than a pixel.`));
 
   root.append(theory('How the images are made', String.raw`

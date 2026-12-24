@@ -3,16 +3,16 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot, range } from '../lib/plot.js';
 import { cameraFeed } from '../lib/camera.js';
 import { sampleSensor, bayerDemosaic } from '../lib/camsample.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
 
 const NPX = 150; // sensor pixels across
 
 // Achromatic test scenes in pixel units (x, y ∈ [0, NPX)), scale k multiplies spatial frequency.
 const SCENES = {
-  zone: { name: 'Zone plate (chirp)', f: (x, y, k) => { const r2 = (x - NPX / 2) ** 2 + (y - NPX / 2) ** 2; return 0.5 + 0.5 * Math.cos((Math.PI * k * r2) / (NPX * 0.9)); } },
-  fabric: { name: 'Woven fabric', f: (x, y, k) => { const a = 0.5 + 0.5 * Math.cos(2 * Math.PI * k * 0.42 * (x * 0.97 + y * 0.24)), b = 0.5 + 0.5 * Math.cos(2 * Math.PI * k * 0.44 * (y * 0.97 - x * 0.24)); return ((Math.floor(x * k * 0.1) + Math.floor(y * k * 0.1)) & 1 ? a : b) * 0.85 + 0.08; } },
-  stripes: { name: 'Fine stripes, 7° tilt', f: (x, y, k) => 0.5 + 0.5 * Math.sign(Math.cos(2 * Math.PI * k * 0.45 * (x * Math.cos(0.12) + y * Math.sin(0.12)))) },
-  bricks: { name: 'Distant brick façade', f: (x, y, k) => { const s = 3.2 / k, row = Math.floor(y / s), off = row & 1 ? s : 0; const mortar = (y % s) < 0.22 * s || ((x + off) % (2 * s)) < 0.22 * s; return mortar ? 0.85 : 0.25; } },
+  zone: { name: N_('Zone plate (chirp)'), f: (x, y, k) => { const r2 = (x - NPX / 2) ** 2 + (y - NPX / 2) ** 2; return 0.5 + 0.5 * Math.cos((Math.PI * k * r2) / (NPX * 0.9)); } },
+  fabric: { name: N_('Woven fabric'), f: (x, y, k) => { const a = 0.5 + 0.5 * Math.cos(2 * Math.PI * k * 0.42 * (x * 0.97 + y * 0.24)), b = 0.5 + 0.5 * Math.cos(2 * Math.PI * k * 0.44 * (y * 0.97 - x * 0.24)); return ((Math.floor(x * k * 0.1) + Math.floor(y * k * 0.1)) & 1 ? a : b) * 0.85 + 0.08; } },
+  stripes: { name: N_('Fine stripes, 7° tilt'), f: (x, y, k) => 0.5 + 0.5 * Math.sign(Math.cos(2 * Math.PI * k * 0.45 * (x * Math.cos(0.12) + y * Math.sin(0.12)))) },
+  bricks: { name: N_('Distant brick façade'), f: (x, y, k) => { const s = 3.2 / k, row = Math.floor(y / s), off = row & 1 ? s : 0; const mortar = (y % s) < 0.22 * s || ((x + off) % (2 * s)) < 0.22 * s; return mortar ? 0.85 : 0.25; } },
 };
 
 export default function mount(root, meta) {
@@ -203,7 +203,7 @@ export default function mount(root, meta) {
 <ul>
 <li><strong>Pixel-shift</strong> captures four exposures offset by one pixel, so every site sees R, G and B: full-colour sampling without interpolation.</li>
 <li><strong>Foveon</strong> stacks three photodiodes vertically, using silicon's wavelength-dependent absorption depth.</li>
-<li><strong>X-Trans</strong> uses a 6×6 aperiodic pattern that pushes colour aliasing to less objectionable frequencies.</li>
+<li><strong>X-Trans</strong> uses a less regular 6×6 pattern that pushes colour aliasing to less objectionable frequencies.</li>
 <li><strong>Astronomy</strong> uses monochrome sensors with filter wheels, and <em>dithering</em> with drizzle to beat undersampling.</li>
 </ul>
 <h3>Video</h3>

@@ -9,16 +9,16 @@ import { earthobsScene } from '../lib/earthobs3d.js';
 import { t, N_ } from '../lib/i18n.js';
 
 const PRESETS = {
-  cubesat: { name: 'CubeSat camera (9 cm aperture)', H: 500, D: 0.09, f: 0.58, p: 5.5, N: 1 },
-  mapping: { name: 'Mapping satellite (15 cm, wide swath)', H: 786, D: 0.15, f: 0.6, p: 7.5, N: 1 },
-  vhr: { name: 'Very-high-resolution satellite (1.1 m mirror)', H: 617, D: 1.1, f: 13.3, p: 8, N: 32 },
+  cubesat: { name: N_('CubeSat camera (9 cm aperture)'), H: 500, D: 0.09, f: 0.58, p: 5.5, N: 1 },
+  mapping: { name: N_('Mapping satellite (15 cm, wide swath)'), H: 786, D: 0.15, f: 0.6, p: 7.5, N: 1 },
+  vhr: { name: N_('Very-high-resolution satellite (1.1 m mirror)'), H: 617, D: 1.1, f: 13.3, p: 8, N: 32 },
 };
 const LAM = 550e-9;
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['space', 'photo'] }));
   root.append(idea(String.raw`<p>An Earth-observation satellite is a telescope looking down from a few hundred kilometres while racing along at 7 km per second. Each pixel of its camera covers a patch of ground, the <strong>ground sample distance</strong>: 10 m for a mapping satellite, 30 cm for the sharpest commercial ones.</p>
-<p>Three limits fight each other. The mirror must be large enough that diffraction does not blur away detail finer than a pixel. The pixels must be small enough on the ground to record it. And because the ground rushes past, each pixel sees its patch for only a fraction of a millisecond, so the camera adds up the same line many times as it passes (time-delay integration) to collect enough light.</p>`, [
+<p>Three limits fight each other. The mirror must be large enough that diffraction does not blur away detail finer than a pixel. The pixels must be small enough on the ground to record it. And because the ground rushes past, each pixel sees its patch for only about a millisecond or less, so the camera adds up the same line many times as it passes (time-delay integration) to collect enough light.</p>`, [
     'Compare the three <strong>presets</strong>: which can count the cars, which can see the road markings?',
     'With the very-high-resolution preset, set <strong>TDI stages</strong> to 1: the picture drowns in noise.',
     'Make the <strong>focal length</strong> longer without enlarging the mirror: the pixels get smaller on the ground, but diffraction blur keeps the picture soft.',
@@ -124,9 +124,9 @@ export default function mount(root, meta) {
 <h3>Orbit and scan</h3>
 <p>A circular orbit at height \(H\) has speed \(v = \sqrt{GM/(R_\oplus + H)}\), and the point below the satellite moves at \(v_g = v R_\oplus/(R_\oplus + H)\), about 7 km/s in low orbit (Earth's rotation, up to 0.46 km/s, is neglected). A push-broom camera images one line across track and lets the motion sweep it along: the line rate is \(v_g/\text{GSD}\), and each line integrates for \(t = \text{GSD}/v_g\). The 3-D view draws this at true scale: the swath is the line of pixels projected to the ground, \(N_\text{pix}\,\text{GSD}\) wide (4.5 km for the very-high-resolution satellite, 118 km for the mapping one), and the strip behind it grows by \(v_g\) every second, about 400 km a minute. Seen from 600–800 km the swath spans only 0.4° to 9°, which is why a very sharp satellite sees a given place rarely unless it can point sideways.</p>
 <h3>Time-delay integration</h3>
-<p>A TDI sensor shifts its charge from row to row in step with the image's motion, so \(N\) rows expose the same ground line one after another and the signal grows \(N\) times. Shot noise grows as \(\sqrt N\) and read noise is added once per stage here (2 e⁻), so the SNR improves almost as \(\sqrt N\).</p>
+<p>A TDI sensor shifts its charge from row to row in step with the image's motion, so \(N\) rows expose the same ground line one after another and the signal grows \(N\) times. Shot noise grows as \(\sqrt N\) and read noise is added once per stage here (2 e⁻), so the SNR improves as \(\sqrt N\).</p>
 <h3>Signal</h3>
-<p>Sunlight in a 100 nm band around 550 nm (1.5 W m⁻² nm⁻¹ at the top of the atmosphere) falls on Lambertian ground of reflectance \(\rho\) at elevation \(e\); the radiance at the satellite is \(\rho E\sin e\,T/\pi\) with a two-way atmospheric transmission \(T = 0.75\). The pixel collects it through the aperture area \(\pi D^2/4\) and its solid angle \((\text{GSD}/H)^2\), with throughput × quantum efficiency 0.4.</p>
+<p>Sunlight in a 100 nm band around 550 nm (1.86 W m⁻² nm⁻¹ at the top of the atmosphere) falls on Lambertian ground of reflectance \(\rho\) at elevation \(e\); the radiance at the satellite is \(\rho E\sin e\,T/\pi\) with a two-way atmospheric transmission \(T = 0.75\). The pixel collects it through the aperture area \(\pi D^2/4\) and its solid angle \((\text{GSD}/H)^2\), with throughput × quantum efficiency 0.4.</p>
 </div><div>
 <h3>Image quality</h3>
 <p>The optics are a diffraction-limited circular aperture with cut-off \(\nu_c = D/(\lambda f)\) on the detector and MTF \(\tfrac{2}{\pi}[\arccos s - s\sqrt{1-s^2}]\), \(s = \nu/\nu_c\). The pixel aperture and the motion during one line are each a box one pixel wide, with MTF \(|\mathrm{sinc}(\nu p)|\); at Nyquist each is 0.64. \(Q = \lambda f/(Dp)\) compares the two: at \(Q = 2\) the detector samples the optics fully, while real systems choose \(Q \approx 1\) for better signal and contrast at Nyquist.</p>

@@ -76,7 +76,7 @@ export default function mount(root, meta) {
     const ref = R.find((r) => r.k === st.ref);
     M = { R, ref, st: { ...st } };
     tableWrap.replaceChildren(h('table.eqtab', {},
-      h('thead', {}, h('tr', {}, ...['Format', 'Crop', 'Equivalent f', 'Equivalent N', 'Equivalent ISO', 'h-FOV', 'DoF at subject', 'Pixel pitch', 'Diffraction-limited from', 'Light vs ref.'].map((t) => h('th', {}, t)))),
+      h('thead', {}, h('tr', {}, ...[N_('Format'), N_('Crop'), N_('Equivalent f'), N_('Equivalent N'), N_('Equivalent ISO'), N_('h-FOV'), N_('DoF at subject'), N_('Pixel pitch'), N_('Diffraction-limited from'), N_('Light vs ref.')].map((s) => h('th', {}, t(s))))),
       h('tbody', {}, ...R.map((r) => h('tr', { class: r.k === st.ref ? 'sel' : '' },
         h('td', {}, h('i', { style: { background: COLORS[r.i] } }), r.S.name),
         h('td', {}, r.kk.toFixed(2) + '×'),

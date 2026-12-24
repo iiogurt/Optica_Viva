@@ -6,7 +6,7 @@ import { PROJ, tissotCircles, tissotColour } from '../lib/projection.js';
 import { parallel, rowBands } from '../lib/compute.js';
 import { view3d } from '../lib/gl3d.js';
 import { projectionScene } from '../lib/projection3d.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'video', 'space'] }));
@@ -63,7 +63,7 @@ export default function mount(root, meta) {
     const P = PROJ[st.proj];
     const circ = P.cyl ? null : P.R(Math.min(P.max, Math.PI / 2), st.f);
     ro.replaceChildren(readouts([
-      ...['rectilinear', 'stereographic', 'equidistant', 'equisolid', 'orthographic'].map((p) => [`Diagonal FOV, ${p}`, isFinite(fovFor(p)) ? fovFor(p).toFixed(1) + '°' : 'circular image']),
+      ...[N_('rectilinear'), N_('stereographic'), N_('equidistant'), N_('equisolid'), N_('orthographic')].map((p) => [t('Diagonal FOV, {p}', { p: t(p) }), isFinite(fovFor(p)) ? fovFor(p).toFixed(1) + '°' : t('circular image')]),
       ['180° image circle diameter', st.proj === 'rectilinear' ? t('∞ (cannot reach 90°)') : circ && isFinite(circ) ? (2 * circ).toFixed(1) + ' mm' : '—'],
       ['Sensor half-diagonal', hd.toFixed(2) + ' mm'],
     ]));

@@ -1,5 +1,6 @@
 // Spectroscopy: dispersion by prisms and gratings, resolving power, blaze efficiency, order
 // overlap, and synthetic spectra of the Sun and of laboratory lamps. Wavelengths in nm (air).
+import { N_ } from './i18n.js';
 import { index } from './glass.js';
 
 // ── Gratings ───────────────────────────────────────────────────────────────────────────────
@@ -39,15 +40,15 @@ export const profile = (dl, lam, R) => { const u = (Math.PI * dl * R) / lam; ret
 // Wavelengths are standard air values; depths, widths and intensities are illustrative.
 export const SOURCES = {
   sun: {
-    name: 'Sun (Fraunhofer lines)', type: 'absorption', T: 5778,
+    name: N_('Sun (Fraunhofer lines)'), type: 'absorption', T: 5778,
     lines: [[393.366, 0.9, 1.2, 'Ca II K'], [396.847, 0.9, 1.0, 'Ca II H'], [410.174, 0.5, 0.25, 'Hδ'], [422.673, 0.6, 0.12, 'Ca I g'], [430.8, 0.35, 0.8, 'G band'], [434.047, 0.5, 0.25, 'Hγ'],
       [438.355, 0.5, 0.1, 'Fe I'], [486.134, 0.6, 0.3, 'Hβ F'], [516.733, 0.5, 0.1, 'Mg b4'], [517.268, 0.55, 0.1, 'Mg b2'], [518.362, 0.6, 0.12, 'Mg b1'], [527.039, 0.4, 0.08, 'Fe E'],
       [588.995, 0.75, 0.06, 'Na D2'], [589.592, 0.7, 0.06, 'Na D1'], [656.281, 0.75, 0.15, 'Hα C'], [686.7, 0.5, 0.8, 'O₂ B (telluric)'], [759.4, 0.7, 1.4, 'O₂ A (telluric)']],
   },
-  hg: { name: 'Mercury lamp', type: 'emission', lines: [[404.656, 0.5], [407.783, 0.1], [435.833, 1], [546.074, 1], [576.96, 0.6], [579.066, 0.6]] },
-  ne: { name: 'Neon lamp', type: 'emission', lines: [[585.249, 1], [588.19, 0.5], [594.483, 0.6], [607.434, 0.6], [609.616, 0.7], [614.306, 0.9], [616.359, 0.6], [621.728, 0.5], [626.65, 0.6], [633.443, 0.7], [638.299, 0.8], [640.225, 1], [650.653, 0.8], [659.895, 0.6], [667.828, 0.6], [671.704, 0.5], [692.947, 0.6], [703.241, 0.8], [717.394, 0.3], [724.517, 0.4]] },
-  h: { name: 'Hydrogen discharge (Balmer)', type: 'emission', lines: [[656.281, 1], [486.134, 0.4], [434.047, 0.2], [410.174, 0.1], [397.007, 0.06]] },
-  na: { name: 'Sodium lamp', type: 'emission', lines: [[588.995, 1], [589.592, 0.5], [568.82, 0.05], [615.42, 0.04], [818.33, 0.1]] },
+  hg: { name: N_('Mercury lamp'), type: 'emission', lines: [[404.656, 0.5], [407.783, 0.1], [435.833, 1], [546.074, 1], [576.96, 0.6], [579.066, 0.6]] },
+  ne: { name: N_('Neon lamp'), type: 'emission', lines: [[585.249, 1], [588.19, 0.5], [594.483, 0.6], [607.434, 0.6], [609.616, 0.7], [614.306, 0.9], [616.359, 0.6], [621.728, 0.5], [626.65, 0.6], [633.443, 0.7], [638.299, 0.8], [640.225, 1], [650.653, 0.8], [659.895, 0.6], [667.828, 0.6], [671.704, 0.5], [692.947, 0.6], [703.241, 0.8], [717.394, 0.3], [724.517, 0.4]] },
+  h: { name: N_('Hydrogen discharge (Balmer)'), type: 'emission', lines: [[656.281, 1], [486.134, 0.4], [434.047, 0.2], [410.174, 0.1], [397.007, 0.06]] },
+  na: { name: N_('Sodium lamp'), type: 'emission', lines: [[588.995, 1], [589.592, 0.5], [568.82, 0.05], [615.42, 0.04], [818.33, 0.1]] },
 };
 
 // Intrinsic spectrum on a wavelength grid: emission lines are narrow Gaussians (FWHM 0.002 nm,

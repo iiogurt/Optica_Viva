@@ -39,7 +39,7 @@ export default function mount(root, meta) {
   const resChart = stage({ aspect: 2.3, label: '', draw: drawRes, cls: 'plain', minH: 260 });
   const thermal = stage({ aspect: 1.6, label: '', draw: drawThermal, cls: 'plain' });
   const area = stage({ aspect: 1.6, label: '', draw: drawArea, cls: 'plain' });
-  root.append(h('section.block', {}, h('h2', {}, 'Resolution, sampling and sensitivity'),
+  root.append(h('section.block', {}, h('h2', {}, t('Resolution, sampling and sensitivity')),
     h('div.card', { style: { padding: '6px' } }, resChart.el),
     h('div.grid-2', { style: { marginTop: '16px' } }, h('div.card', { style: { padding: '6px' } }, thermal.el), h('div.card', { style: { padding: '6px' } }, area.el))));
 
@@ -86,7 +86,7 @@ export default function mount(root, meta) {
   }
 
   // ── Lyot coronagraph ──
-  const sec = h('section.block', {}, h('h2', {}, 'Imaging an exoplanet: the Lyot coronagraph'));
+  const sec = h('section.block', {}, h('h2', {}, t('Imaging an exoplanet: the Lyot coronagraph')));
   const ctl = controls({
     pupil: { type: 'seg', label: 'Pupil', value: 'clear', options: [['clear', 'Clear circle'], ['obs', 'Obstructed + spiders']] },
     mask: { type: 'range', label: 'Occulting mask radius', min: 0, max: 8, step: 0.1, value: 4, unit: 'λ/D' },
@@ -205,7 +205,7 @@ export default function mount(root, meta) {
 <p>The occulting mask \(M\) blocks the core of the star's PSF. The light it misses has lost its low frequencies, so in the re-imaged pupil (Lyot plane) it concentrates in bright rings at the pupil edges. An undersized Lyot stop \(L\) blocks those rings. An off-axis planet's light misses the mask and passes through mostly intact. The <em>inner working angle</em> is roughly the mask radius.</p>
 <h3>The speckle floor</h3>
 <p>The 3-D view draws the instrument as a 4f relay: each lens one focal length from the planes on either side, so the focal plane holds the Fourier transform of the pupil and the Lyot plane an image of the pupil. Each plane carries the field computed for the 2-D figures. The starlight's rays end at the mask, and what the mask diffracts shows up as the bright ring at the pupil's edge in the Lyot plane, where the stop takes it out. The rays are schematic; the fields on the planes are computed.</p>
-<p>Wavefront errors scatter starlight into speckles that look exactly like planets. A sinusoidal surface ripple of height \(h\) creates a pair of speckles with contrast \((\pi h/\lambda)^2\). Reaching \(10^{-10}\) in the visible requires wavefront stability at the <strong>picometre</strong> level. That is why the Roman Coronagraph and the planned Habitable Worlds Observatory pair coronagraphs with deformable mirrors running "dark hole" control loops. Raise the wavefront-error slider to watch the planet disappear into the speckles.</p>
+<p>Wavefront errors scatter starlight into speckles that look exactly like planets. A sinusoidal ripple of height \(h\) on the wavefront creates a pair of speckles with contrast \((\pi h/\lambda)^2\). Reaching \(10^{-10}\) in the visible requires wavefront stability at the <strong>picometre</strong> level. That is why the Roman Coronagraph and the planned Habitable Worlds Observatory pair coronagraphs with deformable mirrors running "dark hole" control loops. Raise the wavefront-error slider to watch the planet disappear into the speckles.</p>
 </div></div>`));
   root.append(references([
     'B. Lyot, "The study of the solar corona and prominences without eclipses", MNRAS 99, 580 (1939).',

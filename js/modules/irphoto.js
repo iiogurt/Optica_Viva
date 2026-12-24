@@ -118,7 +118,7 @@ export default function mount(root, meta) {
   update();
 
   root.append(rule(String.raw`\[\frac{\text{leaf}}{\text{sky}}\Big|_{\lambda > 720} \gg \frac{\text{leaf}}{\text{sky}}\Big|_\text{visible}\]
-<p>A leaf reflects about 5 % of red light but about 50 % of near-infrared light, ten times more; the blue sky's light falls as \(\lambda^{-4}\), so at 850 nm it is five times weaker than at 550 nm. In infrared, foliage therefore outshines the sky by a large factor, the reverse of a normal photograph. A lens corrected for visible light focuses 850 nm a little further back (about 0.15 mm for a 50 mm achromat), which matters at wide apertures: hence the red infrared mark on old lenses.</p>`,
+<p>A leaf reflects about 5 % of red light but about 50 % of near-infrared light, ten times more; the blue sky's light falls as \(\lambda^{-4}\), so at 850 nm it is nearly six times weaker than at 550 nm. In infrared, foliage therefore outshines the sky by a large factor, the reverse of a normal photograph. A lens corrected for visible light focuses 850 nm a little further back (about 0.15 mm for a 50 mm achromat), which matters at wide apertures: hence the red infrared mark on old lenses.</p>`,
     String.raw`The spectra here are representative smooth curves, not measurements: real leaves, skies, sensors and colour filters vary, and the infrared colours a converted camera gives depend strongly on its colour filters and on processing. The focus shift is for a thin achromat; real lenses differ, and apochromats and many modern lenses behave better or worse.`));
   root.append(theory('Seeing beyond the visible', String.raw`
 <div class="theory-cols"><div>

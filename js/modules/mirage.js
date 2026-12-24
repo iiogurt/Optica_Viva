@@ -29,7 +29,7 @@ const OBJECTS = {
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'video', 'space'] }));
   root.append(idea(String.raw`<p>Light travels a little faster in warm air than in cold air, so it bends: always towards the colder air. Over a road baking in the sun the air just above the surface is very hot, the light from the sky curves back up before it reaches the road, and you see the sky down there, like a puddle of water. That is a mirage, not a trick of the eye: a camera records it too.</p>
-<p>Over cold water it goes the other way: light curves down, following the surface, and ships beyond the horizon rise into view, stretched or stacked into towers.</p>`, [
+<p>Over cold water it goes the other way: light bends down, following the surface, and ships beyond the horizon rise into view, stretched or stacked into towers.</p>`, [
     'On the <strong>Hot road</strong>, make the hot layer thinner and hotter: the "puddle" grows and the car appears twice, once upside down.',
     'Choose <strong>Standard air</strong>, then <strong>Cold sea</strong>: the ship\'s hull, hidden below the horizon, comes back into view.',
     'In the <strong>Fata Morgana</strong>, raise the warm layer: the ship is drawn out into stacked, upright and inverted copies.',
@@ -151,7 +151,7 @@ export default function mount(root, meta) {
 
   root.append(rule(String.raw`\[\left.\frac{dT}{dz}\right|_\text{crit} \approx +0.13\ \text{K/m}\]
 <p>Light bends towards denser, colder air, with a curvature \(\kappa = -dn/dz\); each kelvin changes the index of air by about \(-1\times10^{-6}\). In ordinary air, which cools with height, rays curve down gently, about a sixth as much as the Earth: the horizon is a little farther than it would be without air. When the air warms with height by about 0.13 K per metre (over cold water), light bends exactly as much as the Earth and can follow the surface: distant ships loom. Over a sunny road the air cools upwards by hundreds of kelvin per metre in the first centimetres, and light grazing the road at less than about 5 milliradians turns back up: the inferior mirage.</p>`,
-    String.raw`The air is horizontally uniform here, so no shimmer, no tilted layers and no change along the path. A camera sees what is shown only for a steady air; real mirages flicker as warm parcels rise. Water vapour and the colour of light change the index by a few per cent, which is left out.`));
+    String.raw`The air is horizontally uniform here, so no shimmer, no tilted layers and no change along the path. A camera sees what is shown only for a steady air; real mirages flicker as warm parcels rise. Water vapour and the colour of light change \(n - 1\) by a few per cent, which is left out.`));
   root.append(theory('Rays in stratified air', String.raw`
 <div class="theory-cols"><div>
 <h3>The index of air</h3>

@@ -2,6 +2,7 @@
 // Planckian and CIE daylight illuminants, correlated colour temperature and Duv, the CIE 13.3
 // colour rendering index, chromatic adaptation, CIELAB and CIEDE2000, CIECAM02 and CAM02-UCS, and
 // the CIE 2017 fidelity index with the ANSI/IES TM-30 gamut index and hue-bin measures.
+import { N_ } from './i18n.js';
 import { CMF, DBASIS, TCS, NWL, WL0, DWL } from './colordata.js';
 import { CMF10, CES } from './cesdata.js';
 
@@ -135,10 +136,10 @@ const comb = (...parts) => LAMBDA.map((_, i) => parts.reduce((a, [w, g]) => a + 
 // Camera models (relative sensitivities including an IR-cut filter). 'luther' is a linear
 // combination of the CIE colour-matching functions and therefore colorimetric by construction.
 export const CAMERAS = {
-  cmos: { name: 'Typical CMOS Bayer sensor (model)', sens: [comb([1, gauss(600, 30)], [0.1, gauss(450, 20)]), comb([1, gauss(535, 38)], [0.06, gauss(620, 30)]), comb([1, gauss(462, 25)], [0.05, gauss(540, 30)])] },
-  narrow: { name: 'Narrow-band filters (saturated, metameric)', sens: [comb([1, gauss(612, 12)]), comb([1, gauss(540, 12)]), comb([1, gauss(452, 12)])] },
-  wide: { name: 'Broad, overlapping filters (low noise, desaturated)', sens: [comb([1, gauss(585, 60)]), comb([1, gauss(530, 55)]), comb([1, gauss(475, 50)])] },
-  luther: { name: 'Luther–Ives ideal (combination of x̄, ȳ, z̄)', sens: [CMF[0].slice(), CMF[1].slice(), CMF[2].slice()] },
+  cmos: { name: N_('Typical CMOS Bayer sensor (model)'), sens: [comb([1, gauss(600, 30)], [0.1, gauss(450, 20)]), comb([1, gauss(535, 38)], [0.06, gauss(620, 30)]), comb([1, gauss(462, 25)], [0.05, gauss(540, 30)])] },
+  narrow: { name: N_('Narrow-band filters (saturated, metameric)'), sens: [comb([1, gauss(612, 12)]), comb([1, gauss(540, 12)]), comb([1, gauss(452, 12)])] },
+  wide: { name: N_('Broad, overlapping filters (low noise, desaturated)'), sens: [comb([1, gauss(585, 60)]), comb([1, gauss(530, 55)]), comb([1, gauss(475, 50)])] },
+  luther: { name: N_('Luther–Ives ideal (combination of x̄, ȳ, z̄)'), sens: [CMF[0].slice(), CMF[1].slice(), CMF[2].slice()] },
 };
 
 // Additional smooth reflectances (sigmoid edges and bands) so that the matrix is fitted on more
@@ -146,16 +147,16 @@ export const CAMERAS = {
 const sig = (c, k) => LAMBDA.map((l) => 1 / (1 + Math.exp(-(l - c) / k)));
 const band = (c, s, base, peak) => gauss(c, s).map((g) => base + (peak - base) * g);
 export const EXTRA_PATCHES = [
-  { name: 'Orange', r: sig(575, 12).map((v) => 0.06 + 0.8 * v) },
-  { name: 'Red', r: sig(605, 10).map((v) => 0.05 + 0.75 * v) },
-  { name: 'Yellow', r: sig(515, 14).map((v) => 0.07 + 0.82 * v) },
-  { name: 'Purple', r: LAMBDA.map((l, i) => 0.06 + 0.4 * gauss(440, 30)[i] + 0.5 * sig(640, 15)[i]) },
-  { name: 'Cyan', r: band(490, 45, 0.06, 0.65) },
-  { name: 'Grass', r: band(550, 30, 0.05, 0.35) },
-  { name: 'Sky blue', r: LAMBDA.map((l, i) => 0.18 + 0.35 * (1 - sig(520, 25)[i])) },
-  { name: 'Magenta', r: LAMBDA.map((l, i) => 0.08 + 0.55 * gauss(430, 30)[i] + 0.7 * sig(610, 12)[i]) },
-  { name: 'Grey 50 %', r: LAMBDA.map(() => 0.5) },
-  { name: 'Grey 18 %', r: LAMBDA.map(() => 0.18) },
+  { name: N_('Orange'), r: sig(575, 12).map((v) => 0.06 + 0.8 * v) },
+  { name: N_('Red'), r: sig(605, 10).map((v) => 0.05 + 0.75 * v) },
+  { name: N_('Yellow'), r: sig(515, 14).map((v) => 0.07 + 0.82 * v) },
+  { name: N_('Purple'), r: LAMBDA.map((l, i) => 0.06 + 0.4 * gauss(440, 30)[i] + 0.5 * sig(640, 15)[i]) },
+  { name: N_('Cyan'), r: band(490, 45, 0.06, 0.65) },
+  { name: N_('Grass'), r: band(550, 30, 0.05, 0.35) },
+  { name: N_('Sky blue'), r: LAMBDA.map((l, i) => 0.18 + 0.35 * (1 - sig(520, 25)[i])) },
+  { name: N_('Magenta'), r: LAMBDA.map((l, i) => 0.08 + 0.55 * gauss(430, 30)[i] + 0.7 * sig(610, 12)[i]) },
+  { name: N_('Grey 50 %'), r: LAMBDA.map(() => 0.5) },
+  { name: N_('Grey 18 %'), r: LAMBDA.map(() => 0.18) },
 ];
 
 const inv3 = (m) => {

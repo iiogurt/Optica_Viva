@@ -15,7 +15,7 @@ const D65 = daylight(6504);
 const D = Math.PI / 180;
 
 export default function mount(root, meta) {
-  root.append(header({ ...meta, domains: ['photo', 'cinema'] }));
+  root.append(header({ ...meta, domains: ['photo', 'video'] }));
   root.append(idea(String.raw`<p>Some crystals, like quartz, let light through at two speeds, depending on how its vibration lines up with the crystal. A thin slice can be cut so that one of the two parts falls behind the other by exactly a quarter of a wave: a <em>quarter-wave plate</em>. It turns light vibrating in one plane into light whose vibration turns round and round (circular light). The camera's "circular polariser" is a polarising sheet followed by such a plate. It blocks glare like any polariser, but the light it lets through no longer confuses the camera's autofocus mirrors. A quarter wave can only be exact for one colour, though.</p>`, [
     'Switch from a <strong>zero-order</strong> to a <strong>multi-order</strong> plate: what happens to the colours on the sphere?',
     'Turn the filter in front of the beam splitter: which kind of filter keeps the reflected share steady?',

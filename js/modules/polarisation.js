@@ -30,7 +30,7 @@ export default function mount(root, meta) {
     depth: { type: 'range', label: 'Water depth', min: 0.1, max: 6, log: true, value: 1.5, unit: 'm' },
     cdom: { type: 'range', label: 'Dissolved organic matter a_g(440)', min: 0, max: 2, step: 0.05, value: 0.5, unit: 'm⁻¹', hint: '0 = pure water (blue); 0.2–1 typical lakes (green); > 1 bog water (brown)' },
     ripple: { type: 'range', label: 'Ripple slope (RMS)', min: 0, max: 0.15, step: 0.005, value: 0.03 },
-    pmax: { type: 'range', label: 'Peak sky polarisation', min: 0.3, max: 0.94, step: 0.01, value: 0.75, hint: 'Pure single Rayleigh scattering gives 0.94; multiple scattering and aerosols lower real skies to 0.6–0.8' },
+    pmax: { type: 'range', label: 'Peak sky polarisation', min: 0.3, max: 0.95, step: 0.01, value: 0.75, hint: 'Pure single Rayleigh scattering gives 0.95; multiple scattering and aerosols lower real skies to 0.6–0.8' },
   }, () => update());
   const ro = h('div');
   const calc = liveCalc();
@@ -231,7 +231,7 @@ export default function mount(root, meta) {
   }
 
   // ── polarisers in series ──
-  const sec = h('section.block', {}, h('h2', {}, 'Polarisers and wave plates in series'));
+  const sec = h('section.block', {}, h('h2', {}, t('Polarisers and wave plates in series')));
   const pctl = controls({
     src: { type: 'seg', label: 'Input light', value: 'unpol', options: [['unpol', 'Unpolarised'], ['lin', 'Linear 0°'], ['circ', 'Circular']] },
     a1: { type: 'range', label: 'Polariser 1 axis', min: 0, max: 180, step: 1, value: 0, unit: '°' },
@@ -325,16 +325,16 @@ export default function mount(root, meta) {
 
   // ── photoelasticity ──
   const MATS = {
-    pc: { name: 'Polycarbonate (PSM-1 type)', C: 82, P: 300 },
-    epoxy: { name: 'Cast epoxy', C: 55, P: 400 },
-    pmma: { name: 'PMMA (acrylic)', C: 4.5, P: 5000 },
-    bk7: { name: 'N-BK7 glass', C: 2.77, P: 15000 },
-    silica: { name: 'Fused silica', C: 3.5, P: 15000 },
+    pc: { name: N_('Polycarbonate (PSM-1 type)'), C: 82, P: 300 },
+    epoxy: { name: N_('Cast epoxy'), C: 55, P: 400 },
+    pmma: { name: N_('PMMA (acrylic)'), C: 4.5, P: 5000 },
+    bk7: { name: N_('N-BK7 glass'), C: 2.77, P: 15000 },
+    silica: { name: N_('Fused silica'), C: 3.5, P: 15000 },
   };
   const DISK_D = 0.05, DISK_T = 0.006;
-  const sec2 = h('section.block', {}, h('h2', {}, 'Stress birefringence: photoelasticity'));
+  const sec2 = h('section.block', {}, h('h2', {}, t('Stress birefringence: photoelasticity')));
   const ectl = controls({
-    mat: { type: 'select', label: 'Material', value: 'pc', options: Object.entries(MATS).map(([k, m]) => [k, `${m.name}, C = ${m.C} Br`]) },
+    mat: { type: 'select', label: 'Material', value: 'pc', options: Object.entries(MATS).map(([k, m]) => [k, `${t(m.name)}, C = ${m.C} Br`]) },
     P: { type: 'range', label: 'Diametral load P', min: 5, max: 50000, log: true, value: 300, unit: 'N' },
     scope: { type: 'seg', label: 'Polariscope', value: 'dark', options: [['dark', 'Circular, dark'], ['light', 'Circular, light'], ['plane', 'Plane, crossed']] },
     alpha: { type: 'range', label: 'Plane polariscope: polariser axis', min: 0, max: 90, step: 1, value: 0, unit: '°', when: (st) => st.scope === 'plane' },
@@ -446,9 +446,9 @@ export default function mount(root, meta) {
   }
 
   // ── birefringent optical low-pass filter ──
-  const sec3 = h('section.block', {}, h('h2', {}, 'Birefringence: the optical low-pass filter'));
+  const sec3 = h('section.block', {}, h('h2', {}, t('Birefringence: the optical low-pass filter')));
   const bctl = controls({
-    xtal: { type: 'select', label: 'Crystal', value: 'quartz', options: Object.entries(CRYSTALS).map(([k, c]) => [k, `${c.name} (nₒ ${c.no}, nₑ ${c.ne})`]) },
+    xtal: { type: 'select', label: 'Crystal', value: 'quartz', options: Object.entries(CRYSTALS).map(([k, c]) => [k, `${t(c.name)} (nₒ ${c.no}, nₑ ${c.ne})`]) },
     th: { type: 'range', label: 'Optic axis to plate normal', min: 0, max: 90, step: 0.5, value: 45, unit: '°' },
     t: { type: 'range', label: 'Plate thickness', min: 0.05, max: 3, log: true, value: 0.75, unit: 'mm' },
     pitch: { type: 'range', label: 'Pixel pitch', min: 1, max: 10, step: 0.05, value: 4.4, unit: 'µm' },
@@ -564,7 +564,7 @@ export default function mount(root, meta) {
 <h3>The polarised blue sky</h3>
 <p>Air molecules are much smaller than the wavelength, so each one radiates like a dipole driven by the incident field. Light scattered through the angle \(\gamma\) from the sun has the phase function \(\tfrac34(1+\cos^2\gamma)\) and the degree of polarisation</p>
 \[P(\gamma) = P_\text{max}\,\frac{\sin^2\gamma}{1+\cos^2\gamma},\]
-<p>with the E-vector perpendicular to the plane containing the sun and the line of sight. The polarisation peaks on the great circle 90° from the sun, which is where a polariser darkens the sky most. Pure single scattering by air (depolarisation factor 0.028) gives \(P_\text{max} = 0.94\). Multiple scattering, aerosols and light reflected from the ground lower it to 0.6–0.8 on clear days and produce the Arago, Babinet and Brewster neutral points, which this single-scattering model does not show.</p>
+<p>with the E-vector perpendicular to the plane containing the sun and the line of sight. The polarisation peaks on the great circle 90° from the sun, which is where a polariser darkens the sky most. Pure single scattering by air (depolarisation factor 0.028) gives \(P_\text{max} = 0.95\). Multiple scattering, aerosols and light reflected from the ground lower it to 0.6–0.8 on clear days and produce the Arago, Babinet and Brewster neutral points, which this single-scattering model does not show.</p>
 <p>The sky radiance uses the single-scattering solution for a homogeneous slab of Rayleigh optical depth \(\tau(\lambda)\) seen from the ground (Chandrasekhar 1950):</p>
 \[L(\mu_v) = \frac{F_0}{4\pi}\tfrac34(1+\cos^2\gamma)\,\frac{\mu_s}{\mu_s-\mu_v}\left(e^{-\tau/\mu_s}-e^{-\tau/\mu_v}\right),\]
 \[\tau(\lambda) = 0.008569\,\lambda^{-4}\left(1+0.0113\lambda^{-2}+0.00013\lambda^{-4}\right)\ (\lambda\text{ in µm}),\]

@@ -99,7 +99,7 @@ export default function mount(root, meta) {
   }
 
   // ── focus breathing ──
-  const sec2 = h('section.block', {}, h('h2', {}, 'Focus breathing'));
+  const sec2 = h('section.block', {}, h('h2', {}, t('Focus breathing')));
   const bctl = controls({ umin: { type: 'range', label: 'Focus distance', min: 0.35, max: 20, log: true, value: 0.6, unit: 'm' } }, () => updB());
   const bro = h('div');
   const frames = stage({ aspect: 1.5, label: 'Frame at infinity focus (white) and at the chosen focus distance, Super 35 gate', draw: drawFrames, minH: 220 });
@@ -134,7 +134,7 @@ export default function mount(root, meta) {
   }
 
   // ── T-stops ──
-  const sec3 = h('section.block', {}, h('h2', {}, 'T-stops: counting the light that gets through'));
+  const sec3 = h('section.block', {}, h('h2', {}, t('T-stops: counting the light that gets through')));
   const tctl = controls({
     N: { type: 'range', label: 'Geometric f-number', min: 1.2, max: 8, log: true, value: 2, fmt: (v) => 'f/' + v.toPrecision(2) },
     k: { type: 'range', label: 'Air–glass surfaces', min: 2, max: 40, step: 2, value: 20 },
@@ -173,7 +173,7 @@ export default function mount(root, meta) {
 <p>Bright sources produce the famous horizontal streak: light reflected twice between cylindrical surfaces stays focused vertically but spreads across the frame horizontally. Its colour is the spectrum \(R(\lambda)^2\) of the twice-reflected light, computed here from the thin-film reflectance of the chosen coating. Broadband multicoatings leave mostly violet and blue, hence the iconic blue streak; uncoated glass gives a brighter, near-white one.</p>
 </div><div>
 <h3>Focus breathing</h3>
-<p>Focusing changes the angle of view. A lens moved bodily away from the sensor images with \(v = f(1+m)\), so the angle of view narrows by \(1/(1+m)\): −10 % for a 50 mm lens focused at 0.45 m. Internal-focus designs move a group instead. The paraxial model here, a positive front group and a negative rear group moving with the sensor fixed, breathes less. Cinema lenses are designed so that a focus pull does not visibly zoom.</p>
+<p>Focusing changes the angle of view. A lens moved bodily away from the sensor images with \(v = f(1+m)\), so the angle of view narrows by \(1/(1+m)\): −11 % for a 50 mm lens focused at 0.45 m. Internal-focus designs move a group instead. The paraxial model here, a positive front group and a negative rear group moving with the sensor fixed, breathes less. Cinema lenses are designed so that a focus pull does not visibly zoom.</p>
 <h3>T-stops</h3>
 <p>The f-number is geometry. The exposure depends on the transmitted fraction \(\tau\), so cinema lenses are marked in T-stops, \(T = N/\sqrt{\tau}\). Each air–glass surface reflects \(R\) (5 % uncoated at n = 1.6, under 0.5 % with a broadband multicoating), so \(\tau = (1-R)^k\tau_\text{int}\). A 20-surface zoom without coatings would lose 1.6 stops; with modern coatings it loses about 0.1. Matching T-stops, not f-stops, keeps exposure constant when lenses are changed between shots.</p>
 </div></div>`));

@@ -4,10 +4,13 @@ import { header, lab, idea, rule, theory, references, liveCalc, missionStep } fr
 import { plot, logRange } from '../lib/plot.js';
 import { MODULES } from '../app.js';
 import { PLANETS, plan } from '../lib/exoimaging.js';
-import { t } from '../lib/i18n.js';
+import { t, N_, localNum } from '../lib/i18n.js';
+import { x as expl } from '../lib/explain.js';
 
 const titleOf = (id) => MODULES.find((m) => m.id === id)?.title || id;
-const hours = (s) => (s < 3600 ? (s / 60).toFixed(0) + ' min' : s < 86400 * 3 ? (s / 3600).toPrecision(2) + ' h' : (s / 86400).toPrecision(2) + ' days');
+// planet names of js/lib/exoimaging.js, translated by the toolkit
+N_('Earth twin'); N_('Jupiter twin'); N_('Super-Earth in the habitable zone');
+const hours = (s) => (s < 3600 ? (s / 60).toFixed(0) + ' min' : s < 86400 * 3 ? localNum((s / 3600).toPrecision(2) + ' h') : expl('{n} days', { n: (s / 86400).toPrecision(2) }));
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['space'] }));
@@ -29,10 +32,10 @@ export default function mount(root, meta) {
   }, () => update());
   const calc = liveCalc('Your observation');
   const steps = [
-    missionStep(1, 'Planet contrast', 'telescope', titleOf('telescope')),
-    missionStep(2, 'Separation', 'starshade', titleOf('starshade')),
-    missionStep(3, 'Time to detect', 'stacking', titleOf('stacking')),
-    missionStep(4, 'Time for a spectrum', 'spectro', titleOf('spectro')),
+    missionStep(1, expl('Planet contrast'), 'telescope', titleOf('telescope')),
+    missionStep(2, expl('Separation'), 'starshade', titleOf('starshade')),
+    missionStep(3, expl('Time to detect'), 'stacking', titleOf('stacking')),
+    missionStep(4, expl('Time for a spectrum'), 'spectro', titleOf('spectro')),
   ];
   const sky = stage({ aspect: 2.2, label: 'Around the star: rings every λ/D, shaded = inner working angle', draw: drawSky, minH: 220 });
   const curve = stage({ aspect: 2.2, label: '', draw: drawCurve, cls: 'plain', minH: 220 });
@@ -44,23 +47,26 @@ export default function mount(root, meta) {
     R = { st, ...plan({ planet: st.planet, d: st.d, D: st.D, lam: st.lam, iwa: st.iwa, floor: st.floor, nExo: st.nExo }) };
     const r = R;
     steps[0].set({
-      answer: `${fmt(r.C, 2)} <small>of the star</small>`,
-      why: `In reflected light at its widest elongation the planet (${r.P.name}) returns ${fmt(r.C, 2)} of the starlight. ${r.aboveFloor ? `That is ${(r.C / st.floor).toPrecision(2)} times the leftover starlight around it.` : 'That is below the leftover starlight around it: the coronagraph must do better.'}`,
+      answer: expl('{c} <small>of the star</small>', { c: fmt(r.C, 2) }),
+      why: expl('In reflected light at its widest elongation the planet ({name}) returns {c} of the starlight.', { name: t(r.P.name), c: fmt(r.C, 2) })
+        + ' ' + (r.aboveFloor ? expl('That is {x} times the leftover starlight around it.', { x: (r.C / st.floor).toPrecision(2) }) : expl('That is below the leftover starlight around it: the coronagraph must do better.')),
       tex: String.raw`C = A_g\,\Phi\left(\frac{R_p}{a}\right)^2 = ${texNum(r.C * 1e10, 3)}\times10^{-10}`,
     });
     steps[1].set({
-      answer: r.outside ? `${r.sep.toFixed(0)} mas <small>(${r.sepLD.toFixed(1)} λ/D)</small>` : `Too close <small>(${r.sepLD.toFixed(1)} λ/D)</small>`,
-      why: `A ${r.P.a} AU orbit at ${st.d} pc is ${r.sep.toFixed(0)} milliarcseconds from the star. The coronagraph blocks everything within ${st.iwa} λ/D = ${r.iwaMas.toFixed(0)} mas; ${r.outside ? 'the planet lies outside it.' : `a telescope of at least ${(st.D * r.iwaMas / r.sep).toFixed(1)} m, or a starshade, is needed.`}`,
+      answer: r.outside ? localNum(`${r.sep.toFixed(0)} mas <small>(${r.sepLD.toFixed(1)} λ/D)</small>`) : expl('Too close <small>({s} λ/D)</small>', { s: r.sepLD.toFixed(1) }),
+      why: expl('A {a} AU orbit at {d} pc is {sep} milliarcseconds from the star.', { a: r.P.a, d: st.d, sep: r.sep.toFixed(0) }) + ' ' + (r.outside
+        ? expl('The coronagraph blocks everything within {iwa} λ/D = {mas} mas; the planet lies outside it.', { iwa: st.iwa, mas: r.iwaMas.toFixed(0) })
+        : expl('The coronagraph blocks everything within {iwa} λ/D = {mas} mas; a telescope of at least {D} m, or a starshade, is needed.', { iwa: st.iwa, mas: r.iwaMas.toFixed(0), D: (st.D * r.iwaMas / r.sep).toFixed(1) })),
       tex: String.raw`\theta = \frac{a}{d} = ${texNum(r.sep, 3)}\ \text{mas},\quad \frac{\lambda}{D} = ${texNum(r.lD, 3)}\ \text{mas}`,
     });
     steps[2].set({
       answer: r.outside ? hours(r.t) : '—',
-      why: `The star delivers ${fmt(r.Fs, 3)} photons per second after a 5 % end-to-end throughput; the planet ${fmt(r.C * r.Fs, 2)}, against ${fmt(st.floor * r.Fs + r.Fz, 2)} from leftover starlight and zodiacal dust. A signal-to-noise ratio of 7 takes ${hours(r.t)}.`,
+      why: expl('The star delivers {fs} photons per second after a 5 % end-to-end throughput; the planet {fp}, against {fb} from leftover starlight and zodiacal dust. A signal-to-noise ratio of 7 takes {t}.', { fs: fmt(r.Fs, 3), fp: fmt(r.C * r.Fs, 2), fb: fmt(st.floor * r.Fs + r.Fz, 2), t: hours(r.t) }),
       tex: String.raw`t = \frac{\mathrm{SNR}^2 (F_p + F_b)}{F_p^2}`,
     });
     steps[3].set({
       answer: r.outside ? hours(r.tSpec) : '—',
-      why: `Splitting the light into a spectrum with resolving power 70, enough for oxygen and water bands, spreads the photons over 14 channels and takes ${hours(r.tSpec)} at the same signal-to-noise ratio.`,
+      why: expl('Splitting the light into a spectrum with resolving power 70, enough for oxygen and water bands, spreads the photons over 14 channels and takes {t} at the same signal-to-noise ratio.', { t: hours(r.tSpec) }),
       tex: String.raw`t_\text{spec} \approx 0.2R\cdot t\ (R = 70)`,
     });
     calc.say(r.outside

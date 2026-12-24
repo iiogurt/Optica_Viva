@@ -164,7 +164,7 @@ export default function mount(root, meta) {
   update();
 
   root.append(rule(String.raw`\[\Delta \approx f\,|m|\]
-<p>To focus at magnification \(m\) by moving the whole lens, it must move out from its infinity position by about its focal length times the magnification: for this 100 mm lens at 1 : 5 (\(m = 0.2\)), \(99.5 \times 0.2 = 19.9\) mm; the traced best focus needs 19.4 mm. The lens's balance of errors does not travel with it: its rms blur over the field grows from 7 µm at infinity to 45 µm at 1 : 5 and 82 µm at 1 : 2.5. Moving the rear doublet 2.9 mm towards the stop as well holds it at 10 µm at 1 : 5 and 16 µm at 1 : 2.5.</p>`,
+<p>To focus at magnification \(m\) by moving the whole lens, it must move out from its infinity position by about its focal length times the magnification: for this 100 mm lens at 1 : 5 (\(m = 0.2\)), \(99.5 \times 0.2 = 19.9\) mm; the traced best focus needs 19.4 mm. The lens's balance of errors does not travel with it: its rms blur over the field grows from 7 µm at infinity to 45 µm at 1 : 5 and 82 µm at 1 : 2.5. Moving the rear doublet towards the stop as well, by 2.9 mm at 1 : 5 and 6.6 mm at 1 : 2.5, holds it at 10 µm and 16 µm.</p>`,
     String.raw`\(\Delta = f|m|\) is exact for the image measured from the rear focal point (Newton's \(x' = f\,m\)) in paraxial optics; the best focus of a real lens moves a little differently. The blur figures are for this Double-Gauss at full aperture, f/3, on one common image plane; other designs lose their correction at different rates and in different aberrations.`));
   root.append(theory('Correction at every distance', String.raw`
 <div class="theory-cols"><div>

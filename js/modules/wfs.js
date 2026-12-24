@@ -184,7 +184,7 @@ export default function mount(root, meta) {
   }
 
   // ── pyramid wavefront sensor ──
-  const sec2 = h('section.block', {}, h('h2', {}, 'The pyramid wavefront sensor'));
+  const sec2 = h('section.block', {}, h('h2', {}, t('The pyramid wavefront sensor')));
   const pctl = controls({
     mode: { type: 'seg', label: 'Aberration', value: 'tilt', options: [['tilt', 'Tilt'], ['4', 'Defocus'], ['6', 'Astigmatism'], ['8', 'Coma'], ['turb', 'Turbulence']] },
     amp: { type: 'range', label: 'Amplitude (tilt in λ/D, otherwise rad RMS)', min: 0, max: 4, step: 0.05, value: 0.5 },
@@ -255,7 +255,7 @@ export default function mount(root, meta) {
     if (R > 0) series.push({ data: th.map((t) => [t, pyramidGeometric(t, R)]), color: '#6ad7ff', width: 1.6, dash: [5, 3], label: t('geometric optics, R = {R} λ/D', { R }) });
     if (Pc) series.push({ data: Pc.curve, color: '#ffb547', width: 2.4, label: 'diffraction model (FFT)' });
     plot(ctx, w, hh, {
-      title: Pc ? 'Pyramid response to a tilt' : 'Pyramid response to a tilt (computing…)', x: { min: 0, max: 4.5, label: 'tilt (λ/D)' }, y: { min: 0, max: 1.05, label: '⟨Sx⟩' },
+      title: Pc ? N_('Pyramid response to a tilt') : N_('Pyramid response to a tilt (computing…)'), x: { min: 0, max: 4.5, label: 'tilt (λ/D)' }, y: { min: 0, max: 1.05, label: '⟨Sx⟩' },
       series, vlines: P && P.st.mode === 'tilt' ? [{ x: P.st.amp, color: 'rgba(255,255,255,0.4)' }] : [], legend: true,
     });
   }
@@ -284,7 +284,7 @@ export default function mount(root, meta) {
 <h3>The pyramid sensor</h3>
 <p>A four-sided glass pyramid at the focus splits the star's image into four beams, and a lens re-images the pupil four times (Ragazzoni 1996). A wavefront slope moves light from one face to another, so the normalised differences of the four pupil images, \(S_x = (I_2+I_4-I_1-I_3)/\bar I\) and similarly \(S_y\), are slope signals at the full pupil resolution. Without modulation the sensor is extremely sensitive but saturates within about one λ/D. Circling the image on the pyramid tip with radius \(R\) linearises it, and geometric optics predicts \(S = (2/\pi)\arcsin(\theta/R)\). The FFT model reproduces that curve, along with the extra sensitivity of the diffraction regime that makes pyramid sensors the choice of the ELTs.</p>
 <h3>Why AO works in the infrared</h3>
-<p>The residual is an optical path difference in nanometres, almost the same at every wavelength, but the Strehl ratio \(e^{-(2\pi\sigma/\lambda)^2}\) depends on it relative to \(\lambda\). The same 150 nm residual gives a Strehl of 0.6 in K band and almost nothing in R band. Also \(r_0\propto\lambda^{6/5}\). Large telescopes therefore do their adaptive-optics science at 1–2.5 µm and sense the wavefront in visible light.</p>
+<p>The residual is an optical path difference in nanometres, almost the same at every wavelength, but the Strehl ratio \(e^{-(2\pi\sigma/\lambda)^2}\) depends on it relative to \(\lambda\). The same 250 nm residual gives a Strehl of 0.6 in K band and almost nothing in R band. Also \(r_0\propto\lambda^{6/5}\). Large telescopes therefore do their adaptive-optics science at 1–2.5 µm and sense the wavefront in visible light.</p>
 <p>The turbulence is one von Kármán layer with a 25 m outer scale, which removes much of the tip-tilt power of pure Kolmogorov turbulence (\(1.03(D/r_0)^{5/3}\)) on an 8 m pupil, hence the modest open-loop RMS. Not modelled here: aliasing filters (the error from unseen high orders folding into the slopes is present in the simulation but not in the budget), mirror influence functions (the mirror is modal), detector pixels per lenslet (each spot is sampled at λ/(3d)), multiple turbulent layers and anisoplanatism.</p>
 </div></div>`));
   root.append(references([

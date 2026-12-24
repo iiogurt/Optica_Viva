@@ -30,11 +30,11 @@ export function mtfNyquist(lam, f, D, p) {
 }
 
 // Photons per pixel per line: sunlit Lambertian ground of reflectance ρ under the Sun at elevation
-// el, in a band of width Δλ around λ (solar spectral irradiance E_λ ≈ 1.5 W m⁻² nm⁻¹ at 550 nm),
+// el, in a band of width Δλ around λ (solar spectral irradiance E_λ ≈ 1.86 W m⁻² nm⁻¹ at 550 nm, ASTM E490),
 // through atmospheric transmission T (sun to ground to satellite), aperture D, pixel solid angle
 // (GSD/H)², quantum efficiency × optics throughput q, for the line time t and N TDI stages.
 export function signal({ rho = 0.2, el = 45, band = 100, lam = 550e-9, T = 0.75, D, gsdM, H, t, N = 1, q = 0.4 }) {
-  const Eph = (1.5 * band) / ((H_PLANCK * C) / lam); // photons s⁻¹ m⁻² at the top of the atmosphere
+  const Eph = (1.86 * band) / ((H_PLANCK * C) / lam); // photons s⁻¹ m⁻² at the top of the atmosphere
   const L = (rho * Eph * Math.sin((el * Math.PI) / 180) * T) / Math.PI; // photons s⁻¹ m⁻² sr⁻¹ at the satellite
   const e = L * Math.PI * (D / 2) ** 2 * (gsdM / H) ** 2 * t * N * q;
   return { e, snr: e / Math.sqrt(e + 2 * 2 * N) }; // read noise ≈ 2 e⁻ per stage

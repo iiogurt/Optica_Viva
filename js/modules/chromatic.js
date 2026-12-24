@@ -40,7 +40,7 @@ export default function mount(root, meta) {
   const disp = stage({ aspect: 1.25, label: '', draw: drawN, cls: 'plain' });
   const abbeSt = stage({ aspect: 1.25, label: '', draw: drawAbbe, cls: 'plain' });
   const pgf = stage({ aspect: 1.25, label: '', draw: drawPgF, cls: 'plain' });
-  root.append(h('section.block', {}, h('h2', {}, 'Dispersion and the glass map'), h('div.grid-3', {}, h('div.card', { style: { padding: '6px' } }, disp.el), h('div.card', { style: { padding: '6px' } }, abbeSt.el), h('div.card', { style: { padding: '6px' } }, pgf.el))));
+  root.append(h('section.block', {}, h('h2', {}, t('Dispersion and the glass map')), h('div.grid-3', {}, h('div.card', { style: { padding: '6px' } }, disp.el), h('div.card', { style: { padding: '6px' } }, abbeSt.el), h('div.card', { style: { padding: '6px' } }, pgf.el))));
 
   // ── Section 2: lab ──
   const ctl = controls({
@@ -58,7 +58,7 @@ export default function mount(root, meta) {
   const loca = stage({ aspect: 1, label: 'LoCA: backlit branches, 1 mm of sensor', draw: drawLoca });
   const edge = stage({ aspect: 1, label: '', draw: drawEdge, cls: 'plain' });
   const laca = stage({ aspect: 1.5, label: 'LaCA: test grid, full frame', draw: drawLaca, minH: 240 });
-  root.append(h('section.block', {}, h('h2', {}, 'Correcting colour: singlet → achromat → apochromat'),
+  root.append(h('section.block', {}, h('h2', {}, t('Correcting colour: singlet → achromat → apochromat')),
     lab([h('div.card', { style: { padding: '6px' } }, shift.el), h('div.grid-2', {}, loca.el, h('div.card', { style: { padding: '6px' } }, edge.el)), laca.el], [h('div.card', {}, ctl.el), h('div.card', {}, ro), calc.el])));
 
   let S = null;

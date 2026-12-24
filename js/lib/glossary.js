@@ -2,7 +2,8 @@
 // The first use of each term in a page's text gets a dotted underline; hovering, focusing or tapping
 // it shows the definition and, where one exists, a link to the laboratory that simulates it.
 // `match` lists regular-expression alternatives (whole words only); an alternative with a capital
-// letter, such as an abbreviation, is case-sensitive, the others are not.
+// letter, such as an abbreviation, is case-sensitive, the others are not. `not` lists laboratories
+// that use the word in another sense, where it is not marked.
 
 import { TERMS } from '../locales/glossary.js';
 
@@ -17,12 +18,12 @@ export const GLOSSARY = [
   { term: 'Crop factor', match: ['crop factors?'], lab: 'sensor', def: 'How much smaller a sensor is than a full-frame (36 × 24 mm) one, measured along the diagonal.' },
   { term: 'Entrance pupil', match: ['entrance pupils?'], lab: 'panorama', def: 'The image of the lens opening as seen from the front of the lens. Its width and position set how much light enters and the point of perspective.' },
   { term: 'Exit pupil', match: ['exit pupils?'], lab: 'vignetting', def: 'The image of the lens opening as seen from the sensor; light seems to arrive from it.' },
-  { term: 'Magnification', match: ['magnifications?'], lab: 'macro', def: 'How large the image on the sensor is compared with the real object; 1 : 1 means life size.' },
+  { term: 'Magnification', match: ['magnifications?'], lab: 'macro', not: ['mission-choose', 'microlensing', 'lensing'], def: 'How large the image on the sensor is compared with the real object; 1 : 1 means life size.' },
   { term: 'Refractive index', match: ['refractive indices', 'refractive index(?:es)?'], lab: 'raytracer', def: 'How much slower light travels in a material than in vacuum, which sets how strongly the material bends light: about 1.5 for glass and 1.33 for water.' },
   { term: 'Paraxial', match: ['paraxial'], lab: 'raytracer', def: 'Describes rays that stay close to the axis and make small angles with it, where the simple lens formulas are accurate.' },
   { term: 'Vignetting', match: ['vignetting'], lab: 'vignetting', def: 'The darkening of an image towards its corners.' },
   { term: 'Perspective', match: ['perspective'], lab: 'perspective', def: 'How the sizes of near and far things compare in a picture; it depends only on where the camera stands.' },
-  { term: 'Distortion', match: ['distortion'], lab: 'perspective', def: 'A lens error that bends straight lines in the image, outwards (barrel) or inwards (pincushion), without blurring them.' },
+  { term: 'Distortion', match: ['distortion'], lab: 'perspective', not: ['seeing'], def: 'A lens error that bends straight lines in the image, outwards (barrel) or inwards (pincushion), without blurring them.' },
   { term: 'Parallax', match: ['parallax'], lab: 'panorama', def: 'The apparent shift of a near object against a distant background when the viewpoint moves.' },
   // ── Aberrations and wave optics ──
   { term: 'Aberration', match: ['aberrations?'], lab: 'zernike', def: 'Any way in which a real lens or mirror fails to bring light from one point to one point.' },
@@ -99,7 +100,7 @@ export const GLOSSARY = [
   { term: 'Zodiacal light', match: ['zodiacal light'], lab: 'nightsky', def: 'Sunlight scattered by dust between the planets, seen as a glow along the ecliptic, brightest near the Sun.' },
   { term: 'Ecliptic', match: ['ecliptic'], lab: 'nightsky', def: 'The path of the Sun across the sky over a year, which is also the plane in which the planets orbit.' },
   { term: 'Regolith', match: ['regoliths?'], lab: 'glint', def: 'The loose layer of dust and broken rock that covers the Moon and many asteroids.' },
-  { term: 'Sun glint', match: ['sun glint', 'glints?'], lab: 'glint', def: 'The Sun\'s mirror image on water, spread into a bright patch by the tilted faces of the waves.' },
+  { term: 'Sun glint', match: ['sun glint', 'glints?'], lab: 'glint', not: ['flare'], def: 'The Sun\'s mirror image on water, spread into a bright patch by the tilted faces of the waves.' },
   { term: 'Centroid', match: ['centroids?'], lab: 'startracker', def: 'The centre of light of a blurred star image, found by weighting each pixel by its brightness; it can be located to a small fraction of a pixel.' },
   { term: 'Pulse-position modulation', match: ['pulse-position modulation', 'pulse-position codes?', 'PPM'], lab: 'lasercom', def: 'A way of sending data with light pulses: each pulse lands in one of many short time slots, and which slot it lands in carries the message.' },
   { term: 'Link budget', match: ['link budgets?'], lab: 'lasercom', def: 'The account of a communication link: the transmitted power, every gain and loss on the way, and what is left at the receiver.' },
@@ -213,6 +214,9 @@ function matcher(lang) {
 const made = {};
 const terms = (lang) => (made[lang] ??= matcher(lang));
 
+// The terms a laboratory uses in another sense, as the initial `seen` of markTerms.
+export const notHere = (labId) => new Set(GLOSSARY.flatMap((g, i) => (g.not?.includes(labId) ? [i] : [])));
+
 // Split `text` into plain strings and {i, text} for the first unseen use of each term.
 export function markTerms(text, seen = new Set(), lang = 'en') {
   const { any, each } = terms(lang);
@@ -235,7 +239,7 @@ const SKIP = 'a, button, code, h1, h2, h3, h4, .katex, .katex-display, .term, .e
 // Marks the first use of each term inside the page's text blocks and wires the definition
 // popover. Returns a cleanup function.
 export function glossary(page, labId, labTitle = (id) => id, lang = 'en') {
-  const seen = new Set();
+  const seen = notHere(labId);
   const blocks = page.querySelectorAll('.idea-text, .try, .rung-rule .prose, [data-rung="full"] .prose');
   for (const block of blocks) {
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
@@ -260,7 +264,7 @@ export function glossary(page, labId, labTitle = (id) => id, lang = 'en') {
       node.replaceWith(frag);
     }
   }
-  if (!seen.size) return () => {};
+  if (!page.querySelector('.term')) return () => {};
 
   const tip = document.getElementById('gloss-tip') || Object.assign(document.createElement('div'), { id: 'gloss-tip', className: 'gloss-tip', role: 'tooltip', hidden: true });
   tip.setAttribute('role', 'tooltip');

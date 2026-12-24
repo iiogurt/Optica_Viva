@@ -146,7 +146,7 @@ export default function mount(root, meta) {
   update();
 
   // ── traced through a real lens: pupil aberration, rims and distortion instead of cosⁿ ──
-  const sec = h('section.block', {}, h('h2', {}, 'Traced through a real lens'));
+  const sec = h('section.block', {}, h('h2', {}, t('Traced through a real lens')));
   const TRACED = ['cooke', 'tessar', 'double-gauss', 'petzval', 'retrofocus', 'biogon'];
   const tctl = controls({
     lens: { type: 'select', label: 'Lens prescription', value: 'double-gauss', options: TRACED.map((k) => [k, LENSES[k].name]) },
@@ -230,13 +230,13 @@ export default function mount(root, meta) {
 \[E(\theta) = E_0\cos^4\theta.\]
 <p>At 37.7° (the corner of a 28 mm lens on full frame) this is already −1.35 EV. Real wide-angle lenses beat it through <em>pupil aberration</em>. In retrofocus designs, the entrance pupil grows and tilts towards the oblique bundle, giving an effective exponent nearer 2–3. The Russar and Biogon designs exploited this deliberately.</p>
 <h3>Mechanical (optical) vignetting</h3>
-<p>An oblique bundle passes through the stop but is clipped by the rims of the front and rear elements. Projected onto the pupil plane, these rims are circles displaced by \(d\tan\theta\) in opposite directions. The transmitted bundle is the intersection of three circles, so this page counts a 90×90 grid of pupil points. It is the cat's-eye bokeh shape, and it shrinks rapidly on stopping down, because the small stop moves inside the rims' shadow.</p>
+<p>An oblique bundle passes through the stop but is clipped by the rims of the front and rear elements. Projected onto the pupil plane, these rims are circles displaced by \(d\tan\theta\) in opposite directions. The transmitted bundle is the intersection of three circles, so this page counts a 90×90 grid of pupil points. It is the cat's-eye bokeh shape, and it shrinks rapidly on stopping down, because the small stop then fits inside the rims' clear opening.</p>
 </div><div>
 <h3>Pixel vignetting</h3>
 <p>Microlenses funnel light into each photodiode only within an acceptance cone. The <em>chief-ray angle</em> at image height \(h\) is \(\theta_\text{CRA} = \arctan(h/z_{XP})\), set by the exit-pupil distance \(z_{XP}\). Short-flange mirrorless mounts and phone lenses have small \(z_{XP}\) and steep CRAs. Sensor makers compensate by shifting microlenses progressively toward the centre, but colour crosstalk and falloff remain. This is why legacy rangefinder wide-angles produce magenta corners on digital bodies. Image-space telecentric designs (\(z_{XP}\to\infty\)) remove pixel vignetting entirely, at the cost of a rear element as large as the sensor.</p>
 <h3>Total relative illumination</h3>
 \[\mathrm{RI}(\theta) = \cos^n\theta\;V_\text{mech}(\theta)\;T_\text{px}(\theta_\text{CRA}).\]
-<p>Stopping down removes \(V_\text{mech}\) but not \(\cos^n\) or \(T_\text{px}\). Cameras correct the remainder with lens profiles (a radial gain map), which costs noise in the corners: every +1 EV of gain doubles the input-referred noise.</p>
+<p>Stopping down removes \(V_\text{mech}\) but not \(\cos^n\) or \(T_\text{px}\). Cameras correct the remainder with lens profiles (a radial gain map), which costs noise in the corners: every +1 EV of gain doubles the noise along with the signal.</p>
 <h3>Telescopes</h3>
 <p>Astronomers correct vignetting, dust shadows and pixel-response non-uniformity together by dividing every frame by a <em>flat field</em>, an image of a uniformly illuminated twilight sky or dome screen. Accurate flats are essential for photometry at the 0.1 % level.</p>
 </div></div>`));

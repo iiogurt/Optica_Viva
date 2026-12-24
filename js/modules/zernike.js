@@ -7,17 +7,17 @@ import { latest } from '../lib/compute.js';
 import { plot } from '../lib/plot.js';
 import { view3d } from '../lib/gl3d.js';
 import { wavefrontMesh, psfMesh, ring } from '../lib/surf3d.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
 
 const MODES = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 22];
 const PRESETS = {
-  clean: { label: 'Diffraction-limited (≈ λ/20)', c: { 4: 0.02, 6: 0.03, 8: 0.02, 11: 0.02 } },
-  astig: { label: 'Astigmatism 0.25 λ', c: { 6: 0.25 } },
-  coma: { label: 'Coma 0.25 λ', c: { 8: 0.25 } },
-  trefoil: { label: 'Trefoil 0.2 λ (mount stress)', c: { 10: 0.2 } },
-  spherical: { label: 'Spherical 0.2 λ', c: { 11: 0.2 } },
-  hubble: { label: 'Hubble 1990 flaw (Z₁₁ ≈ −0.27 µm @ 550 nm)', c: { 11: -0.49 } },
-  mix: { label: 'Typical mixed (camera lens off-axis)', c: { 4: 0.05, 6: 0.12, 8: 0.15, 11: 0.06, 10: 0.04 } },
+  clean: { label: N_('Diffraction-limited (≈ λ/20)'), c: { 4: 0.02, 6: 0.03, 8: 0.02, 11: 0.02 } },
+  astig: { label: N_('Astigmatism 0.25 λ'), c: { 6: 0.25 } },
+  coma: { label: N_('Coma 0.25 λ'), c: { 8: 0.25 } },
+  trefoil: { label: N_('Trefoil 0.2 λ (mount stress)'), c: { 10: 0.2 } },
+  spherical: { label: N_('Spherical 0.2 λ'), c: { 11: 0.2 } },
+  hubble: { label: N_('Hubble 1990 flaw (Z₁₁ ≈ −0.27 µm @ 550 nm)'), c: { 11: -0.49 } },
+  mix: { label: N_('Typical mixed (camera lens off-axis)'), c: { 4: 0.05, 6: 0.12, 8: 0.15, 11: 0.06, 10: 0.04 } },
 };
 
 export default function mount(root, meta) {
@@ -31,7 +31,7 @@ export default function mount(root, meta) {
 
   const spec = { preset: { type: 'select', label: 'Preset', value: 'mix', options: [['custom', 'Custom'], ...Object.entries(PRESETS).map(([k, p]) => [k, p.label])] } };
   spec.h1 = { type: 'heading', label: 'Zernike coefficients (waves RMS, Noll)' };
-  for (const j of MODES) spec['z' + j] = { type: 'range', label: `Z${j} ${ZERNIKE_NAMES[j]}`, min: -0.6, max: 0.6, step: 0.005, value: PRESETS.mix.c[j] || 0, fmt: (v) => (v >= 0 ? '+' : '') + v.toFixed(3) };
+  for (const j of MODES) spec['z' + j] = { type: 'range', label: `Z${j} ${t(ZERNIKE_NAMES[j])}`, min: -0.6, max: 0.6, step: 0.005, value: PRESETS.mix.c[j] || 0, fmt: (v) => (v >= 0 ? '+' : '') + v.toFixed(3) };
   spec.h2 = { type: 'heading', label: 'Display' };
   spec.tilt = { type: 'range', label: 'Interferometer tilt fringes', min: 0, max: 12, step: 0.5, value: 5 };
   spec.log = { type: 'toggle', label: 'Log PSF display', value: true };
@@ -173,7 +173,7 @@ export default function mount(root, meta) {
   recompute();
 
   // ── JWST segment phasing ────────────────────────────────────────────────────────────
-  const segSection = h('section.block', {}, h('h2', {}, 'Phasing a segmented mirror: JWST commissioning'));
+  const segSection = h('section.block', {}, h('h2', {}, t('Phasing a segmented mirror: JWST commissioning')));
   const segCtl = controls({
     stage: { type: 'seg', label: 'Commissioning step', value: 'stack', options: [['raw', '1 · Deployed'], ['stack', '2 · Stacked'], ['coarse', '3 · Coarse phased'], ['fine', '4 · Fine phased']] },
     seed: { type: 'range', label: 'Random realisation', min: 1, max: 20, step: 1, value: 3 },
