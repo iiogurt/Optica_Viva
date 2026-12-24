@@ -122,7 +122,7 @@ export const SOURCES = {
     ['J.-L. Lagrange, “Sur une loi générale d’optique”, <em>Nouv. Mém. Acad. Berlin</em> (1803), in <em>Œuvres</em> 5, 701 (1870)', scan('oeuvresdelagrang05lagr'), 'the law for any number of lenses'],
   ],
   'Vergence & dioptres': [
-    ['F. Monoyer, “Sur l’introduction du système métrique dans le numérotage des verres de lunettes, et sur le choix d’une unité de réfraction”, <em>Annales d’oculistique</em> 68 (1872)', '', 'proposes the dioptre'],
+    ['F. Monoyer, “Sur l’introduction du système métrique dans le numérotage des verres de lunettes, et sur le choix d’une unité de réfraction”, <em>Annales d’oculistique</em> 68, 105–117 (1872)', '', 'proposes the dioptre'],
   ],
   'Image circle & coverage': [
     [PIPER + ', §69, p. 106', PIPER_L, 'the smallest circle that includes the plate, centred or not'],
@@ -403,7 +403,7 @@ export const SOURCES = {
     ['W. Wien, “Temperatur und Entropie der Strahlung”, <em>Ann. Phys.</em> 288, 132–165 (1894)', doi('10.1002/andp.18942880511'), 'the thermodynamics behind the displacement law'],
   ],
   'Infrared & ultraviolet photography': [
-    ['R. W. Wood, “Photography by invisible rays”, <em>Photogr. J.</em> 50, 329 (1910)', '', 'photographs taken in infrared and ultraviolet light'],
+    ['R. W. Wood, “Photography by invisible rays”, <em>Photogr. J.</em> 50, 329–338 (1910)', '', 'photographs taken in infrared and ultraviolet light'],
     [RAYLEIGH71, RAYLEIGH71_L, 'the inverse fourth power of the wavelength'],
   ],
   'Astronomical magnitudes': [
@@ -486,6 +486,7 @@ export const SOURCES = {
   'Circular polarisers (cameras)': [
     [FRESNEL + ', p. 724', FRESNEL_L, 'where circular polarisation gets its name'],
     [JONES41, JONES41_L, 'polarisers and retarders combined as a product of matrices'],
+    ['T. Suzuki &amp; S. Ito, “Quick return beam splitter for a single lens reflex camera”, US patent 4,437,740, Canon (1984)', 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4437740', 'why cameras need them: a half-silvered mirror polarises, so polarised light misleads the meter'],
   ],
 
   // ── Sensors, sampling and noise ─────────────────────────────────────────────────────────
@@ -495,6 +496,7 @@ export const SOURCES = {
   ],
   'LED-wall moiré & refresh banding': [
     [OSTER, OSTER_L, 'the beat between two line patterns, here the wall and the sensor'],
+    ['J. Hochman &amp; C. S. Byrne, “Elimination of artifacts in captured images of LED tile displays”, US patent 11,310,436 (2022)', 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11310436', 'the banding, and matching the exposure to the wall’s pulses'],
   ],
   Moiré: [
     [OSTER, OSTER_L, 'the pattern two overlapping figures make, in general'],
@@ -558,6 +560,7 @@ export const SOURCES = {
     ['R. Shaw, “The equivalent quantum efficiency of the photographic process”, <em>J. Photogr. Sci.</em> 11, 199–204 (1963)', doi('10.1080/00223638.1963.11736919'), 'the same for film, and how it depends on spatial frequency'],
   ],
   'Dual conversion gain': [
+    ['H. E. Rhodes &amp; S. Hong, “Dual conversion gain imagers”, US patent 7,075,049, Micron (2006)', 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7075049', 'a switched capacitor changes the gain of each pixel'],
     ['S. Sugawa et al., “A 100 dB dynamic range CMOS image sensor using a lateral overflow integration capacitor”, <em>IEEE ISSCC Dig. Tech. Pap.</em> 1, 352 (2005)', doi('10.1109/ISSCC.2005.1494014'), 'a related design: a second capacitor in each pixel takes the overflow'],
   ],
   'Up-the-ramp sampling': [
@@ -663,11 +666,13 @@ export const SOURCES = {
     [KOSCHMIEDER, '', 'the theory that carries his name'],
   ],
   'Heat shimmer & mirages': [
+    ['A. T. Young, “Did Monge really explain inferior mirages?”, <em>C. R. Phys.</em> 23 (S1), 467–481 (2022)', doi('10.5802/crphys.106'), 'who explained them first: Gruber drew the bent rays in 1781, before Monge'],
     ['W. H. Lehn &amp; M. B. El-Arini, “Computer-graphics analysis of atmospheric refraction”, <em>Appl. Opt.</em> 17, 3146–3151 (1978)', doi('10.1364/AO.17.003146'), 'the view computed from rays through a temperature profile'],
     ['A. T. Young, “Inferior mirages: an improved model”, <em>Appl. Opt.</em> 54, B170 (2015)', doi('10.1364/AO.54.00B170'), 'the mirage over hot ground'],
   ],
   'Image stacking (√N)': [
     [HOWELL89, HOWELL89_L, 'the “CCD equation” for one exposure, which stacking applies N times'],
+    ['J. Bland-Hawthorn, P. L. Shopbell &amp; D. F. Malin, “Deep sky surveys: a motivation for stacking digitized photographic plates”, <em>Astron. J.</em> 106, 2154 (1993)', doi('10.1086/116792'), 'about a hundred plates added together, and when their noise adds as it should'],
   ],
   'Sky background & light pollution': [
     [HOWELL89, HOWELL89_L, 'the background’s share of the noise'],
@@ -691,6 +696,7 @@ export const SOURCES = {
     ['A. T. Young, “Green flashes and mirages”, <em>Opt. Photonics News</em> 10, 31 (1999)', doi('10.1364/OPN.10.3.000031'), 'its history, and why it is a kind of mirage'],
   ],
   'Ice-crystal halos & sundogs': [
+    ['E. Mariotte, “De la nature des couleurs” (1681), in <em>Œuvres</em>, vol. 1, p. 276, Leiden (1717)', scan('b30410113_0001'), 'small ice prisms with 60° angles give the large halo, and upright ones the sundogs about 23° from the Sun'],
     ['G. P. Können, “Polarization and intensity distributions of refraction halos”, <em>J. Opt. Soc. Am.</em> 73, 1629–1640 (1983)', doi('10.1364/JOSA.73.001629'), 'the light near the halo angle, worked out for ice crystals'],
   ],
   'Supernumerary bows & fogbows': [
@@ -702,6 +708,7 @@ export const SOURCES = {
     ['H. M. Nussenzveig, “Complex angular momentum theory of the rainbow and the glory”, <em>J. Opt. Soc. Am.</em> 69, 1068–1079 (1979)', doi('10.1364/JOSA.69.001068'), 'which waves carry the light back'],
   ],
   Coronas: [
+    ['J. Fraunhofer, “Theorie der Höfe, Nebensonnen und verwandter Phänomene”, in H. C. Schumacher (ed.), <em>Astronomische Abhandlungen</em>, part 3, Altona (1825)', 'https://www.e-rara.ch/zut/content/zoom/4636690', 'an early theory of coronas and halos, with experiments'],
     ['J. A. Lock &amp; L. Yang, “Mie theory model of the corona”, <em>Appl. Opt.</em> 30, 3408–3414 (1991)', doi('10.1364/AO.30.003408'), 'the colours for clouds of mixed drop sizes'],
   ],
 
@@ -750,6 +757,7 @@ export const SOURCES = {
   ],
   'Sensitivity scaling': [
     [HOWELL89, HOWELL89_L, 'the signal-to-noise ratio under a sky background; D⁻⁴ follows when the star image shrinks as 1/D'],
+    ['B. Mennesson et al., “Current laboratory performance of starlight suppression systems, and potential pathways to desired Habitable Worlds Observatory exoplanet science capabilities”, arXiv:2404.18036 (2024)', 'https://arxiv.org/abs/2404.18036', 'states the D⁻⁴ rule for exposures limited by a spread-out background'],
   ],
   'Orbital focus breathing': [
     ['M. D. Lallo, R. B. Makidon, S. Casertano &amp; J. E. Krist, “Temporal optical behavior of HST: focus, coma, and astigmatism history”, <em>Proc. SPIE</em> 6270, 62701N (2006)', doi('10.1117/12.672040'), 'Hubble’s focus measured over its life in orbit'],
@@ -848,6 +856,8 @@ export const SOURCES = {
   'Retrofocus & telephoto designs': [
     [PIPER + ', §101, pp. 148–150', PIPER_L, 'why a 36-inch telephoto lens needs only about 16 inches of camera'],
     [KINGSLAKE85, KINGSLAKE85_L, 'the main types of photographic lens and how they arose'],
+    ['H. W. Lee, “Lens”, US patent 1,955,590 (1934)', 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/1955590', 'a negative group in front moves the nodal point back and makes room before the film'],
+    ['P. Angénieux, “Wide-angle photographic objective lens assembly”, US patent 2,649,022 (1953)', 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/2649022', 'the same idea for reflex cameras, whose mirror needs the space'],
   ],
   'Double-Gauss symmetry': [
     [ROHR + ', ch. V, §182, pp. 337–341', ROHR_L, 'coma and distortion cancel between two like halves at equal size'],
@@ -859,7 +869,8 @@ export const SOURCES = {
     ['N. v. d. W. Lessing, “Selection of optical glasses in apochromats”, <em>J. Opt. Soc. Am.</em> 47, 955–958 (1957)', doi('10.1364/JOSA.47.000955'), 'how to choose the glasses that bring three colours together'],
   ],
   'Floating elements': [
-    ['Y. Horikawa, T. Imai &amp; Y. Ogata, “Lens system having aberrations corrected at near distance focusing”, US patent 4,747,677, Olympus (1988)', '', 'groups that move by different amounts while focusing'],
+    ['Y. Horikawa, T. Imai &amp; Y. Ogata, “Lens system having aberrations corrected at near distance focusing”, US patent 4,747,677, Olympus (1988)', 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4747677', 'the whole lens moves to focus while two air gaps change to hold the correction'],
+    ['H. Ogawa &amp; T. Matsushita, “Photographic lens of improved near distance performance”, US patent 4,871,243, Canon (1989)', 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4871243', 'the rear group moves less than the front ones'],
   ],
   'Thermal focus shift': [
     ['T. H. Jamieson, “Thermal effects in optical systems”, <em>Opt. Eng.</em> 20, 156–160 (1981)', doi('10.1117/12.7972683'), 'what temperature does to a lens, and how to choose materials against it'],
@@ -927,6 +938,7 @@ export const SOURCES = {
   ],
   'HDR display coding (PQ & HLG)': [
     ['S. Miller, M. Nezamabadi &amp; S. Daly, “Perceptual signal coding for more efficient usage of bit codes”, <em>SMPTE Motion Imaging J.</em> 122, 52–59 (2013)', doi('10.5594/j18290'), 'the PQ curve, drawn from the eye’s sensitivity'],
+    ['T. Borer &amp; A. Cotton, “A display-independent high dynamic range television system”, <em>SMPTE Motion Imaging J.</em> 125, 50–56 (2016)', doi('10.5594/jmi.2016.2548838'), 'hybrid log-gamma'],
   ],
   'Stereoscopic depth': [
     ['R. Spottiswoode, N. L. Spottiswoode &amp; C. Smith, “Basic principles of the three-dimensional film”, <em>J. SMPTE</em> 59, 249–286 (1952)', doi('10.5594/J01778'), 'depth carried from the scene to the screen'],
@@ -936,7 +948,7 @@ export const SOURCES = {
     ['J. G. Fryer &amp; D. C. Brown, “Lens distortion for close-range photogrammetry”, <em>Photogramm. Eng. Remote Sens.</em> 52, 51–58 (1986)', 'https://ui.adsabs.harvard.edu/abs/1986PgERS..52...51F/abstract', 'the distortion model of camera calibration'],
   ],
   'Chromatic adaptation': [
-    ['J. von Kries, “Theoretische Studien über die Umstimmung des Sehorgans”, <em>Festschrift der Universität Freiburg</em> (1902)', 'https://vlp-new.ur.de/records/lit33188', 'the rule that bears his name; the link leads to a review of 1903'],
+    ['J. von Kries, “Theoretische Studien über die Umstimmung des Sehorgans”, <em>Festschrift der Albrecht-Ludwigs-Universität in Freiburg</em>, 143–158 (1902)', scan('festschriftdera01breigoog'), 'each of three components changes its own sensitivity, treated as a law to be tested'],
     ['G. West &amp; M. H. Brill, “Necessary and sufficient conditions for Von Kries chromatic adaptation to give color constancy”, <em>J. Math. Biol.</em> 15, 249–258 (1982)', doi('10.1007/BF00275077'), 'when the rule is exact'],
   ],
   'Colour rendering (CRI, R9)': [
@@ -958,7 +970,7 @@ export const SOURCES = {
     ['G. Sharma, W. Wu &amp; E. N. Dalal, “The CIEDE2000 color-difference formula: implementation notes, supplementary test data, and mathematical observations”, <em>Color Res. Appl.</em> 30, 21–30 (2005)', doi('10.1002/col.20070'), 'how to compute it correctly'],
   ],
   'Purkinje shift': [
-    ['J. E. Purkinje, <em>Neue Beiträge zur Kenntniss des Sehens in subjectiver Hinsicht</em>, Reimer, Berlin (1825)', '', 'the first description'],
+    ['J. E. Purkinje, <em>Neue Beiträge zur Kenntniss des Sehens in subjectiver Hinsicht</em>, vol. 2 of <em>Beobachtungen und Versuche zur Physiologie der Sinne</em>, Reimer, Berlin (1825)', 'https://books.google.com/books?id=1rJdAAAAcAAJ', 'the first description'],
   ],
   'Mach bands & acutance': [
     ['E. Mach, “Über die Wirkung der räumlichen Vertheilung des Lichtreizes auf die Netzhaut”, <em>Sitzungsber. Kais. Akad. Wiss. Wien</em> 52, 303–322 (1865)', 'https://opendata.uni-halle.de/handle/1981185920/90360', 'the bright and dark bands at the edge of a slope of light'],

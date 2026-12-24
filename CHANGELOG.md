@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **Better sources for 15 catalogue entries**, found in patent scans and digitised books: von Kries's own 1902 paper on chromatic adaptation (before, a review of it), Mariotte (1681) on halos, Fraunhofer (1825) on coronas, Lee (1934) and Angénieux (1953) on retrofocus lenses, Micron's dual conversion gain (2006), hybrid log-gamma (2016), and a statement of the D⁻⁴ rule. Purkinje's 1825 book and the Olympus patent on floating elements now have links.
+
 ## [1.120.0] - 2026-12-24
 
 ### Added
