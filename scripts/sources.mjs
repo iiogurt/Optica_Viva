@@ -26,7 +26,7 @@ for (const [doi, [name, cite]] of todo) {
   const title = (cite.includes(' …”') ? words.slice(0, 8) : words).filter((w) => w.length > 3);
   if (author && !c.includes(author)) wrong.push(`author ${author}`);
   if (years.length && !years.some((y) => c.includes(String(y)))) wrong.push(`year ${years}`);
-  if (r.volume && !c.split(' ').includes(plain(r.volume))) wrong.push(`volume ${r.volume}`);
+  if (r.volume && !c.split(' ').includes(plain(r.volume.replace(/^0+/, '')))) wrong.push(`volume ${r.volume}`);
   if (title.filter((w) => c.includes(w)).length < 0.8 * title.length) wrong.push(`title ${r.title[0]}`);
   if (wrong.length) bad++;
   console.log(`${wrong.length ? '✗' : '✓'}  ${doi} (${name})${wrong.length ? ': record has ' + wrong.join('; ') : ''}`);
