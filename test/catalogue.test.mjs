@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { GROUPS, COUNT } from '../js/lib/phenomena.js';
 import { DETAILS, READING } from '../js/lib/phenomena-details.js';
+import { SOURCES } from '../js/lib/phenomena-sources.js';
 import { LAB_REFS } from '../js/lib/labrefs.js';
 import { SYMBOLS } from '../js/lib/phenomena-symbols.js';
 
@@ -58,6 +59,27 @@ test('every entry has references: its laboratory\'s, or further reading for its 
   }
   for (const id of Object.keys(READING)) assert.ok(entries.some((e) => e.g.id === id && !e.lab), `READING for ${id}, which has no unsimulated entry`);
   for (const r of [...Object.values(LAB_REFS), ...Object.values(READING)].flat()) assert.ok(!/<(?!\/?(em|i|b|strong|sub|sup|a)\b)/.test(r), `unexpected markup: ${r}`);
+});
+
+test('primary sources belong to entries, are complete, and cover whole groups', () => {
+  const names = new Set(entries.map((e) => e.name));
+  for (const [name, list] of Object.entries(SOURCES)) {
+    assert.ok(names.has(name), `sources for an unknown entry: ${name}`);
+    assert.ok(Array.isArray(list) && list.length, name);
+    for (const s of list) {
+      const [cite, url, what] = s;
+      assert.equal(s.length, 3, name);
+      assert.match(cite, /\((?:[^()]*\D)?1[5-9]\d\d|\((?:[^()]*\D)?20\d\d|of 1[89]\d\d/, `${name}: no year in ${cite}`);
+      assert.ok(!/<(?!\/?em>)/.test(cite) && !/&(?!amp;)/.test(cite), `${name}: markup in ${cite}`);
+      assert.ok(url === '' || /^https?:\/\/\S+$/.test(url), `${name}: link ${url}`);
+      assert.ok(what.length > 10 && !what.endsWith('.'), `${name}: what the source gives`);
+    }
+  }
+  // groups are filled one at a time, each completely
+  for (const g of GROUPS) {
+    const has = g.items.filter((it) => SOURCES[it[0]]);
+    assert.ok(!has.length || has.length === g.items.length, `${g.title}: no source for ${g.items.filter((it) => !SOURCES[it[0]]).map((it) => it[0]).join(', ')}`);
+  }
 });
 
 // TeX compared without spacing, braces and sizing commands

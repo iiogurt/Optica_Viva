@@ -2,6 +2,7 @@ import { h, tex, prose, readUrlParam, bindUrlParam, syncUrl } from '../lib/ui.js
 import { header } from '../lib/page.js';
 import { GROUPS, COUNT } from '../lib/phenomena.js';
 import { DETAILS, READING } from '../lib/phenomena-details.js';
+import { SOURCES } from '../lib/phenomena-sources.js';
 import { LAB_REFS } from '../lib/labrefs.js';
 import { SYMBOLS } from '../lib/phenomena-symbols.js';
 import { MODULES } from '../app.js';
@@ -77,6 +78,12 @@ export default function mount(root, meta) {
     if (!leg) return '';
     return h('div.entry-legend', {}, h('span.k', {}, t('Symbols')), h('dl', {}, ...leg.flatMap(([sym, meaning]) => [h('dt', {}, tex(sym)), h('dd', {}, meaning)])));
   }
+  // where the effect or its equation was first published (js/lib/phenomena-sources.js)
+  function sourcesEl(e) {
+    const list = SOURCES[e.name];
+    if (!list) return '';
+    return h('div.entry-src', {}, h('span.k', {}, t('Primary sources')), h('ul.refs', {}, ...list.map(([cite, url, what]) => h('li', {}, h('span', { html: cite }), `: ${what}. `, url ? h('a', { href: url, target: '_blank', rel: 'noopener' }, url.startsWith('https://doi.org/') ? 'doi:' + url.slice(16) : new URL(url).hostname.replace(/^www\./, '')) : ''))));
+  }
   function refsEl(e) {
     const list = e.lab ? LAB_REFS[e.lab] : READING[e.group.id];
     if (!list || !list.length) return '';
@@ -105,6 +112,7 @@ export default function mount(root, meta) {
         prose(`<p>${more}</p>`),
         h('div.entry-eq', {}, h('span.k', {}, t('Equation')), h('div.eq', {}, tex('\\displaystyle ' + e.eq, true))),
         legendEl(e),
+        sourcesEl(e),
         // the laboratory's own references, or general texts for the group when no laboratory simulates it
         refsEl(e),
         h('div.entry-foot', {},
