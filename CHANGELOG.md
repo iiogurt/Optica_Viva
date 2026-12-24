@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.113.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for stray light** (12 catalogue entries), among them Kepler's 42° limit for total reflection (1611), Fresnel's 1819 notebook, the Zeiss patent on anti-reflection layers (filed 1935), Cornu on halation (1890) and JPL's model of dust shadows (2005).
@@ -1527,7 +1529,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.112.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.113.0...HEAD
+[1.113.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.112.0...v1.113.0
 [1.112.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.111.0...v1.112.0
 [1.111.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.110.0...v1.111.0
 [1.110.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.109.0...v1.110.0
