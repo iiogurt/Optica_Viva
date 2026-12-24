@@ -180,7 +180,7 @@ export function controls(spec, onChange) {
       const toPos = (v) => (s.log ? Math.log(v / s.min) / Math.log(s.max / s.min) : (v - s.min) / (s.max - s.min));
       const fromPos = (p) => {
         let v = s.log ? s.min * Math.pow(s.max / s.min, p) : s.min + p * (s.max - s.min);
-        if (s.step && !s.log) v = Math.round(v / s.step) * s.step;
+        if (s.step && !s.log) v = +(Math.round(v / s.step) * s.step).toPrecision(12);
         if (s.log) v = +v.toPrecision(3);
         return v;
       };

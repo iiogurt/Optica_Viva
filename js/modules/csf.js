@@ -18,7 +18,7 @@ function tag(ctx, text, x, y, color, align = 'left') {
 }
 
 export default function mount(root, meta) {
-  root.append(header({ ...meta, domains: ['photo', 'cinema'] }));
+  root.append(header({ ...meta, domains: ['photo', 'video'] }));
   root.append(idea(String.raw`<p>How faint a pattern of stripes can you still see? It depends on how fine the stripes are. Very fine stripes blur in the eye's optics, and very wide ones are hard to see too, because the eye compares each spot with its surroundings and ignores slow changes. In between, at a few stripes per degree of view (a finger's width at arm's length is about a degree), the eye sees differences of well under 1 %. The chart below shows it: where the stripes fade into grey traces your own sensitivity. The same comparison with the surroundings draws light and dark bands beside a soft edge that are not really there: Mach bands.</p>`, [
     'Find where the stripes vanish on the chart, then step back from the screen: does that point move to the left or to the right?',
     'Make the <strong>surround</strong> weaker in the Mach-band model: do the bands fade?',

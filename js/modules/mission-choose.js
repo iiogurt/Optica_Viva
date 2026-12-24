@@ -5,6 +5,7 @@ import { MODULES } from '../app.js';
 import { cameraOptions, resolveCamera, TELESCOPES } from '../lib/equipment.js';
 import { camera, telescope, stops } from '../lib/choose.js';
 import { t, N_ } from '../lib/i18n.js';
+import { x as expl } from '../lib/explain.js';
 
 const titleOf = (id) => MODULES.find((m) => m.id === id)?.title || id;
 const FORMATS = ['mf', 'ff', 'apsc', 'mft', 'one', 'phone'];
@@ -58,9 +59,9 @@ export default function mount(root, meta) {
     el.querySelector('h3').textContent = title;
     let a = el.querySelector('.mstep-lab');
     if (!a) { a = h('a.mstep-lab'); el.append(a); }
-    a.href = '#/' + lab; a.textContent = t('Explore: {lab} →', { lab: titleOf(lab) });
+    a.href = '#/' + lab; a.textContent = t('Explore: {lab} →', { lab: t(titleOf(lab)) });
   };
-  const win = (x, y, more = true) => (Math.abs(x - y) / Math.max(x, y) < 0.03 ? 'equal' : (x > y) === more ? '<strong style="color:' + A + '">A</strong>' : '<strong style="color:' + B + '">B</strong>');
+  const win = (x, y, more = true) => (Math.abs(x - y) / Math.max(x, y) < 0.03 ? expl('equal') : (x > y) === more ? '<strong style="color:' + A + '">A</strong>' : '<strong style="color:' + B + '">B</strong>');
 
   let M = null;
   function update() {
@@ -68,27 +69,29 @@ export default function mount(root, meta) {
     if (isCam(st)) {
       const shot = { Feq: st.Feq, s: st.s }, a = camera({ sensor: resolveCamera(st.sA), N: st.NA, mp: st.mA }, shot), b = camera({ sensor: resolveCamera(st.sB), N: st.NB, mp: st.mB }, shot);
       const dl = stops(a.light, b.light);
-      M = { st, a, b, rows: [['Light gathered', a.light, b.light, true], ['Sharp depth (more = deeper)', a.dof, b.dof, true], ['Megapixels', a.mp, b.mp, true], ['Entrance pupil (lens size)', a.D, b.D, true]] };
-      setTitle(0, 'Light and noise', 'sensor'); setTitle(1, 'Background blur', 'dof'); setTitle(2, 'Detail', 'mtf'); setTitle(3, 'Equivalent settings', 'sensor');
+      M = { st, a, b, rows: [[expl('Light gathered'), a.light, b.light, true], [expl('Sharp depth (more = deeper)'), a.dof, b.dof, true], [expl('Megapixels'), a.mp, b.mp, true], [expl('Entrance pupil (lens size)'), a.D, b.D, true]] };
+      setTitle(0, expl('Light and noise'), 'sensor'); setTitle(1, expl('Background blur'), 'dof'); setTitle(2, expl('Detail'), 'mtf'); setTitle(3, expl('Equivalent settings'), 'sensor');
       steps[0].set({
-        answer: `${win(a.light, b.light)} <small>by ${Math.abs(dl).toFixed(1)} stops</small>`,
-        why: `For the same framing, A's lens opening is ${a.D.toFixed(1)} mm wide and B's ${b.D.toFixed(1)} mm. The wider one collects more light in the same time, so the whole picture is less noisy, by ${Math.abs(dl).toFixed(1)} stops (${(2 ** Math.abs(dl)).toFixed(1)}× the light).`,
+        answer: Math.abs(dl) < 0.05 ? win(a.light, b.light) : expl('{who} <small>by {s} stops</small>', { who: win(a.light, b.light), s: Math.abs(dl).toFixed(1) }),
+        why: expl('For the same framing, A\'s lens opening is {da} mm wide and B\'s {db} mm. The wider one collects more light in the same time, so the whole picture is less noisy, by {s} stops ({x}× the light).', { da: a.D.toFixed(1), db: b.D.toFixed(1), s: Math.abs(dl).toFixed(1), x: (2 ** Math.abs(dl)).toFixed(1) }),
         tex: String.raw`\Delta = 2\log_2\frac{D_A}{D_B} = ${texNum(dl, 3)}\ \text{stops}`,
       });
       steps[1].set({
-        answer: `${win(a.dof, b.dof, false)} <small>blurs more</small>`,
-        why: `At ${st.s} m, A keeps ${(a.dof * 100).toFixed(0)} cm sharp and B ${(b.dof * 100).toFixed(0)} cm. The smaller depth of field gives the softer background; it belongs to the wider lens opening.`,
+        answer: expl('{who} <small>blurs more</small>', { who: win(a.dof, b.dof, false) }),
+        why: expl('At {d} m, A keeps {a} cm sharp and B {b} cm. The smaller depth of field gives the softer background; it belongs to the wider lens opening.', { d: st.s, a: (a.dof * 100).toFixed(0), b: (b.dof * 100).toFixed(0) }),
         tex: String.raw`\text{DoF} \approx \frac{2Nc\,s^2}{f^2}:\ ${texNum(a.dof * 100, 3)}\ \text{vs}\ ${texNum(b.dof * 100, 3)}\ \text{cm}`,
       });
       steps[2].set({
-        answer: `${win(a.mp, b.mp)} <small>(${Math.round(a.mp)} vs ${Math.round(b.mp)} MP)</small>`,
-        why: `Pixels of ${a.pitch.toFixed(1)} and ${b.pitch.toFixed(1)} µm. Beyond f/${a.nDiff.toFixed(1)} (A) and f/${b.nDiff.toFixed(1)} (B) diffraction blurs over two pixels, so stopping down further costs detail. The lens usually limits detail before the sensor does.`,
+        answer: expl('{who} <small>({a} vs {b} MP)</small>', { who: win(a.mp, b.mp), a: Math.round(a.mp), b: Math.round(b.mp) }),
+        why: expl('Pixels of {pa} and {pb} µm. Beyond f/{na} (A) and f/{nb} (B) diffraction blurs over two pixels, so stopping down further costs detail. The lens usually limits detail before the sensor does.', { pa: a.pitch.toFixed(1), pb: b.pitch.toFixed(1), na: a.nDiff.toFixed(1), nb: b.nDiff.toFixed(1) }),
         tex: String.raw`N_\text{diff} = \frac{2p}{2.44\lambda}`,
       });
       const nMatch = st.NA * (a.k / b.k);
       steps[3].set({
-        answer: `B at f/${nMatch.toPrecision(2)} <small>= A at f/${st.NA.toPrecision(2)}</small>`,
-        why: `Scale A's f-number by the ratio of crop factors k_A/k_B (${(a.k / b.k).toFixed(2)}) to get the same lens opening: B would need f/${nMatch.toPrecision(2)} to match A in light and depth of field${nMatch < 0.95 ? ', faster than lenses for that format usually go' : ''}.`,
+        answer: expl('B at f/{nb} <small>= A at f/{na}</small>', { nb: nMatch.toPrecision(2), na: st.NA.toPrecision(2) }),
+        why: nMatch < 0.95
+          ? expl('Scale A\'s f-number by the ratio of crop factors k_A/k_B ({k}) to get the same lens opening: B would need f/{N} to match A in light and depth of field, faster than lenses for that format usually go.', { k: (a.k / b.k).toFixed(2), N: nMatch.toPrecision(2) })
+          : expl('Scale A\'s f-number by the ratio of crop factors k_A/k_B ({k}) to get the same lens opening: B would need f/{N} to match A in light and depth of field.', { k: (a.k / b.k).toFixed(2), N: nMatch.toPrecision(2) }),
         tex: String.raw`N_B = N_A\,\frac{k_A}{k_B} = ${texNum(nMatch, 3)}`,
       });
       calc.say((Math.abs(dl) < 0.1
@@ -101,26 +104,27 @@ export default function mount(root, meta) {
     } else {
       const a = telescope({ D: st.DA, f: st.fA }, st.seeing), b = telescope({ D: st.DB, f: st.fB }, st.seeing);
       const effA = Math.max(a.rayleigh, st.seeing), effB = Math.max(b.rayleigh, st.seeing);
-      M = { st, a, b, rows: [['Resolution (finer = better)', 1 / a.rayleigh, 1 / b.rayleigh, true], ['Light grasp', a.grasp, b.grasp, true], ['Faintest star (magnitude)', a.mlim, b.mlim, true], ['Widest field (shorter f)', 1 / a.f, 1 / b.f, true]] };
-      setTitle(0, 'Fine detail', 'psf'); setTitle(1, 'Faint objects', 'stacking'); setTitle(2, 'Under your sky', 'seeing'); setTitle(3, 'Magnification and field', 'telescope');
+      M = { st, a, b, rows: [[expl('Resolution (finer = better)'), 1 / a.rayleigh, 1 / b.rayleigh, true], [expl('Light grasp'), a.grasp, b.grasp, true], [expl('Faintest star (magnitude)'), a.mlim, b.mlim, true], [expl('Widest field (shorter f)'), 1 / a.f, 1 / b.f, true]] };
+      setTitle(0, expl('Fine detail'), 'psf'); setTitle(1, expl('Faint objects'), 'stacking'); setTitle(2, expl('Under your sky'), 'seeing'); setTitle(3, expl('Magnification and field'), 'telescope');
       steps[0].set({
-        answer: `${win(1 / a.rayleigh, 1 / b.rayleigh)} <small>(${a.rayleigh.toFixed(2)}″ vs ${b.rayleigh.toFixed(2)}″)</small>`,
-        why: `The finest detail a telescope can show is set by its aperture alone: ${a.D} mm resolves ${a.rayleigh.toFixed(2)}″ (Dawes ${a.dawes.toFixed(2)}″), ${b.D} mm ${b.rayleigh.toFixed(2)}″.`,
+        answer: expl('{who} <small>({a}″ vs {b}″)</small>', { who: win(1 / a.rayleigh, 1 / b.rayleigh), a: a.rayleigh.toFixed(2), b: b.rayleigh.toFixed(2) }),
+        why: expl('The finest detail a telescope can show is set by its aperture alone: {da} mm resolves {ra}″ (Dawes {dawes}″), {db} mm {rb}″.', { da: a.D, ra: a.rayleigh.toFixed(2), dawes: a.dawes.toFixed(2), db: b.D, rb: b.rayleigh.toFixed(2) }),
         tex: String.raw`\theta = 1.22\,\frac{\lambda}{D}`,
       });
       steps[1].set({
-        answer: `${win(a.grasp, b.grasp)} <small>by ${Math.abs(stops(a.grasp, b.grasp)).toFixed(1)} stops</small>`,
-        why: `Light grasp grows with the aperture's area: ${a.grasp.toFixed(0)}× and ${b.grasp.toFixed(0)}× a dark-adapted eye. Faintest stars by eye: about magnitude ${a.mlim.toFixed(1)} and ${b.mlim.toFixed(1)}.`,
+        answer: Math.abs(stops(a.grasp, b.grasp)) < 0.05 ? win(a.grasp, b.grasp) : expl('{who} <small>by {s} stops</small>', { who: win(a.grasp, b.grasp), s: Math.abs(stops(a.grasp, b.grasp)).toFixed(1) }),
+        why: expl('Light grasp grows with the aperture\'s area: {ga}× and {gb}× a dark-adapted eye. Faintest stars by eye: about magnitude {ma} and {mb}.', { ga: a.grasp.toFixed(0), gb: b.grasp.toFixed(0), ma: a.mlim.toFixed(1), mb: b.mlim.toFixed(1) }),
         tex: String.raw`m_\text{lim} \approx 7.5 + 5\log_{10} D_\text{cm}`,
       });
       steps[2].set({
-        answer: a.seeingLimited && b.seeingLimited ? 'seeing decides' : `${win(1 / effA, 1 / effB)} <small>under ${st.seeing}″ seeing</small>`,
-        why: `With ${st.seeing}″ seeing, detail finer than the seeing is lost in long exposures: A reaches ${effA.toFixed(2)}″, B ${effB.toFixed(2)}″. ${a.seeingLimited && b.seeingLimited ? 'Both are limited by the air; the larger one still gathers more light and benefits more on steady nights or with lucky imaging.' : ''}`,
+        answer: a.seeingLimited && b.seeingLimited ? expl('seeing decides') : expl('{who} <small>under {s}″ seeing</small>', { who: win(1 / effA, 1 / effB), s: st.seeing }),
+        why: expl('With {s}″ seeing, detail finer than the seeing is lost in long exposures: A reaches {a}″, B {b}″.', { s: st.seeing, a: effA.toFixed(2), b: effB.toFixed(2) })
+          + (a.seeingLimited && b.seeingLimited ? ' ' + expl('Both are limited by the air; the larger one still gathers more light and benefits more on steady nights or with lucky imaging.') : ''),
         tex: String.raw`\theta_\text{eff} \approx \max(1.22\lambda/D,\ \text{seeing})`,
       });
       steps[3].set({
-        answer: `f/${a.N.toFixed(1)} vs f/${b.N.toFixed(1)}`,
-        why: `Useful magnification runs from about ${a.minMag.toFixed(0)}–${a.maxMag.toFixed(0)}× (A) and ${b.minMag.toFixed(0)}–${b.maxMag.toFixed(0)}× (B). The shorter focal length shows a wider field: ${st.fA < st.fB ? 'A' : 'B'} suits large nebulae and the Milky Way, the longer one planets and double stars.`,
+        answer: expl('f/{a} vs f/{b}', { a: a.N.toFixed(1), b: b.N.toFixed(1) }),
+        why: expl('Useful magnification runs from about {a0}–{a1}× (A) and {b0}–{b1}× (B). The shorter focal length shows a wider field: {who} suits large nebulae and the Milky Way, the longer one planets and double stars.', { a0: a.minMag.toFixed(0), a1: a.maxMag.toFixed(0), b0: b.minMag.toFixed(0), b1: b.maxMag.toFixed(0), who: st.fA < st.fB ? 'A' : 'B' }),
         tex: String.raw`M_\text{max} \approx 2D_\text{mm},\quad M_\text{min} \approx D/7\ \text{mm}`,
       });
       calc.say((a.seeingLimited && b.seeingLimited

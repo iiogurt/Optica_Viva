@@ -120,7 +120,7 @@ export default function mount(root, meta) {
   root.append(theory('Coding brightness for the eye', String.raw`
 <div class="theory-cols"><div>
 <h3>Gamma</h3>
-<p>Cathode-ray tubes produced light roughly as the 2.4th power of their drive signal, which happened to suit the eye: perceived lightness is roughly a cube root of luminance, so equal signal steps look roughly equal. BT.1886 keeps \(L = L_w V^{2.4}\) for the 100-nit reference display. Over 0.1–100 nits 8 bits are just enough; stretched to 1000 nits they are not.</p>
+<p>Cathode-ray tubes produced light roughly as the 2.4th power of their drive signal, which happened to suit the eye: perceived lightness is roughly a cube root of luminance, so equal signal steps look roughly equal. BT.1886 keeps \(L = L_w V^{2.4}\) for the 100-nit reference display. Up to 100 nits 8 bits are enough for most pictures, though bands can show in dark gradients; stretched to 1000 nits they are not.</p>
 <h3>PQ</h3>
 <p>The perceptual quantiser (SMPTE ST 2084) was fitted to Barten's model of the eye's contrast sensitivity so that a 12-bit code's steps stay just below the threshold at every luminance from 0.001 to 10 000 nits. It is absolute: a code always means the same number of nits, and a display that cannot reach it must tone-map.</p>
 </div><div>

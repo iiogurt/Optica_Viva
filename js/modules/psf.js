@@ -8,22 +8,22 @@ import { paint, catmull, bilinear, toe, encode, edge } from '../lib/pixels.js';
 import { plot } from '../lib/plot.js';
 import { view3d } from '../lib/gl3d.js';
 import { psfMesh } from '../lib/surf3d.js';
-import { t, localNum } from '../lib/i18n.js';
+import { t, localNum, N_ } from '../lib/i18n.js';
 
 const PRESETS = {
-  circle: { label: 'Circular (ideal lens)', spec: { type: 'circle' } },
-  hex: { label: '6-blade iris (straight)', spec: { type: 'polygon', blades: 6, curvature: 0 } },
-  five: { label: '5-blade iris → 10 spikes', spec: { type: 'polygon', blades: 5, curvature: 0 } },
-  seven: { label: '7-blade iris → 14 spikes', spec: { type: 'polygon', blades: 7, curvature: 0 } },
-  nine: { label: '9 rounded blades', spec: { type: 'polygon', blades: 9, curvature: 0.6 } },
-  newt: { label: 'Newtonian (25 % obstruction, 4 vanes)', spec: { type: 'circle', obstruction: 0.25, spiders: 4, spiderWidth: 0.012 } },
-  cat: { label: 'Mirror lens (40 % obstruction)', spec: { type: 'circle', obstruction: 0.4 } },
-  hubble: { label: 'Hubble Space Telescope', spec: { type: 'hubble' }, tel: true, D: 2.4 },
-  jwst: { label: 'James Webb Space Telescope', spec: { type: 'jwst' }, tel: true, D: 6.6 },
-  keck: { label: 'Keck (10 m, segmented)', spec: { type: 'keck' }, tel: true, D: 10.95 },
-  elt: { label: 'ELT (39 m, 798 segments)', spec: { type: 'elt' }, tel: true, D: 39.3 },
+  circle: { label: N_('Circular (ideal lens)'), spec: { type: 'circle' } },
+  hex: { label: N_('6-blade iris (straight)'), spec: { type: 'polygon', blades: 6, curvature: 0 } },
+  five: { label: N_('5-blade iris → 10 spikes'), spec: { type: 'polygon', blades: 5, curvature: 0 } },
+  seven: { label: N_('7-blade iris → 14 spikes'), spec: { type: 'polygon', blades: 7, curvature: 0 } },
+  nine: { label: N_('9 rounded blades'), spec: { type: 'polygon', blades: 9, curvature: 0.6 } },
+  newt: { label: N_('Newtonian (25 % obstruction, 4 vanes)'), spec: { type: 'circle', obstruction: 0.25, spiders: 4, spiderWidth: 0.012 } },
+  cat: { label: N_('Mirror lens (40 % obstruction)'), spec: { type: 'circle', obstruction: 0.4 } },
+  hubble: { label: N_('Hubble Space Telescope'), spec: { type: 'hubble' }, tel: true, D: 2.4 },
+  jwst: { label: N_('James Webb Space Telescope'), spec: { type: 'jwst' }, tel: true, D: 6.6 },
+  keck: { label: N_('Keck (10 m, segmented)'), spec: { type: 'keck' }, tel: true, D: 10.95 },
+  elt: { label: N_('ELT (39 m, 798 segments)'), spec: { type: 'elt' }, tel: true, D: 39.3 },
   slits: { label: "Young's double slit", spec: { type: 'slits', slitWidth: 0.12, slitSep: 0.6 } },
-  square: { label: 'Square aperture', spec: { type: 'square' } },
+  square: { label: N_('Square aperture'), spec: { type: 'square' } },
 };
 const BANDS = {
   mono: { label: 'Monochromatic 550 nm', lambdas: [550], ref: 550 },
@@ -89,12 +89,12 @@ export default function mount(root, meta) {
     if (!data) return;
     const st = ctl.state, P = data.P, band = data.band;
     const lam = band.ref * 1e-9;
-    const rows = [['Open area / circumscribed disk', (data.fill * 100).toFixed(1) + ' %'], ['Strehl ratio', data.strehl.toFixed(3)]];
+    const rows = [[N_('Open area / circumscribed disk'), (data.fill * 100).toFixed(1) + ' %'], ['Strehl ratio', data.strehl.toFixed(3)]];
     const ee1 = data.eeCurve.find((p) => p[0] >= 1.22)?.[1] ?? 0;
-    rows.push(['Energy within r = 1.22 λ/D', (ee1 * 100).toFixed(1) + ' %']);
+    rows.push([N_('Energy within r = 1.22 λ/D'), (ee1 * 100).toFixed(1) + ' %']);
     if (P.tel) {
       const th = (1.22 * lam) / P.D * 206265;
-      rows.push(['Diameter D', P.D + ' m'], ['Rayleigh 1.22 λ/D', fmt(th * 1000, 4) + ' mas'], ['λ/D', fmt((lam / P.D) * 206265 * 1000, 4) + ' mas']);
+      rows.push([N_('Diameter D'), P.D + ' m'], ['Rayleigh 1.22 λ/D', fmt(th * 1000, 4) + ' mas'], ['λ/D', fmt((lam / P.D) * 206265 * 1000, 4) + ' mas']);
     } else {
       rows.push(['Airy radius 1.22 λN', fmt(1.22 * band.ref / 1000 * st.N, 3) + ' µm'], ['Airy diameter / 4.3 µm pixel', fmt((2.44 * band.ref / 1000 * st.N) / 4.3, 3) + ' px']);
     }
@@ -251,7 +251,7 @@ export default function mount(root, meta) {
 <h3>Central obstruction</h3>
 <p>For an annulus of obscuration ratio \(\varepsilon\), linearity of the transform gives</p>
 \[I(v) = \frac{I_0}{(1-\varepsilon^2)^2}\left[\frac{2J_1(v)}{v} - \varepsilon^2\frac{2J_1(\varepsilon v)}{\varepsilon v}\right]^2.\]
-<p>The core narrows slightly, which improves the Rayleigh limit, but energy moves into the rings: about 48 % of it sits outside the core at \(\varepsilon = 0.5\). This is why mirror lenses and Schmidt–Cassegrains render low-contrast images and "donut" bokeh.</p>
+<p>The core narrows slightly, which improves the Rayleigh limit, but energy moves into the rings: about 52 % of it sits outside the core at \(\varepsilon = 0.5\). This is why mirror lenses and Schmidt–Cassegrains render low-contrast images and "donut" bokeh.</p>
 <h3>Polygonal irises and spikes</h3>
 <p>The transform of a straight edge is a line perpendicular to that edge, with intensity falling as \(u^{-2}\). Compare this with the \(u^{-3}\) envelope of the Airy rings, which is why spikes outrun the halo. An iris with \(n\) blades has \(n\) edges. When \(n\) is even, opposite edges are parallel and their streaks overlap, giving \(n\) spikes. When \(n\) is odd, each streak points both ways, giving \(2n\) spikes. Curved blades smear each streak into a fan, which is the purpose of "rounded aperture" designs.</p>
 </div><div>

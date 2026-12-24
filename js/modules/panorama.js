@@ -1,5 +1,6 @@
 import { h, controls, stage, readouts, imageCanvas, texNum, fmt } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
+import { x as expl } from '../lib/explain.js';
 import { latest } from '../lib/compute.js';
 import { passes } from '../lib/budget.js';
 import { oetf } from '../lib/color.js';
@@ -36,10 +37,10 @@ export default function mount(root, meta) {
 
   // where are the entrance pupil and the nodal point of real designs?
   const rows = Object.entries(LENSES).filter(([, L]) => !hasMirrors(L)).map(([k, L]) => { const c = cardinalPoints(L); return [(L.name || k).replace(/\s*\(.*\)$/, ''), c.efl, c.zEP, c.zH]; });
-  table.append(h('div', { style: { fontSize: '13px', fontWeight: 600, marginBottom: '6px' } }, 'No-parallax point vs nodal point of the library lenses (paraxial, mm behind the front vertex)'),
-    h('div.prose.table-scroll', {}, h('table', {}, h('thead', {}, h('tr', {}, ...['Lens', 'f', 'Entrance pupil', 'Front nodal point', 'Difference'].map((t) => h('th', {}, t)))),
+  table.append(h('div', { style: { fontSize: '13px', fontWeight: 600, marginBottom: '6px' } }, expl('No-parallax point vs nodal point of the library lenses (paraxial, mm behind the front vertex)')),
+    h('div.prose.table-scroll', {}, h('table', {}, h('thead', {}, h('tr', {}, ...[expl('Lens'), 'f', expl('Entrance pupil'), expl('Front nodal point'), expl('Difference')].map((s) => h('th', {}, s)))),
       h('tbody', {}, ...rows.map(([n, f, ep, hp]) => h('tr', {}, h('td', {}, n), h('td', {}, f.toFixed(1)), h('td', {}, ep.toFixed(1)), h('td', {}, hp.toFixed(1)), h('td', {}, (hp - ep).toFixed(1))))))),
-    h('p.note', {}, 'The two coincide only when the stop sits at the front principal plane. For the Double-Gauss they are 8 mm apart; rotating about the nodal point, as often recommended, still leaves parallax.'));
+    h('p.note', {}, expl('The two coincide only when the stop sits at the front principal plane. For the Double-Gauss they are 8 mm apart; rotating about the nodal point, as often recommended, still leaves parallax.')));
 
   const job = latest('panorama');
   let P = null, draft = null;
@@ -131,7 +132,7 @@ export default function mount(root, meta) {
   root.append(theory('Where to put the rotation axis', String.raw`
 <div class="theory-cols"><div>
 <h3>The entrance pupil is the centre of perspective</h3>
-<p>Every ray that forms the image passes, on the object side, through the entrance pupil: the image of the aperture stop seen from the front. The chief ray of each image point aims at its centre. Two photographs show identical perspective, and can be stitched without parallax, only if their entrance pupils coincide. Rotating the camera about any other point moves the pupil by</p>
+<p>Every ray that forms the image passes, on the object side, through the entrance pupil: the image of the aperture stop seen from the front. The chief ray of each image point aims at its centre. Two photographs show identical perspective, and can be stitched without parallax, only if their entrance pupils coincide. Rotating the camera about any other point moves the pupil to</p>
 \[\mathbf p_k = \mathbf R(\theta_k)\,\mathbf e,\]
 <p>and an object at distance \(d\) straight ahead then appears in directions that differ between two frames yawed by \(\pm\Delta/2\) by</p>
 \[\Delta\varphi = 2\arctan\frac{e\sin(\Delta/2)}{d - e\cos(\Delta/2)} \approx \frac{2e\sin(\Delta/2)}{d}.\]

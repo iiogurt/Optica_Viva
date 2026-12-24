@@ -37,19 +37,19 @@ export const EXERCISES = {
     {
       id: 'cutoff', title: 'Diffraction cut-off',
       gen: (u) => ({ N: pick(u, [2.8, 4, 5.6, 8, 11, 16, 22]) }),
-      q: ({ N }) => `A perfect lens at f/${N} in green light (550 nm). What is the finest pattern, in cycles per millimetre, that it passes with any contrast at all?`,
+      q: ({ N }) => x('A perfect lens at f/{N} in green light (550 nm). What is the finest pattern, in cycles per millimetre, that it passes with any contrast at all?', { N }),
       answer: ({ N }) => 1 / (0.00055 * N), unit: 'cy/mm', tol: 0.02,
       hint: 'The cut-off frequency is 1 / (wavelength × f-number), with the wavelength in millimetres.',
-      solution: ({ N }) => `ν_c = 1/(λN) = 1 / (0.00055 mm × ${N}) = ${num(1 / (0.00055 * N))} cycles/mm.`,
+      solution: ({ N }) => x('ν_c = 1/(λN) = 1 / (0.00055 mm × {N}) = {v} cycles/mm.', { N, v: num(1 / (0.00055 * N)) }),
       set: ({ N }) => ({ N, lam: '550', defocus: 0, sa: 0 }),
     },
     {
       id: 'match', title: 'Diffraction meets the pixels',
       gen: (u) => ({ p: pick(u, [2, 2.9, 3.76, 4.3, 5.9]) }),
-      q: ({ p }) => `A sensor has ${p} µm pixels. At which f-number does the diffraction cut-off (550 nm) fall to the sensor's Nyquist frequency, the finest pattern the pixels can record?`,
+      q: ({ p }) => x('A sensor has {p} µm pixels. At which f-number does the diffraction cut-off (550 nm) fall to the sensor\'s Nyquist frequency, the finest pattern the pixels can record?', { p }),
       answer: ({ p }) => (2 * p) / 0.55, unit: 'f-number', tol: 0.03,
       hint: 'Set 1/(λN) equal to 1/(2p) and solve for N.',
-      solution: ({ p }) => `1/(λN) = 1/(2p) gives N = 2p/λ = 2 × ${p} µm / 0.55 µm = ${num((2 * p) / 0.55)}.`,
+      solution: ({ p }) => x('1/(λN) = 1/(2p) gives N = 2p/λ = 2 × {p} µm / 0.55 µm = {v}.', { p, v: num((2 * p) / 0.55) }),
       set: ({ p }) => ({ p, N: Math.min(32, +((2 * p) / 0.55).toPrecision(3)), lam: '550' }),
     },
   ],
@@ -57,19 +57,19 @@ export const EXERCISES = {
     {
       id: 'airy', title: 'Size of a star image',
       gen: (u) => ({ N: pick(u, [2.8, 4, 5.6, 8, 11, 16]) }),
-      q: ({ N }) => `A perfect round lens at f/${N} images a star in 550 nm light. How wide, in micrometres, is the bright core out to its first dark ring?`,
+      q: ({ N }) => x('A perfect round lens at f/{N} images a star in 550 nm light. How wide, in micrometres, is the bright core out to its first dark ring?', { N }),
       answer: ({ N }) => 2.44 * 0.55 * N, unit: 'µm', tol: 0.03,
       hint: 'The Airy disk diameter is 2.44 × wavelength × f-number.',
-      solution: ({ N }) => `d = 2.44 λ N = 2.44 × 0.55 µm × ${N} = ${num(2.44 * 0.55 * N)} µm, or ${num((2.44 * 0.55 * N) / 4.3)} pixels of 4.3 µm.`,
+      solution: ({ N }) => x('d = 2.44 λ N = 2.44 × 0.55 µm × {N} = {d} µm, or {px} pixels of 4.3 µm.', { N, d: num(2.44 * 0.55 * N), px: num((2.44 * 0.55 * N) / 4.3) }),
       set: ({ N }) => ({ preset: 'circle', band: 'mono', N }),
     },
     {
       id: 'rayleigh', title: 'Telescope resolution',
-      gen: (u) => pick(u, [{ key: 'hubble', name: 'Hubble', D: 2.4 }, { key: 'jwst', name: 'James Webb', D: 6.6 }, { key: 'keck', name: 'Keck', D: 10.95 }, { key: 'elt', name: 'Extremely Large', D: 39.3 }]),
-      q: ({ name, D }) => `The ${name} Telescope has a ${D} m aperture. What is its Rayleigh resolution at 550 nm, in milliarcseconds?`,
+      gen: (u) => pick(u, [{ key: 'hubble', name: 'Hubble Space Telescope', D: 2.4 }, { key: 'jwst', name: 'James Webb Space Telescope', D: 6.6 }, { key: 'keck', name: 'Keck I telescope', D: 10.95 }, { key: 'elt', name: 'Extremely Large Telescope', D: 39.3 }]),
+      q: ({ name, D }) => x('{name}: the aperture is {D} m wide. What is the Rayleigh resolution at 550 nm, in milliarcseconds?', { name, D }),
       answer: ({ D }) => (1.22 * 0.55e-6 / D) * 206265 * 1000, unit: 'mas', tol: 0.03,
       hint: 'θ = 1.22 λ / D in radians; one radian is 206 265 arcseconds.',
-      solution: ({ D }) => `θ = 1.22 × 0.55 × 10⁻⁶ m / ${D} m = ${num(1.22 * 0.55 / D)} µrad = ${num((1.22 * 0.55e-6 / D) * 206265 * 1000)} mas.`,
+      solution: ({ D }) => x('θ = 1.22 × 0.55 × 10⁻⁶ m / {D} m = {rad} µrad = {mas} mas.', { D, rad: num(1.22 * 0.55 / D), mas: num((1.22 * 0.55e-6 / D) * 206265 * 1000) }),
       set: ({ key }) => ({ preset: key, band: 'mono' }),
     },
   ],
@@ -77,10 +77,10 @@ export const EXERCISES = {
     {
       id: 'ghosts', title: 'Counting ghosts',
       gen: (u) => ({ k: pick(u, [4, 6, 8, 10, 12, 14, 16, 20]) }),
-      q: ({ k }) => `A lens has ${k} glass–air surfaces. A ghost forms when light reflects off one surface, back off an earlier one, and then reaches the sensor. How many such two-reflection ghosts are there?`,
+      q: ({ k }) => x('A lens has {k} glass–air surfaces. A ghost forms when light reflects off one surface, back off an earlier one, and then reaches the sensor. How many such two-reflection ghosts are there?', { k }),
       answer: ({ k }) => (k * (k - 1)) / 2, unit: 'ghosts', tol: 0,
       hint: 'Every pair of surfaces makes one ghost. How many pairs can you choose from k surfaces?',
-      solution: ({ k }) => `Each pair of surfaces gives one ghost: k(k − 1)/2 = ${k} × ${k - 1} / 2 = ${(k * (k - 1)) / 2}.`,
+      solution: ({ k }) => x('Each pair of surfaces gives one ghost: k(k − 1)/2 = {k} × {k1} / 2 = {n}.', { k, k1: k - 1, n: (k * (k - 1)) / 2 }),
       set: ({ k }) => (k === 10 ? { lens: 'double-gauss' } : k === 6 ? { lens: 'cooke' } : null),
     },
   ],
@@ -115,11 +115,11 @@ function card(ex, seed0) {
     if (ok === null) { verdict.textContent = t('Type a number.'); return; }
     tries++;
     verdict.className = 'ex-verdict ' + (ok ? 'right' : 'wrong');
-    verdict.textContent = ok ? t('Right: {value} {unit}.', { value: num(ex.answer(v), 4), unit: ex.unit }) : tries === 1 ? t('Not yet. Hint:') + ' ' + x(ex.hint) : t('Not yet. Try again, or look at the solution.');
+    verdict.textContent = ok ? t('Right: {value} {unit}.', { value: num(ex.answer(v), 4), unit: x(ex.unit) }) : tries === 1 ? t('Not yet. Hint:') + ' ' + x(ex.hint) : t('Not yet. Try again, or look at the solution.');
   };
   fresh();
   return h('div.ex', {}, h('h3', {}, x(ex.title)), q,
-    h('form.ex-form', { onSubmit: submit }, input, h('span.ex-unit', {}, ex.unit), h('button.tour-btn.primary', { type: 'submit' }, t('Check'))),
+    h('form.ex-form', { onSubmit: submit }, input, h('span.ex-unit', {}, x(ex.unit)), h('button.tour-btn.primary', { type: 'submit' }, t('Check'))),
     verdict, h('div.ex-tools', {}, show, inLab, h('button.tour-btn', { type: 'button', onClick: () => { seed = (seed + 0x9e3779b9) >>> 0; fresh(); } }, t('New numbers'))), sol);
 }
 

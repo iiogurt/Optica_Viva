@@ -159,7 +159,7 @@ export default function mount(root, meta) {
 
   root.append(rule(String.raw`\[N_\star \approx \frac{1}{4}\left(\frac{\pi B\theta_\star}{\lambda}\right)^2\]
 <p>A Bracewell pair leaks this share of a star of angular radius \(\theta_\star\). For the Sun seen from 10 pc (\(\theta_\star\) = 0.465 mas), a 10 m baseline and 10 µm light, \(N_\star = 1.3\times10^{-5}\). An Earth there has a contrast of \(8\times10^{-8}\), so even a perfect pair leaves about 150 times more starlight than planet light: the leak is steady and can be calibrated, but its photon noise remains.</p>`,
-    String.raw`The formula is for a pair and a small, uniform stellar disc. Arrays of four can null as \(\theta_\star^4\) or \(\theta_\star^6\), and then the instrument's own errors, of the order of \((\delta\phi^2 + \delta a^2)/4\), set the floor: a nanometre of path error at 10 µm already gives about \(2\times10^{-7}\).`));
+    String.raw`The formula is for a pair and a small, uniform stellar disc. Arrays of four can null as \(\theta_\star^4\) or \(\theta_\star^6\), and then the instrument's own errors, of the order of \((\delta\phi^2 + \delta a^2)/4\), set the floor: a nanometre of path error at 10 µm already gives about \(10^{-7}\).`));
   root.append(theory('Cancelling a star', String.raw`
 <div class="theory-cols"><div>
 <h3>Transmission maps</h3>

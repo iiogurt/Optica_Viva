@@ -3,11 +3,11 @@ import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/pa
 import { plot } from '../lib/plot.js';
 import { wavelengthRGB } from '../lib/color.js';
 import { airRefractivityPT, refraction, dispersion, adcPrism, adcAngle, residual } from '../lib/adc.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
 
 const D2R = Math.PI / 180;
-const SITES = { sea: { name: 'Sea level (1013 hPa, 15 °C)', P: 101325, T: 15 }, paranal: { name: 'Paranal, 2635 m (743 hPa, 10 °C)', P: 74300, T: 10 }, mk: { name: 'Mauna Kea, 4205 m (615 hPa, 2 °C)', P: 61500, T: 2 } };
-const PAIRS = { bkf2: ['N-BK7', 'F2', 'N-BK7 / F2'], fkf: ['N-FK51A', 'N-SF5', 'N-FK51A / N-SF5'], caf: ['CaF2', 'Fused silica', 'CaF₂ / fused silica'] };
+const SITES = { sea: { name: N_('Sea level (1013 hPa, 15 °C)'), P: 101325, T: 15 }, paranal: { name: 'Paranal, 2635 m (743 hPa, 10 °C)', P: 74300, T: 10 }, mk: { name: 'Mauna Kea, 4205 m (615 hPa, 2 °C)', P: 61500, T: 2 } };
+const PAIRS = { bkf2: ['N-BK7', 'F2', 'N-BK7 / F2'], fkf: ['N-FK51A', 'N-SF5', 'N-FK51A / N-SF5'], caf: ['CaF2', 'Fused silica', N_('CaF₂ / fused silica')] };
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['space'] }));
@@ -102,7 +102,7 @@ export default function mount(root, meta) {
     const zs = Array.from({ length: 76 }, (_, i) => i), s = M.s;
     plot(ctx, w, hh, {
       title: t('Dispersion {a}–{b} nm vs zenith angle', { a: M.st.l0, b: M.st.l1 }), x: { min: 0, max: 75, label: 'zenith angle (°)' }, y: { min: 0, max: Math.max(0.5, dispersion(M.st.l0, M.st.l1, 75 * D2R, s.P, s.T) * 1.05), label: 'dispersion (″)' },
-      series: Object.entries(SITES).map(([key, si], i) => ({ data: zs.map((z) => [z, dispersion(M.st.l0, M.st.l1, z * D2R, si.P, si.T)]), color: ['#ff9cc0', '#ffb547', '#6ad7ff'][i], width: key === M.st.site ? 2.4 : 1.2, label: si.name.split(' (')[0] })),
+      series: Object.entries(SITES).map(([key, si], i) => ({ data: zs.map((z) => [z, dispersion(M.st.l0, M.st.l1, z * D2R, si.P, si.T)]), color: ['#ff9cc0', '#ffb547', '#6ad7ff'][i], width: key === M.st.site ? 2.4 : 1.2, label: t(si.name).split(' (')[0] })),
       hlines: [{ y: M.st.seeing, color: 'rgba(255,255,255,0.35)', label: 'seeing FWHM' }], vlines: [{ x: M.st.z, color: 'rgba(255,255,255,0.35)' }], legend: true,
     });
   }
@@ -117,9 +117,9 @@ export default function mount(root, meta) {
 <h3>Refraction and its dispersion</h3>
 <p>Light entering the atmosphere obliquely is bent towards the vertical. For a plane-parallel atmosphere only the refractive index at the telescope matters, and the apparent elevation gain is</p>
 \[R \approx (n-1)\tan z,\]
-<p>about 58″ at 45° from the zenith at sea level. Edlén's formula for standard air,</p>
+<p>about 57″ at 45° from the zenith at sea level. Edlén's formula for standard air,</p>
 \[(n-1)\times10^8 = 8342.54 + \frac{2\,406\,147}{130-\sigma^2} + \frac{15\,998}{38.9-\sigma^2},\quad \sigma = 1/\lambda\ [\mu\text{m}^{-1}],\]
-<p>scaled by pressure and temperature, makes \(n-1\) about 1.5 % larger at 400 nm than at 700 nm. The star becomes a short vertical spectrum, blue end towards the zenith, of length \([n(\lambda_1)-n(\lambda_2)]\tan z\). At 60° that is 2.5″ at sea level and 1.9″ at Paranal, where the air is thinner. Seeing at good sites is 0.5–0.8″, adaptive optics reaches 0.05″, so the smear soon dominates. For spectroscopy, part of the light misses a narrow slit unless the slit lies along the parallactic angle (Filippenko 1982).</p>
+<p>scaled by pressure and temperature, makes \(n-1\) about 2.5 % larger at 400 nm than at 700 nm. The star becomes a short vertical spectrum, blue end towards the zenith, of length \([n(\lambda_1)-n(\lambda_2)]\tan z\). At 60° that is 2.5″ at sea level and 1.9″ at Paranal, where the air is thinner. Seeing at good sites is 0.5–0.8″, adaptive optics reaches 0.05″, so the smear soon dominates. For spectroscopy, part of the light misses a narrow slit unless the slit lies along the parallactic angle (Filippenko 1982).</p>
 </div><div>
 <h3>The atmospheric dispersion corrector</h3>
 <p>An ADC is a pair of identical prism doublets in a converging or collimated beam. Each doublet combines two glasses with apex angles chosen so that the deviation vanishes at a central wavelength, \(A_1(n_1-1) = A_2(n_2-1)\), leaving a dispersion \(\delta(\lambda) = A_1(n_1-1) - A_2(n_2-1)\). Rotating the two doublets by \(\pm\theta\) about the axis adds their dispersions as vectors: \(2\delta\cos\theta\) along one direction, while the perpendicular components cancel. Setting \(\cos\theta\) for each zenith angle cancels the atmosphere's dispersion. Since glass and air disperse with different curve shapes, a small <em>secondary spectrum</em> remains (the green curve). Good glass pairs make it a few hundredths of an arcsecond. The plane-parallel formula is accurate to about 1 % below 70°. Water vapour, which lowers the refractivity slightly, is neglected.</p>

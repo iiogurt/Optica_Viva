@@ -11,8 +11,8 @@ import { t, N_ } from '../lib/i18n.js';
 
 const INF = lut('inferno'), VIR = lut('viridis');
 const TELS = {
-  hubble: { name: 'Hubble-like: 2.4 m, f/24, primary f/2.3', D: 2.4, N: 24, N1: 2.3, b: 1.5, eps: 0.33 },
-  amateur: { name: 'Observatory RC: 0.4 m, f/8, primary f/3', D: 0.4, N: 8, N1: 3, b: 0.25, eps: 0.42 },
+  hubble: { name: N_('Hubble-like: 2.4 m, f/24, primary f/2.3'), D: 2.4, N: 24, N1: 2.3, b: 1.5, eps: 0.33 },
+  amateur: { name: N_('Observatory RC: 0.4 m, f/8, primary f/3'), D: 0.4, N: 8, N1: 3, b: 0.25, eps: 0.42 },
 };
 const FORMS = { cassegrain: N_('Classical Cassegrain'), rc: 'Ritchey–Chrétien', dk: 'Dall–Kirkham' };
 const ARCMIN = Math.PI / 180 / 60;
@@ -206,7 +206,7 @@ export default function mount(root, meta) {
       const c = conics(tel, f), sd = seidelTwoMirror(tel, c.K1, c.K2);
       return { data: xs.map((a) => [a, Math.max(1, rmsPoly(fieldPoly(sd, [(a * ARCMIN) / THREF, 0], {}, st.curved), T.eps, 12, 24) * 1e9)]), color: colors[f], width: f === st.form ? 2.4 : 1.3, label: t('{form} (aligned)', { form: t(FORMS[f]) }) };
     });
-    series.push({ data: xs.map((a) => [a, Math.max(1, rmsPoly(fieldPoly(S.sd, [(a * ARCMIN) / THREF, 0], S.mis, st.curved), T.eps, 12, 24) * 1e9)]), color: '#fff', width: 1.6, dash: [5, 3], label: 'current, with errors' });
+    series.push({ data: xs.map((a) => [a, Math.max(1, rmsPoly(fieldPoly(S.sd, [(a * ARCMIN) / THREF, 0], S.mis, st.curved), T.eps, 12, 24) * 1e9)]), color: '#fff', width: 1.6, dash: [5, 3], label: t('current, with errors') });
     plot(ctx, w, hh, {
       title: 'RMS wavefront error along the field (+x)', x: { min: 0, max: fmax, label: 'field angle (arcmin)' }, y: { min: 1, max: 1e4, log: true, label: 'RMS (nm)' },
       series, hlines: [{ y: (lam / 14) * 1e9, color: 'rgba(120,230,160,0.6)' }], vlines: [{ x: st.field, color: 'rgba(255,255,255,0.25)' }],

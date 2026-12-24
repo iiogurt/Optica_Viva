@@ -126,7 +126,7 @@ export default function mount(root, meta) {
   }
 
   // ── reciprocity failure ──
-  const sec2 = h('section.block', {}, h('h2', {}, 'Reciprocity failure'));
+  const sec2 = h('section.block', {}, h('h2', {}, t('Reciprocity failure')));
   const rctl = controls({ t: { type: 'range', label: 'Metered exposure time', min: 0.1, max: 300, log: true, value: 30, unit: 's' }, p: { type: 'range', label: 'Schwarzschild exponent p', min: 0.6, max: 1, step: 0.01, value: 0.8 } }, () => updR());
   const rro = h('div');
   const rplot = stage({ aspect: 2.3, label: '', draw: drawR, cls: 'plain', minH: 200 });

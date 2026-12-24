@@ -6,20 +6,20 @@ import { makeRng } from '../lib/random.js';
 import { fluxAt, intensity, orbit, zAt, precision, transitSNR, sampleTransit, REARTH, AU } from '../lib/transit.js';
 import { view3d } from '../lib/gl3d.js';
 import { transitScene } from '../lib/transit3d.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
 
 // Planet radius (Earth radii), period (d), stellar mass and radius (solar), impact parameter, V.
 const SYSTEMS = {
-  earth: { name: 'Earth and the Sun (seen from afar)', Rp: 1, P: 365.25, M: 1, R: 1, b: 0, V: 10 },
-  jupiter: { name: 'Jupiter and the Sun', Rp: 11.21, P: 4332.6, M: 1, R: 1, b: 0, V: 10 },
-  hd209: { name: 'HD 209458 b (hot Jupiter)', Rp: 15.2, P: 3.5247, M: 1.12, R: 1.16, b: 0.51, V: 7.65 },
-  trappist: { name: 'TRAPPIST-1 e (red dwarf)', Rp: 0.92, P: 6.099, M: 0.0898, R: 0.1192, b: 0.24, V: 18.8 },
+  earth: { name: N_('Earth and the Sun (seen from afar)'), Rp: 1, P: 365.25, M: 1, R: 1, b: 0, V: 10 },
+  jupiter: { name: N_('Jupiter and the Sun'), Rp: 11.21, P: 4332.6, M: 1, R: 1, b: 0, V: 10 },
+  hd209: { name: N_('HD 209458 b (hot Jupiter)'), Rp: 15.2, P: 3.5247, M: 1.12, R: 1.16, b: 0.51, V: 7.65 },
+  trappist: { name: N_('TRAPPIST-1 e (red dwarf)'), Rp: 0.92, P: 6.099, M: 0.0898, R: 0.1192, b: 0.24, V: 18.8 },
 };
 const SCOPES = {
-  backyard: { name: 'Backyard telescope, 20 cm (1 mmag floor)', D: 0.2, floor: 1000, q: 0.4 },
-  tess: { name: 'TESS, 10.5 cm (60 ppm floor)', D: 0.105, floor: 60, q: 0.5 },
-  kepler: { name: 'Kepler, 0.95 m (20 ppm floor)', D: 0.95, floor: 20, q: 0.5 },
-  jwst: { name: 'JWST, 6.5 m (10 ppm floor)', D: 6.5, floor: 10, q: 0.4 },
+  backyard: { name: N_('Backyard telescope, 20 cm (1 mmag floor)'), D: 0.2, floor: 1000, q: 0.4 },
+  tess: { name: N_('TESS, 10.5 cm (60 ppm floor)'), D: 0.105, floor: 60, q: 0.5 },
+  kepler: { name: N_('Kepler, 0.95 m (20 ppm floor)'), D: 0.95, floor: 20, q: 0.5 },
+  jwst: { name: N_('JWST, 6.5 m (10 ppm floor)'), D: 6.5, floor: 10, q: 0.4 },
 };
 
 export default function mount(root, meta) {

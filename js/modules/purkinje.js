@@ -12,7 +12,7 @@ const NAMES = { day: N_('Daylight (D65)'), moon: N_('Moonlight (≈ 4100 K)'), l
 const RED = 14, BLUE = 12; // ColorChecker 'Red' and 'Blue'
 
 export default function mount(root, meta) {
-  root.append(header({ ...meta, domains: ['photo', 'cinema'] }));
+  root.append(header({ ...meta, domains: ['photo', 'video'] }));
   root.append(idea(String.raw`<p>At dusk, red flowers turn dark long before blue ones do. The eye has two kinds of light sensors: <em>cones</em>, which see colour and work in bright light, and <em>rods</em>, which work in dim light, see no colour and respond best to blue-green light. As the light fades the rods take over, so reds, which rods hardly see, sink towards black while blues stay bright, and all colours fade to grey. The Czech physiologist Jan Purkinje described it in 1825.</p>`, [
     'Lower the <strong>brightness</strong> from daylight to moonlight: which turns darker, the red patch or the blue one?',
     'Light the scene with <strong>low-pressure sodium</strong> street lamps: what happens to the colours, and why?',
@@ -119,7 +119,7 @@ export default function mount(root, meta) {
 
   root.append(rule(String.raw`\[L_\text{mes} = \frac{m L_p + (1-m)\,L_s V'(\lambda_0)}{m + (1-m)\,V'(\lambda_0)}\]
 <p>Between about 0.005 and 5 cd/m² (of mesopic luminance) the eye works with cones and rods together, weighted by \(m\). In daylight-coloured light, with the eye adapted to a scene averaging 0.1 cd/m² (deep twilight), \(m = 0.48\): the red patch, 1.9 times as bright as the blue one in daylight vision, now looks only 0.74 times as bright.</p>`,
-    String.raw`Above 5 cd/m² vision is photopic (\(m = 1\)), below 0.005 cd/m² scotopic (\(m = 0\)); with bluish light the mesopic luminance is higher than the photopic one, so the rods' share starts a little sooner. The system describes the brightness of large fields seen around the centre of view; the fovea has no rods, so a small red light looked at directly does not darken in the same way.`));
+    String.raw`Above 5 cd/m² vision is photopic (\(m = 1\)), below 0.005 cd/m² scotopic (\(m = 0\)); with bluish light the mesopic luminance is higher than the photopic one, so the rods take over a little later. The system describes the brightness of large fields seen around the centre of view; the fovea has no rods, so a small red light looked at directly does not darken in the same way.`));
   root.append(theory('Two kinds of photoreceptors', String.raw`
 <div class="theory-cols"><div>
 <h3>Photopic and scotopic</h3>

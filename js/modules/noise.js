@@ -23,7 +23,7 @@ export default function mount(root, meta) {
 
   const ctl = controls({
     sensor: { type: 'select', label: 'Sensor', value: 'ff', options: ['mf', 'ff', 'apsc', 'mft', 'one', 'phone'].map((k) => [k, SENSORS[k].name]) },
-    ev: { type: 'range', label: 'Scene brightness (EV₁₀₀)', min: -2, max: 15, step: 0.5, value: 4, fmt: (v) => v + (v <= 2 ? ' (night street)' : v <= 6 ? ' (indoor)' : v <= 11 ? ' (overcast)' : ' (sun)') },
+    ev: { type: 'range', label: 'Scene brightness (EV₁₀₀)', min: -2, max: 15, step: 0.5, value: 4, fmt: (v) => `${v} (${v <= 2 ? t('night street') : v <= 6 ? t('indoor') : v <= 11 ? t('overcast') : t('sun')})` },
     N: { type: 'range', label: 'f-number', min: 1.4, max: 16, log: true, value: 2.8, fmt: (v) => 'f/' + v.toPrecision(2) },
     t: { type: 'range', label: 'Shutter', min: 1 / 8000, max: 1, log: true, value: 1 / 125, fmt: (v) => (v >= 1 ? v.toFixed(1) + ' s' : '1/' + Math.round(1 / v)) },
     iso: { type: 'range', label: 'ISO (analogue gain)', min: 100, max: 25600, log: true, value: 800, fmt: (v) => Math.round(v) },

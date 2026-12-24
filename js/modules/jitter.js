@@ -125,8 +125,8 @@ export default function mount(root, meta) {
 
   const u0 = (2e-6 / 6.5) * MAS;
   root.append(rule(String.raw`\[S \approx \frac{1}{1 + \frac{\pi^2}{2}\left(\frac{\sigma}{\lambda/D}\right)^2}\]
-<p>Random pointing jitter of \(\sigma\) per axis lowers the peak of a star's image to the Strehl ratio \(S\). For a 6.5 m mirror at 2 µm, \(\lambda/D = ${fmt(u0, 3)}\) mas: 5 mas of jitter is 0.079 λ/D and leaves ${fmt(100 * strehlGauss(5 / u0), 3)} % of the peak; 20 mas leaves ${fmt(100 * strehlGauss(20 / u0), 3)} %.</p>`,
-    String.raw`For a mirror without central obscuration; with an obscuration \(\varepsilon\) the coefficient becomes \(\pi^2(1 + \varepsilon^2)/2\). Treats the core as a Gaussian: within 0.5 % of the exact value up to σ = 0.2 λ/D, overestimating by 6 % at 0.5 λ/D and 11 % at 1 λ/D. Random jitter only; a vibration or drift during the exposure stretches the image in one direction instead, and short exposures freeze part of the motion.`));
+<p>Random pointing jitter of \(\sigma\) per axis lowers the peak of a star's image to the Strehl ratio \(S\). For a 6.5 m mirror at 2 µm, \(\lambda/D = {unit}\) mas: 5 mas of jitter is 0.079 λ/D and leaves {left5} % of the peak; 20 mas leaves {left20} %.</p>`,
+    String.raw`For a mirror without central obscuration; with an obscuration \(\varepsilon\) the coefficient becomes \(\pi^2(1 + \varepsilon^2)/2\). Treats the core as a Gaussian: within 0.5 % of the exact value up to σ = 0.2 λ/D, overestimating by 6 % at 0.5 λ/D and 11 % at 1 λ/D. Random jitter only; a vibration or drift during the exposure stretches the image in one direction instead, and short exposures freeze part of the motion.`, { unit: fmt(u0, 3), left5: fmt(100 * strehlGauss(5 / u0), 3), left20: fmt(100 * strehlGauss(20 / u0), 3) }));
   root.append(theory('Holding still', String.raw`
 <div class="theory-cols"><div>
 <h3>The long-exposure image</h3>

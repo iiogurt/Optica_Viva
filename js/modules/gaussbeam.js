@@ -184,7 +184,7 @@ export default function mount(root, meta) {
 <h3>The complex beam parameter</h3>
 <p>Width and curvature combine into \(1/q = 1/R - i\lambda/\pi w^2\), and a beam \(z\) behind its waist has \(q = z + iz_R\). A lens and a gap act on \(q\) exactly as their ray-transfer matrix acts on a ray's height and angle, \(q' = (Aq + B)/(Cq + D)\) (Kogelnik and Li 1966). A thin lens of focal length \(f\) at distance \(s\) from the waist puts the new waist at</p>
 \[\frac{1}{s + z_R^2/(s - f)} + \frac{1}{s'} = \frac1f\]
-<p>(Self 1983), the thin-lens equation with \(s\) replaced by \(s + z_R^2/(s-f)\). The waist lands beyond the focal plane when the lens is outside \(z_R\) of the laser, and the shift is largest when \(s - f \approx z_R\).</p>
+<p>(Self 1983), the thin-lens equation with \(s\) replaced by \(s + z_R^2/(s-f)\). The waist lands beyond the focal plane when the lens is more than one focal length from the laser's waist, and the shift is largest when \(s - f \approx z_R\).</p>
 </div><div>
 <h3>Beam quality</h3>
 <p>A real laser beam spreads faster than the ideal one with the same waist. Its second-moment width still follows \(w(z)\), with \(z_R = \pi w_0^2/M^2\lambda\) and \(\theta = M^2\lambda/\pi w_0\): the beam behaves like an ideal Gaussian of waist \(w_0/M\), its embedded Gaussian, magnified \(M\) times (Siegman). \(M^2 \ge 1\), and the product of waist and angle, \(w_0\theta = M^2\lambda/\pi\), is fixed: no lens can improve it.</p>

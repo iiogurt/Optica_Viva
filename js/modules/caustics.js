@@ -132,7 +132,7 @@ export default function mount(root, meta) {
 \[d'_t = \frac{d\cos^3\theta_a}{n\cos^3\theta_w},\qquad d'_s = d\,\frac{\tan\theta_w}{\tan\theta_a}.\]
 <p>Straight down both equal \(d/n\); at a slant the image is astigmatic, which is why tiles on a pool floor look drawn out and blurred near the far side.</p>
 <h3>Colour</h3>
-<p>Water's index falls from 1.341 in the blue to 1.331 in the red, so the blue image of a caustic lies slightly deeper than the red one: steep waves give the brightest lines coloured edges. The water also absorbs red light along the path down and back up.</p>
+<p>Water's index falls from 1.341 in the blue to 1.331 in the red, so the waves focus blue light slightly shallower than red: steep waves give the brightest lines coloured edges. The water also absorbs red light along the path down and back up.</p>
 </div></div>`));
   root.append(references([
     'J. F. Nye, <i>Natural Focusing and Fine Structure of Light: Caustics and Wave Dislocations</i>, Institute of Physics Publishing (1999).',

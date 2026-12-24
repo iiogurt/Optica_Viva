@@ -191,7 +191,7 @@ export default function mount(root, meta) {
       title: 'Wagon-wheel effect: apparent vs true speed', x: { min: 0, max: 600, label: 'true wheel speed (rpm)' }, y: { min: -(st.fps / st.spokes) * 30 * 1.1, max: (st.fps / st.spokes) * 30 * 1.1, label: 'apparent (rpm)' },
       series: [{ data: xs.map((r) => [r, app(r)]), color: '#6ad7ff', width: 2 }],
       hlines: [{ y: 0, color: 'rgba(255,255,255,0.3)', dash: [] }],
-      vlines: [1, 2, 3].map((k) => ({ x: (k * st.fps * 60) / st.spokes, color: 'rgba(107,227,164,0.5)', label: k === 1 ? 'frozen' : '' })),
+      vlines: [1, 2, 3].map((k) => ({ x: (k * st.fps * 60) / st.spokes, color: 'rgba(107,227,164,0.5)', label: k === 1 ? t('frozen') : '' })),
     });
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(st.wrpm), Y(app(st.wrpm)), 5, 0, 7); ctx.fill();
   }

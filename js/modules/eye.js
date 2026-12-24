@@ -1,5 +1,6 @@
 import { h, controls, stage, readouts, texNum, fmt } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
+import { x as expl } from '../lib/explain.js';
 import { latest } from '../lib/compute.js';
 import { plot } from '../lib/plot.js';
 import { wavelengthCSS } from '../lib/color.js';
@@ -91,7 +92,7 @@ export default function mount(root, meta) {
   }
 
   // ── pupil size and image quality ──
-  const sec2 = h('section.block', {}, h('h2', {}, 'Pupil size, aberrations and the retinal image'));
+  const sec2 = h('section.block', {}, h('h2', {}, t('Pupil size, aberrations and the retinal image')));
   const pctl = controls({
     p: { type: 'range', label: 'Pupil diameter', min: 1, max: 8, step: 0.1, value: 3, unit: 'mm' },
     hoa: { type: 'range', label: 'Higher-order aberrations (× typical)', min: 0, max: 2, step: 0.05, value: 1 },
@@ -149,7 +150,7 @@ export default function mount(root, meta) {
   }
 
   // ── circle of confusion ──
-  const sec3 = h('section.block', {}, h('h2', {}, 'From visual acuity to the circle of confusion'));
+  const sec3 = h('section.block', {}, h('h2', {}, t('From visual acuity to the circle of confusion')));
   const cctl = controls({
     pw: { type: 'range', label: 'Print width', min: 100, max: 1500, log: true, value: 254, unit: 'mm' },
     V: { type: 'range', label: 'Viewing distance', min: 150, max: 3000, log: true, value: 250, unit: 'mm' },
@@ -158,7 +159,7 @@ export default function mount(root, meta) {
   }, () => updC());
   const cro = h('div');
   const ccalc = liveCalc();
-  sec3.append(lab([h('div.card', { style: { padding: '14px' } }, h('p', {}, 'The depth-of-field scales on lenses assume that a blur smaller than the circle of confusion looks sharp. That limit is not optical: it is the blur that a viewer cannot see in the final print. A 1′ acuity is the eye at its best; the traditional value corresponds to about 2.3′, a relaxed criterion for a print viewed from a distance equal to its diagonal.'))], [h('div.card', {}, cctl.el), h('div.card', {}, cro), ccalc.el]));
+  sec3.append(lab([h('div.card', { style: { padding: '14px' } }, h('p', {}, expl('The depth-of-field scales on lenses assume that a blur smaller than the circle of confusion looks sharp. That limit is not optical: it is the blur that a viewer cannot see in the final print. A 1′ acuity is the eye at its best; the traditional value corresponds to about 2.3′, a relaxed criterion for a print viewed from a distance equal to its diagonal.')))], [h('div.card', {}, cctl.el), h('div.card', {}, cro), ccalc.el]));
   root.append(sec3);
   function updC() {
     const st = cctl.state, E2 = st.pw / st.sw, c = cocFromAcuity(st.V, st.acu, E2), diag = Math.hypot(st.sw, st.sw / 1.5);
@@ -176,7 +177,7 @@ export default function mount(root, meta) {
 <h3>A 60-dioptre camera</h3>
 <p>Le Grand's full theoretical eye has a cornea (n = 1.3771) and a crystalline lens (n = 1.42) between aqueous and vitreous humours. It totals 59.94 D, an image-side focal length of 22.3 mm in the vitreous, so one arc minute spans 4.9 µm on the retina. The ocular media disperse almost like water. The eye therefore has about 1–1.2 D of longitudinal chromatic aberration across the visible, far more than any camera lens is allowed. The model reproduces the measured "chromatic eye" of Thibos et al. within 10 % without fitting. We do not see colour fringes, because the visual system weights the middle of the spectrum, the macular pigment absorbs blue, and blue cones are absent from the central fovea.</p>
 <h3>The best pupil</h3>
-<p>A small pupil is diffraction-limited: its cut-off frequency \(D/\lambda\) is 31 cycles/degree at 1 mm. A large pupil lets in the aberrations, dominated by spherical aberration, which grows as the fourth power of the diameter. The retinal image is best at a pupil of 2.5–3.5 mm (Campbell &amp; Gubisch 1966), where the MTF at 60 cycles/degree just reaches the Nyquist frequency of the foveal cone mosaic (≈ 2.5 µm spacing). Optics and sampling are matched. The Stiles–Crawford effect, the lower efficiency of cones for light entering near the pupil margin, acts as a Gaussian apodisation \(10^{-0.05 r^2}\) that softens the effect of a large pupil.</p>
+<p>A small pupil is diffraction-limited: its cut-off frequency \(D/\lambda\) is 31 cycles/degree at 1 mm. A large pupil lets in the aberrations, dominated by spherical aberration, which grows as the fourth power of the diameter. The retinal image is best at a pupil of 2.5–3.5 mm (Campbell &amp; Gubisch 1966), where the MTF still just reaches 60 cycles/degree, the Nyquist frequency of the foveal cone mosaic (≈ 2.5 µm spacing). Optics and sampling are matched. The Stiles–Crawford effect, the lower efficiency of cones for light entering near the pupil margin, acts as a Gaussian apodisation \(10^{-0.05 r^2}\) that softens the effect of a large pupil.</p>
 </div><div>
 <h3>From acuity to the circle of confusion</h3>
 <p>If the eye resolves an angle \(\alpha\) at viewing distance \(V\), a print enlarged \(E\) times can hide blur up to</p>

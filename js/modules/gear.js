@@ -10,7 +10,7 @@ import { CAMERAS, pitchOf } from '../lib/equipment.js';
 import { linearPlanes, vignetting, fitDistortion, undistort, distortPoint } from '../lib/gear.js';
 import { t, N_ } from '../lib/i18n.js';
 
-const TESTS = { sharp: 'Sharpness (slanted edge)', vig: 'Vignetting (flat field)', dist: 'Distortion (straight line)' };
+const TESTS = { sharp: `${N_('Sharpness')} (slanted edge)`, vig: `${N_('Vignetting')} (flat field)`, dist: `${N_('Distortion')} (straight line)` };
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'video', 'space'] }));
@@ -222,7 +222,7 @@ export default function mount(root, meta) {
   root.append(theory('How the measurements work', String.raw`
 <div class="theory-cols"><div>
 <h3>Slanted edge (ISO 12233 e-SFR)</h3>
-<p>The selected region is decoded from sRGB to linear light. In every row the edge position is the centroid of the derivative; a straight line fitted through these positions gives the edge's angle and offset. Because the edge is slightly tilted, every pixel lies at a different sub-pixel distance from it: projecting all pixels onto the edge normal and averaging them in quarter-pixel bins builds an oversampled edge-spread function (ESF). Its derivative is the line-spread function (LSF); after a Hamming window, the magnitude of its Fourier transform, normalised at zero frequency and corrected for the finite-difference derivative, is the MTF. Done per colour channel, the edge offsets give the lateral colour shift.</p>
+<p>The selected region is decoded from sRGB to linear light. In every row the edge position is the centroid of the derivative; a straight line fitted through these positions gives the edge's angle and offset. Because the edge is slightly tilted, every pixel lies at a different sub-pixel distance from it: projecting all pixels onto the edge normal and averaging them in quarter-pixel bins builds an oversampled edge-spread function (ESF). Its derivative is the line-spread function (LSF); after a Hamming window, the modulus of its Fourier transform, normalised at zero frequency and corrected for the finite-difference derivative, is the MTF. Done per colour channel, the edge offsets give the lateral colour shift.</p>
 </div><div>
 <h3>Flat field</h3>
 <p>A photograph of an evenly lit, featureless surface (a white wall, a sheet over the lens against the sky) records only the lens and sensor's falloff. The page averages linear luminance in a 32 × 32 grid, normalises to the centre and reports each corner in stops.</p>

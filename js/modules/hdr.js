@@ -4,17 +4,17 @@ import { latest } from '../lib/compute.js';
 import { passes } from '../lib/budget.js';
 import { plot, logRange } from '../lib/plot.js';
 import { snr, dynamicRange } from '../lib/hdr.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
 
 const CAMS = {
-  ff: { name: 'Full-frame CMOS (FWC 50 000 e⁻, read 3 e⁻)', k: 1000, fwc: 50000, read: 3, bits: 14 },
-  aps: { name: 'APS-C, dual-gain (FWC 25 000 e⁻, read 1.5 e⁻)', k: 500, fwc: 25000, read: 1.5, bits: 14 },
-  phone: { name: 'Phone sensor (FWC 6000 e⁻, read 2 e⁻)', k: 120, fwc: 6000, read: 2, bits: 12 },
+  ff: { name: N_('Full-frame CMOS (FWC 50 000 e⁻, read 3 e⁻)'), k: 1000, fwc: 50000, read: 3, bits: 14 },
+  aps: { name: N_('APS-C, dual-gain (FWC 25 000 e⁻, read 1.5 e⁻)'), k: 500, fwc: 25000, read: 1.5, bits: 14 },
+  phone: { name: N_('Phone sensor (FWC 6000 e⁻, read 2 e⁻)'), k: 120, fwc: 6000, read: 2, bits: 12 },
 };
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['photo', 'video'] }));
-  root.append(idea(String.raw`<p>A sunset can be a million times brighter near the sun than in the deepest shadows, while a camera sensor records a range of only a few thousand to one in a single shot. Expose for the sky and the shadows turn black; expose for the shadows and the sky turns white.</p>
+  root.append(idea(String.raw`<p>A sunset can be a million times brighter near the sun than in the deepest shadows, while a camera sensor records a range of only about ten thousand to one in a single shot. Expose for the sky and the shadows turn black; expose for the shadows and the sky turns white.</p>
 <p>There are two ways out. A <strong>graduated filter</strong>, dark at the top and clear at the bottom, holds back the bright sky before the light reaches the sensor. Or you take several photos at different exposures, a <strong>bracket</strong>, and merge them, using the dark frames for the highlights and the bright ones for the shadows.</p>`, [
     "Set <strong>Bracketed frames</strong> to 1: the sky clips or the shadows drown in noise. Then try 3 and 5 frames.",
     "With a single frame, add 3 stops of <strong>Graduated ND</strong> and move its transition to the horizon.",
@@ -73,7 +73,7 @@ export default function mount(root, meta) {
   function draw() {
     ['shot', 'merged', 'fused'].forEach((k) => { if (R) R['c_' + k] = null; });
     [shot, merged, fused].forEach((x) => x.redraw());
-    note.textContent = R ? `Middle frame: ${(100 * R.clipFrac).toFixed(1)} % of pixels clipped, ${(100 * R.darkFrac).toFixed(0)} % below 10 × the read noise. ${R.W}×${R.H} px, computed in the worker.` : '';
+    note.textContent = R ? t('Middle frame: {a} % of pixels clipped, {b} % below 10 × the read noise. {w}×{h} px, computed in the worker.', { a: (100 * R.clipFrac).toFixed(1), b: (100 * R.darkFrac).toFixed(0), w: R.W, h: R.H }) : '';
   }
   function drawImg(ctx, w, hh, key) {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, hh);
@@ -92,7 +92,7 @@ export default function mount(root, meta) {
     plot(ctx, w, hh, {
       title: 'SNR of the radiance estimate vs scene radiance', x: { min: 1e-2, max: 1e6, log: true, label: 'scene radiance (foreground ≈ 1, sun ≈ 10⁵)' }, y: { min: 0.3, max: 1000, log: true, label: 'SNR' },
       series: [
-        ...times.map((t, i) => ({ data: xs.map((x) => [x, Math.max(0.3, snr(x, [t], cam))]), color: 'rgba(255,255,255,0.3)', width: 1, dash: [3, 3], label: i === 0 ? 'single frames' : undefined })),
+        ...times.map((tk, i) => ({ data: xs.map((x) => [x, Math.max(0.3, snr(x, [tk], cam))]), color: 'rgba(255,255,255,0.3)', width: 1, dash: [3, 3], label: i === 0 ? t('single frames') : undefined })),
         { data: xs.map((x) => [x, Math.max(0.3, snr(x, times, cam))]), color: '#ffb547', width: 2.2, label: 'merged (inverse-variance)' },
       ],
       bands: [{ x: [0.09, 4], color: 'rgba(106,215,255,0.07)' }, { x: [60, 1500], color: 'rgba(255,181,71,0.07)' }],

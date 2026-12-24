@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Every laboratory's explanation in German, French and Spanish**: the idea, things to try, rule of thumb, derivation, intuition check, guided tour and exercises of the 107 pages that were still English, and all 185 glossary definitions. The nine mission planners' advice, computed from your settings, is translated too. The catalogue's longer texts and the notes in the reference lists stay in English.
+- `docs/TRANSLATING.md`, a guide for translators, and `scripts/explain.mjs` options to write a worksheet (`--sheet`), merge it (`--merge`) and compare every formula, tag, link, placeholder and glossary term with the English (`--check`).
+- About 150 names that menus, readouts and charts still showed in English on translated pages: lenses, apertures, Zernike terms, light sources, test patches, spectrographs, observatories and planets.
+
+### Changed
+
+- The German and Spanish interface addresses the reader as "du" and "tú" throughout; some strings used the formal form.
+- Glossary terms are no longer marked where a page uses the word in another sense (a lens's "magnification" on the gravitational-lensing pages, for example).
+
+### Fixed
+
+- **Errors in the English explanations**, found while translating and checked against the pages' own calculations. The larger ones: starshade (moving the telescope *farther* away lets starlight leak; F ≳ 15, not ≲), black hole (√27 gravitational radii is the shadow's radius, not its width), wavefront sensing (the example residual is 250 nm, not 150 nm), sunset colours (under 3 % is what is left of green, not blue), bench, satellite trails (1 ms of light per pixel, not 18 ms), radial velocity, eclipse mission (thirteen stops, not fifteen), surveillance mission (a lens 1.4 times longer, not three times), Purkinje shift (bluish light delays the rods' share), burst photography, EMCCD, atmospheric dispersion, underwater, floating elements and caustics.
+- Earth observation and the satellite mission use the solar irradiance at the top of the atmosphere, 1.86 W m⁻² nm⁻¹ at 550 nm (ASTM E490), instead of 1.5; signal-to-noise ratios rise by about 11 %.
+- The peak polarisation of Rayleigh-scattered light is 0.95 for air, not 0.94, and coherent imaging overshoots an edge by 19 %, not 18 %.
+- Portrait mission: an infinite sharp zone shows "∞" instead of "Infinity m"; the camera comparison says "equal" instead of "equal by 0.0 stops"; slider values no longer show rounding residue such as 2.4000000000000004.
+
 ## [1.121.0] - 2026-12-24
 
 ### Added

@@ -107,7 +107,7 @@ export default function mount(root, meta) {
     ro.replaceChildren(readouts([
       ['Sensor', `${Math.round((g.M * g.N))} × ${Math.round(g.Mh * g.N)} px of ${fmt(PIX * 1000, 3)} µm`],
       ['Microlenses = picture pixels', `${g.M} × ${g.Mh}, pitch ${fmt(g.p * 1000, 3)} µm`],
-      ['Views across the lens', `${g.N} × ${g.N} (${apertureViews(g, 1).length} inside the round aperture)`],
+      ['Views across the lens', t('{n} × {n} ({m} inside the round aperture)', { n: g.N, m: apertureViews(g, 1).length })],
       ['Each view sees the lens at', `f/${fmt(g.N * g.fnum, 3)}`],
       ['Views in this photograph', `${views}`],
       ['Refocusable range (blur ≤ √2 microlenses)', `${dist(lf[0])} – ${dist(lf[1])}`],

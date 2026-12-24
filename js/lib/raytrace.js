@@ -4,6 +4,7 @@
 // Units: mm. z is the optical axis, light travels toward +z.
 
 import { index } from './glass.js';
+import { N_ } from './i18n.js';
 
 // ── Lens prescriptions ─────────────────────────────────────────────────────────────────
 // Each surface: R (radius, Infinity = plane), t (axial distance to next surface),
@@ -13,7 +14,7 @@ import { index } from './glass.js';
 // convention): paraxial matrices, Seidel sums and optical path then need no special cases.
 export const LENSES = {
   'plano-convex': {
-    name: 'Plano-convex singlet f/5 (N-BK7, convex side to object)',
+    name: N_('Plano-convex singlet f/5 (N-BK7, convex side to object)'),
     epd: 20, field: 3,
     surfaces: [
       { R: 51.5, t: 3.6, glass: 'N-BK7', stop: true },
@@ -21,7 +22,7 @@ export const LENSES = {
     ],
   },
   'plano-convex-rev': {
-    name: 'Plano-convex singlet f/5, reversed (flat side to object)',
+    name: N_('Plano-convex singlet f/5, reversed (flat side to object)'),
     epd: 20, field: 3,
     surfaces: [
       { R: Infinity, t: 3.6, glass: 'N-BK7', stop: true },
@@ -29,7 +30,7 @@ export const LENSES = {
     ],
   },
   'plano-hyperbolic': {
-    name: 'Plano-aspheric singlet f/5 (N-BK7, hyperbolic k = −n², no spherical aberration)',
+    name: N_('Plano-aspheric singlet f/5 (N-BK7, hyperbolic k = −n², no spherical aberration)'),
     epd: 20, field: 3,
     surfaces: [
       { R: Infinity, t: 5, glass: 'N-BK7', stop: true },
@@ -39,7 +40,7 @@ export const LENSES = {
   'achromat': {
     // designed for this project: N-BK7/F2 cemented doublet, f = 100 mm, spherical aberration
     // corrected and F, C brought to a common paraxial focus (solved numerically)
-    name: 'Cemented achromat f/5, 100 mm (N-BK7 / F2)',
+    name: N_('Cemented achromat f/5, 100 mm (N-BK7 / F2)'),
     epd: 20, field: 3,
     surfaces: [
       { R: 44.444, t: 5, glass: 'N-BK7', stop: true },
@@ -48,7 +49,7 @@ export const LENSES = {
     ],
   },
   'cooke': {
-    name: 'Cooke triplet f/5, 50 mm (SK16 / F2 / SK16)',
+    name: N_('Cooke triplet f/5, 50 mm (SK16 / F2 / SK16)'),
     epd: 10, field: 20,
     surfaces: [
       { R: 22.01359, t: 3.25896, glass: 'SK16' },
@@ -60,7 +61,7 @@ export const LENSES = {
     ],
   },
   'double-gauss': {
-    name: 'Double-Gauss f/3, 100 mm (SK2 / SK16 / F5)',
+    name: N_('Double-Gauss f/3, 100 mm (SK2 / SK16 / F5)'),
     epd: 33.3, field: 14,
     surfaces: [
       { R: 54.153246, t: 8.746658, glass: 'SK2' },
@@ -81,7 +82,7 @@ export const LENSES = {
   // fixed). They show what each form does, not any manufacturer's lens.
   'tessar': {
     // a Cooke triplet whose rear element became a cemented doublet (Rudolph, Zeiss 1902)
-    name: 'Tessar type f/5, 50 mm (SK16 / F2 / F5–SK16)',
+    name: N_('Tessar type f/5, 50 mm (SK16 / F2 / F5–SK16)'),
     epd: 10, field: 20,
     surfaces: [
       { R: 22.2546, t: 3.259, glass: 'SK16' },
@@ -95,7 +96,7 @@ export const LENSES = {
   },
   'petzval': {
     // two achromats far apart (Petzval 1840): sharp and fast on axis, curved field at the edges
-    name: 'Petzval portrait type f/4, 100 mm (N-BK7–F2, N-BK7 + F2)',
+    name: N_('Petzval portrait type f/4, 100 mm (N-BK7–F2, N-BK7 + F2)'),
     epd: 25, field: 8,
     surfaces: [
       { R: 83.7582, t: 7, glass: 'N-BK7' },
@@ -110,7 +111,7 @@ export const LENSES = {
   },
   'telephoto': {
     // positive front achromat, negative rear achromat: the lens is shorter than its focal length
-    name: 'Telephoto f/5.6, 200 mm, length 0.79 f (N-BK7–F2, N-BK7–F2)',
+    name: N_('Telephoto f/5.6, 200 mm, length 0.79 f (N-BK7–F2, N-BK7–F2)'),
     epd: 35.7, field: 6,
     surfaces: [
       { R: 40.1736, t: 6, glass: 'N-BK7', stop: true },
@@ -124,7 +125,7 @@ export const LENSES = {
   'retrofocus': {
     // negative front meniscus ahead of a triplet (inverted telephoto, Angénieux 1950): the back
     // focal distance (40 mm) exceeds the focal length, leaving room for an SLR mirror
-    name: 'Retrofocus wide angle f/6, 35 mm, back focus 40 mm (N-BK7 + triplet)',
+    name: N_('Retrofocus wide angle f/6, 35 mm, back focus 40 mm (N-BK7 + triplet)'),
     epd: 5.8333, field: 22,
     surfaces: [
       { R: 17.2003, t: 2.5, glass: 'N-BK7' },
@@ -150,7 +151,7 @@ export const LENSES = {
       [-40.15, 9.8, g(1.64200, 58.1)], [-102.64, 49.36, 'air'],
     ];
     return {
-      name: 'Biogon type f/4.5, 38 mm (Bertele, US 2,721,499)',
+      name: N_('Biogon type f/4.5, 38 mm (Bertele, US 2,721,499)'),
       epd: 38 / 4.5, field: 45,
       surfaces: rx.map(([R, t, glass], i) => ({ R: R * s, t: t * s, glass, ...(i === 7 ? { stop: true } : {}) })),
     };
@@ -160,7 +161,7 @@ export const LENSES = {
   // Its conic constants make it aplanatic (no spherical aberration, no coma): a Ritchey–Chrétien.
   // The central obstruction is not part of this sequential model.
   'hubble': {
-    name: 'Hubble Space Telescope: Ritchey–Chrétien f/24, 2.4 m (as designed)',
+    name: N_('Hubble Space Telescope: Ritchey–Chrétien f/24, 2.4 m (as designed)'),
     epd: 2400, field: 0.05,
     surfaces: [
       { R: -11040, k: -1.0022985, t: -4906.071, glass: 'mirror', stop: true },
@@ -169,7 +170,7 @@ export const LENSES = {
   },
   'hubble-1990': {
     // the primary as polished: conic −1.0139 instead of −1.0023, its edge 2.2 µm too low
-    name: 'Hubble in 1990: primary mirror with conic −1.0139 (the flaw)',
+    name: N_('Hubble in 1990: primary mirror with conic −1.0139 (the flaw)'),
     epd: 2400, field: 0.05,
     surfaces: [
       { R: -11040, k: -1.0139, t: -4906.071, glass: 'mirror', stop: true },
@@ -179,7 +180,7 @@ export const LENSES = {
   'cassegrain': {
     // same layout with a paraboloidal primary and the secondary conic that cancels spherical
     // aberration (solved from the Seidel sums): perfect on axis, but with the paraboloid's coma
-    name: 'Classical Cassegrain f/24, 2.4 m (paraboloid primary, Hubble layout)',
+    name: N_('Classical Cassegrain f/24, 2.4 m (paraboloid primary, Hubble layout)'),
     epd: 2400, field: 0.05,
     surfaces: [
       { R: -11040, k: -1, t: -4906.071, glass: 'mirror', stop: true },
@@ -194,7 +195,7 @@ export const LENSES = {
     // it. The tertiary's 0.19 mm offset along V3 is left out (it changes the coma
     // by about 1.5 nm).
     // The detector sits at the paraxial focus; the field the instruments use lies 8.2′ off the axis.
-    name: 'JWST, published prescription: 6.6 m f/20, field 8.2′ off axis',
+    name: N_('JWST, published prescription: 6.6 m f/20, field 8.2′ off axis'),
     epd: 6600, field: 0.2,
     surfaces: [
       { R: -15879.7, k: -0.9967, t: -7169.0, glass: 'mirror', stop: true },
@@ -209,7 +210,7 @@ export const LENSES = {
     // fold mirror, on-axis field). The tertiary radius makes the Petzval sum zero
     // (1/R₁ − 1/R₂ + 1/R₃ = 0, a flat field); the three conics solve S_I = S_II = S_III = 0.
     // An intermediate image forms just behind the primary; the final image is erect.
-    name: 'Three-mirror anastigmat (Korsch type, JWST layout): 6.5 m f/20',
+    name: N_('Three-mirror anastigmat (Korsch type, JWST layout): 6.5 m f/20'),
     epd: 6500, field: 0.15,
     surfaces: [
       { R: -15880, k: -0.9971452, t: -7169, glass: 'mirror', stop: true },

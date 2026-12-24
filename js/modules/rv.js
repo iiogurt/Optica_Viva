@@ -19,7 +19,7 @@ const MC_MAX = 160, MC_BATCH = 8;
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['space'] }));
-  root.append(idea(String.raw`<p>A planet and its star circle their common centre, so the star moves towards us and away again, by about 12 metres per second for Jupiter and 9 centimetres per second for Earth. That motion shifts the dark lines in the star's spectrum a tiny bit towards blue, then red: by a thousandth of a pixel on the camera, or less.</p>
+  root.append(idea(String.raw`<p>A planet and its star circle their common centre, so the star moves towards us and away again, by about 12 metres per second for Jupiter and 9 centimetres per second for Earth. That motion shifts the dark lines in the star's spectrum a tiny bit towards blue, then red: by about a hundredth of a pixel on the camera for a Jupiter, and a hundred times less for an Earth.</p>
 <p>No single line can be measured that well. But a star has thousands of lines, and every steep flank of every line adds a little information. How much depends on how much light you collect, how sharp the lines are and how fast the star spins.</p>`, [
     'Make the star <strong>spin faster</strong>: why does the precision get worse when the lines just get wider?',
     'Halve the <strong>resolution</strong>: how much worse does it get? Compare an F star with an M star.',

@@ -94,7 +94,7 @@ export default function mount(root, meta) {
   const dctl = controls({ w020: { type: 'range', label: 'Defocus W₀₂₀ of a small disk', min: 0.25, max: 12, step: 0.05, value: 2.5, unit: 'waves' } }, () => recomputeDiff());
   const dview = stage({ aspect: 2.4, label: 'Diffraction PSF', draw: drawDiff, minH: 220 });
   const dnote = h('div.note', { role: 'status' });
-  const diffCard = h('div.card', {}, h('h3', {}, 'Small disks: diffraction'), dctl.el, dview.el, dnote);
+  const diffCard = h('div.card', {}, h('h3', {}, t('Small disks: diffraction')), dctl.el, dview.el, dnote);
   const v3 = view3d({ label: '3-D: real rays from two background points through the iris and the barrel, and where they land on the sensor', aspect: 2.2, minH: 240, yaw: -0.5, pitch: 0.28 });
   root.append(lab([scene.el, note, close.el, v3.el, h('div.card', { style: { padding: '6px' } }, prof.el), diffCard], [h('div.card', {}, ctl.el), h('div.card', {}, ro), calc.el]));
 
@@ -332,7 +332,7 @@ export default function mount(root, meta) {
 
   // ── Your camera, out of focus: the frame convolved with the pupil kernel, in a worker ──
   const CW = 192, CH = 144;
-  const camSec = h('section.block', {}, h('h2', {}, 'Your camera, out of focus'));
+  const camSec = h('section.block', {}, h('h2', {}, t('Your camera, out of focus')));
   const cctl = controls({
     d: { type: 'range', label: 'Blur disk diameter', min: 4, max: 2 * RMAX, step: 1, value: 30, unit: 'px' },
     blades: { type: 'range', label: 'Iris blades (0 = circular)', min: 0, max: 15, step: 1, value: 6, fmt: (v) => (v < 3 ? 'circular' : v) },
@@ -412,7 +412,7 @@ export default function mount(root, meta) {
 <p>which is exactly zero at every whole number of waves. The edge rings are the Fresnel diffraction of the iris rim, and they survive when the disk is only a few dozen Airy diameters across, as for distant lights slightly out of focus, specular highlights, or stopped-down lenses. Averaging over 450–650 nm washes the rings into the soft coloured fringes of real small disks. Spherical aberration (try the Double-Gauss wide open) breaks the zone symmetry, and the profile departs from the pure-defocus curve. The FFT uses the same OPD in µm for every wavelength, so dispersion of the aberrations is neglected in this panel; the traced kernels above include it.</p>
 <h3>Your camera, out of focus</h3>
 <p>The camera section throws the whole frame out of focus with one lens. Every scene point spreads into the same pupil-shaped kernel as in the phenomenological model, so the image is the frame convolved with that kernel. The convolution runs in linear light (the sRGB curve undone first), by FFT in a worker. A camera clips bright lights at white, but street lamps and reflections are often tens to thousands of times brighter, and that excess is what makes bright points bloom into crisp discs. So pixels within 20 % of clipping are given back a gain that rises smoothly to the chosen factor, which keeps their hue. A frame has no depth, so every point is equally out of focus, and the kernel is the same over the whole field: there is no cat's eye at the edges.</p>
-<h3>What both models omit</h3>
+<h3>What the traced model omits</h3>
 <p>Polishing ripples on the real lens surfaces and an apodisation filter are available only in the phenomenological model.</p>
 </div></div>`));
   root.append(references([

@@ -179,7 +179,7 @@ export default function mount(root, meta) {
       ctx.strokeStyle = '#6ad7ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xD, cy - H * 0.3); ctx.lineTo(xD, cy + H * 0.3); ctx.stroke();
       ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(xF, cy, 3.5, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.textAlign = 'center';
-      ctx.fillText(t('primary'), xP, cy + H + 14); ctx.fillText(t('secondary'), xS, cy + H * 0.35 + 14); ctx.fillText(t('detector'), xD, cy + H * 0.3 + 14);
+      ctx.fillText(t('primary mirror'), xP, cy + H + 14); ctx.fillText(t('secondary'), xS, cy + H * 0.35 + 14); ctx.fillText(t('detector'), xD, cy + H * 0.3 + 14);
       ctx.textAlign = 'left'; ctx.fillText(t('{T} °C · shifts drawn ×{k} · focus (gold) against the detector (blue): {d} µm', { T: fmt(s.T, 3), k: fmt(K, 3), d: fmt(M.defocus * 1000, 3) }), 10, hh - 12);
       return;
     }
@@ -250,8 +250,8 @@ export default function mount(root, meta) {
       title: N_('Focus error against temperature'), x: { min: TMIN, max: TMAX, label: N_('temperature (°C)') }, y: { min: -lim, max: lim, label: M0.scope ? N_('focus error (mm)') : N_('focus error (µm)') },
       bands: [{ y: [-dof, dof], color: 'rgba(107,227,164,0.14)' }],
       series: [
-        { data: A, color: '#a8d6ff', width: 1.4, dash: [5, 4], label: M0.scope ? N_('mirrors') : N_('lens') },
-        { data: B, color: '#ffc08a', width: 1.4, dash: [2, 3], label: M0.scope ? N_('truss') : N_('barrel') },
+        { data: A, color: '#a8d6ff', width: 1.4, dash: [5, 4], label: M0.scope ? N_('mirrors') : N_('glass elements') },
+        { data: B, color: '#ffc08a', width: 1.4, dash: [2, 3], label: M0.scope ? N_('truss') : N_('lens barrel') },
         { data: tot, color: '#ffffff', width: 2.2, label: N_('focus error') },
       ],
       vlines: [{ x: s.T, label: N_('now'), color: '#ffd27a' }], hlines: [{ y: dof, label: N_('depth of focus'), color: 'rgba(107,227,164,0.7)' }], legend: true,
@@ -309,7 +309,7 @@ export default function mount(root, meta) {
   update();
 
   root.append(rule(String.raw`\[\frac{1}{f}\frac{df}{dT} = -\gamma,\quad \gamma = \frac{dn/dT}{n-1}-\alpha_g,\qquad \text{in focus when } \gamma_\text{lens} = -\alpha_\text{barrel}\]
-<p>An N-BK7 lens has γ ≈ −1.7 ppm/K, so its focal length grows by 1.7 µm per metre per kelvin, while an aluminium barrel grows 23 µm per metre per kelvin: a 200 mm f/4 lens warmed by 25 K is 107 µm out of focus, more than three times its depth of focus of ±19 µm. In a two-mirror telescope the secondary's movement is multiplied by m² + 1, about 110 for Hubble.</p>`,
+<p>An N-BK7 lens has γ ≈ −1.7 ppm/K, so its focal length grows by 1.7 µm per metre per kelvin, while an aluminium barrel grows 23 µm per metre per kelvin: a 200 mm f/4 lens warmed by 25 K is 107 µm out of focus, more than five times its depth of focus of ±19 µm. In a two-mirror telescope the secondary's movement is multiplied by m² + 1, about 110 for Hubble.</p>`,
     String.raw`Thin lenses in contact, designed as an achromat at 20 °C in air for the d line; uniform temperature everywhere (no gradients, which bend the image as well); linear expansion with fixed coefficients; the telescope traced paraxially on axis. Material expansion coefficients are typical values; the glass constants are SCHOTT's catalogue fits, valid from −100 to +140 °C.`));
   root.append(theory('Temperature, index and focus', String.raw`
 <div class="theory-cols"><div>

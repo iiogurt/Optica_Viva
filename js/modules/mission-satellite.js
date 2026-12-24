@@ -3,7 +3,8 @@ import { h, controls, stage, fmt, texNum } from '../lib/ui.js';
 import { header, lab, idea, rule, theory, references, liveCalc, missionStep } from '../lib/page.js';
 import { MODULES } from '../app.js';
 import { designFor } from '../lib/satellite.js';
-import { t } from '../lib/i18n.js';
+import { t, localNum } from '../lib/i18n.js';
+import { x as expl } from '../lib/explain.js';
 import { groundScene, imageFromOrbit } from '../lib/earthobs.js';
 import { makeRng } from '../lib/random.js';
 import { paint, encode, keyOf, bilinear } from '../lib/pixels.js';
@@ -30,10 +31,10 @@ export default function mount(root, meta) {
   }, () => update());
   const calc = liveCalc('Your satellite');
   const steps = [
-    missionStep(1, 'Focal length', 'earthobs', titleOf('earthobs')),
-    missionStep(2, 'Mirror', 'psf', titleOf('psf')),
-    missionStep(3, 'Light: TDI stages', 'earthobs', titleOf('earthobs')),
-    missionStep(4, 'Data', null, ''),
+    missionStep(1, expl('Focal length'), 'earthobs', titleOf('earthobs')),
+    missionStep(2, expl('Mirror'), 'psf', titleOf('psf')),
+    missionStep(3, expl('Light: TDI stages'), 'earthobs', titleOf('earthobs')),
+    missionStep(4, expl('Data'), null, ''),
   ];
   const view = stage({ aspect: 2.6, label: 'The telescope to scale with a person (1.8 m)', draw: drawScale, minH: 200 });
   const shot = stage({ aspect: 2.45, label: 'Your satellite\'s picture, computed from the design: an 80 × 56 m crossroads', draw: drawShot, minH: 220 });
@@ -66,24 +67,24 @@ export default function mount(root, meta) {
     R = { st, ...designFor({ gsd: st.gsd, H: st.H * 1000, p: st.p * 1e-6, Q: st.Q, snrTarget: st.snr, swathKm: st.swath }) };
     const r = R;
     steps[0].set({
-      answer: `${len(r.f)}`,
-      why: `A ${st.p} µm pixel seen from ${st.H} km covers ${len(st.gsd)} when the focal length is ${len(r.f)}. Folded with a secondary mirror, as in most satellite telescopes, the tube is a few times shorter.`,
+      answer: localNum(len(r.f)),
+      why: expl('A {p} µm pixel seen from {H} km covers {gsd} when the focal length is {f}. Folded with a secondary mirror, as in most satellite telescopes, the tube is a few times shorter.', { p: st.p, H: st.H, gsd: len(st.gsd), f: len(r.f) }),
       tex: String.raw`f = \frac{H\,p}{\text{GSD}} = ${texNum(r.f, 3)}\ \text{m}`,
     });
     steps[1].set({
-      answer: `${len(r.D)} wide`,
-      why: `At Q = ${st.Q.toFixed(2)} the diffraction blur (${len(r.diffGround)} on the ground at 550 nm) matches the pixel; a smaller mirror would make the pixels finer than the detail the optics can deliver. Contrast at the finest recorded pattern: ${(r.mtf * 100).toFixed(0)} %.`,
+      answer: expl('{D} wide', { D: len(r.D) }),
+      why: expl('At Q = {Q} the diffraction blur ({blur} on the ground at 550 nm) matches the pixel; a smaller mirror would make the pixels finer than the detail the optics can deliver. Contrast at the finest recorded pattern: {c} %.', { Q: st.Q.toFixed(2), blur: len(r.diffGround), c: (r.mtf * 100).toFixed(0) }),
       tex: String.raw`D = \frac{\lambda f}{Q\,p} = ${texNum(r.D, 3)}\ \text{m}`,
     });
     steps[2].set({
-      answer: r.targetMet ? `${r.N} stages <small>(SNR ${r.snr.toFixed(0)})</small>` : `${r.N} stages <small>(SNR ${r.snr.toFixed(0)} of the ${r.snrTarget} required: <strong>not reached</strong>)</small>`,
-      why: `The ground moves ${(r.ground / 1000).toFixed(2)} km/s, so each line gets ${(r.t * 1e6).toFixed(0)} µs. Exposing each line ${r.N} times as it passes (time-delay integration) collects ${fmt(r.e, 3)} electrons from a 20 % grey ground under a 45° Sun.`
-        + (r.targetMet ? '' : ` <strong>The requirement is not met:</strong> even the largest standard sensor, ${r.maxStages} stages, reaches only SNR ${r.snr.toFixed(0)} of the ${r.snrTarget} asked for. A larger mirror (a lower Q), a coarser GSD, a brighter scene or a lower required SNR would close the gap.`),
+      answer: r.targetMet ? expl('{N} stages <small>(SNR {snr})</small>', { N: r.N, snr: r.snr.toFixed(0) }) : expl('{N} stages <small>(SNR {snr} of the {need} required: <strong>not reached</strong>)</small>', { N: r.N, snr: r.snr.toFixed(0), need: r.snrTarget }),
+      why: expl('The ground moves {v} km/s, so each line gets {t} µs. Exposing each line {N} times as it passes (time-delay integration) collects {e} electrons from a 20 % grey ground under a 45° Sun.', { v: (r.ground / 1000).toFixed(2), t: (r.t * 1e6).toFixed(0), N: r.N, e: fmt(r.e, 3) })
+        + (r.targetMet ? '' : ' ' + expl('<strong>The requirement is not met:</strong> even the largest standard sensor, {max} stages, reaches only SNR {snr} of the {need} asked for. A larger mirror (a lower Q), a coarser GSD, a brighter scene or a lower required SNR would close the gap.', { max: r.maxStages, snr: r.snr.toFixed(0), need: r.snrTarget })),
       tex: String.raw`t_\text{line} = \frac{\text{GSD}}{v_g} = ${texNum(r.t * 1e6, 3)}\ \mu\text{s}`,
     });
     steps[3].set({
-      answer: `${(r.dataRate / 1e9).toPrecision(3)} Gbit/s`,
-      why: `${fmt(r.pixelsAcross, 3)} pixels across the swath, ${fmt(r.lineRate, 3)} lines per second, 11 bits each: ${(r.dataRate * 60 / 8e9).toFixed(1)} GB per minute of imaging. Radio downlinks carry roughly 0.1–3 Gbit/s, so images are compressed and stored until the next ground-station pass.`,
+      answer: localNum(`${(r.dataRate / 1e9).toPrecision(3)} Gbit/s`),
+      why: expl('{n} pixels across the swath, {lines} lines per second, 11 bits each: {gb} GB per minute of imaging. Radio downlinks carry roughly 0.1–3 Gbit/s, so images are compressed and stored until the next ground-station pass.', { n: fmt(r.pixelsAcross, 3), lines: fmt(r.lineRate, 3), gb: (r.dataRate * 60 / 8e9).toFixed(1) }),
       tex: String.raw`R = n_\text{px}\cdot\frac{v_g}{\text{GSD}}\cdot b`,
     });
     const v = { v1: len(st.gsd), H: st.H, v3: len(r.D), v4: len(r.f), N: r.N, snr: r.snr.toFixed(0), need: r.snrTarget, v7: (r.dataRate / 1e9).toPrecision(3), swath: st.swath };

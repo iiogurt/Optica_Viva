@@ -129,13 +129,13 @@ export function idea(html, tries = []) {
         tries.length ? h('div.try', {}, h('div.calc-title', {}, t('Try it')), h('ol', {}, ...tries.map((s) => h('li', { html: x(s) })))) : null)));
 }
 
-export function rule(html, limits) {
+export function rule(html, limits, vars) {
   return h('section.block.rung-rule', { 'data-rung': 'rule' }, h('h2', {}, t('Rule of thumb')),
-    prose(x(html) + (limits ? `<div class="callout blue"><strong>${t('Where it stops working.')}</strong> ${x(limits)}</div>` : '')));
+    prose(x(html, vars) + (limits ? `<div class="callout blue"><strong>${t('Where it stops working.')}</strong> ${x(limits, vars)}</div>` : '')));
 }
 
-export function theory(title, html) {
-  const el = section(x(title), prose(x(html)));
+export function theory(title, html, vars) {
+  const el = section(x(title), prose(x(html, vars)));
   el.dataset.rung = 'full';
   return el;
 }

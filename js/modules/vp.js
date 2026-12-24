@@ -87,7 +87,7 @@ export default function mount(root, meta) {
   }
 
   // ── refresh and rolling shutter ──
-  const sec2 = h('section.block', {}, h('h2', {}, 'Refresh banding with a rolling shutter'));
+  const sec2 = h('section.block', {}, h('h2', {}, t('Refresh banding with a rolling shutter')));
   const bctl = controls({
     fp: { type: 'range', label: 'LED PWM refresh rate', min: 480, max: 7680, log: true, value: 3840, unit: 'Hz' },
     duty: { type: 'range', label: 'PWM duty (brightness)', min: 0.05, max: 1, step: 0.01, value: 0.3 },

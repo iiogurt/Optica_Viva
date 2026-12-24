@@ -11,7 +11,7 @@ const [FMIN, FMAX] = range(), SENSOR = D.p4 + D.f4;
 const GROUPS = [N_('G1 focus group'), N_('G2 variator'), N_('G3 compensator'), N_('G4 master, stop')];
 
 export default function mount(root, meta) {
-  root.append(header({ ...meta, domains: ['photo', 'cinema'] }));
+  root.append(header({ ...meta, domains: ['photo', 'video'] }));
   root.append(idea(String.raw`<p>A zoom lens changes its focal length, from wide-angle to telephoto, without being swapped. Inside, groups of lenses slide along the barrel: one group, the <em>variator</em>, changes the magnification, and a second group, the <em>compensator</em>, follows a carefully shaped curved slot (a <em>cam</em>) so that the picture stays sharp on the sensor the whole time.</p>
 <p>A zoom that stays in focus while zooming is called <em>parfocal</em>; film and television cameras need it so the operator can zoom during a shot. Cheaper "varifocal" lenses let the focus drift and must be refocused.</p>`, [
     'Play the zoom and watch the <strong>compensator</strong>: does it move steadily one way, like the variator?',

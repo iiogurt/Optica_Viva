@@ -92,7 +92,7 @@ export default function mount(root, meta) {
   root.append(theory('Rejecting outliers', String.raw`
 <div class="theory-cols"><div>
 <h3>A trail's brightness</h3>
-<p>A satellite of magnitude \(m\) delivers the same flux \(F\) as a star of that magnitude, \(F = Z\,10^{-0.4m}\,\pi(D/2)^2 q\). Moving at angular speed \(\omega\) (about 0.8°/s for a satellite 550 km up near the zenith), it crosses a pixel of angular size \(p\) in \(p/\omega\) and deposits \(F\,p/\omega\) there: for 3″ pixels, 18 ms of its light. A star of the same magnitude collects \(F\,t\) during the whole exposure, so trails are much fainter per pixel than the star would be, but still far brighter than faint nebulae.</p>
+<p>A satellite of magnitude \(m\) delivers the same flux \(F\) as a star of that magnitude, \(F = Z\,10^{-0.4m}\,\pi(D/2)^2 q\). Moving at angular speed \(\omega\) (about 0.8°/s for a satellite 550 km up near the zenith), it crosses a pixel of angular size \(p\) in \(p/\omega\) and deposits \(F\,p/\omega\) there: for 3″ pixels, 1 ms of its light. A star of the same magnitude collects \(F\,t\) during the whole exposure, so trails are much fainter per pixel than the star would be, but still far brighter than faint nebulae.</p>
 <h3>Mean and median</h3>
 <p>The mean of \(N\) values has noise \(\sigma/\sqrt N\) and keeps a fraction \(1/N\) of a one-frame outlier. The median ignores a minority of outliers entirely; for normally distributed values its variance is \(\pi\sigma^2/(2N)\) for large \(N\), so it is \(\sqrt{\pi/2}\) times noisier (it uses only the order of the values, not their size).</p>
 </div><div>

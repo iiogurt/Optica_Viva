@@ -2,10 +2,10 @@ import { h, controls, stage, readouts, imageCanvas, fmt, texNum } from '../lib/u
 import { header, lab, idea, rule, theory, references, liveCalc } from '../lib/page.js';
 import { latest } from '../lib/compute.js';
 import { plot } from '../lib/plot.js';
-import { t } from '../lib/i18n.js';
+import { t, N_ } from '../lib/i18n.js';
 
 const D2R = Math.PI / 180;
-const SHAKE = { steady: { name: 'Steady (braced, experienced)', sigma: 0.5, tremor: 0.3 }, normal: { name: 'Normal hand-held', sigma: 1, tremor: 0.6 }, shaky: { name: 'Unsteady (cold, tired, moving)', sigma: 2, tremor: 1.2 } };
+const SHAKE = { steady: { name: N_('Steady (braced, experienced)'), sigma: 0.5, tremor: 0.3 }, normal: { name: N_('Normal hand-held'), sigma: 1, tremor: 0.6 }, shaky: { name: N_('Unsteady (cold, tired, moving)'), sigma: 2, tremor: 1.2 } };
 const fmtT = (t) => (t >= 0.3 ? t.toPrecision(2) + ' s' : '1/' + Math.round(1 / t));
 
 export default function mount(root, meta) {
@@ -105,7 +105,7 @@ export default function mount(root, meta) {
 <h3>Why "1/f"</h3>
 <p>For short exposures the angle changes almost linearly, so the blur is \(b\approx f\,\omega\,t\). Demanding \(b\le c\) gives</p>
 \[t \le \frac{c}{f\,\omega}.\]
-<p>With \(c = 0.03\) mm and \(\omega \approx 0.02\) rad/s this is about \(1.5/f\), close to the rule of thumb \(t\le 1/f\) (in seconds, f in mm, full frame). Being a statistical statement, it holds for roughly half the frames. The simulation measures the full probability curve over many random exposures. For pixel-level sharpness on a 45 MP sensor the safe time is about four times shorter.</p>
+<p>With \(c = 0.03\) mm and \(\omega \approx 0.02\) rad/s this is about \(1.5/f\), close to the rule of thumb \(t\le 1/f\) (in seconds, f in mm, full frame). Being a statistical statement, it holds for roughly half the frames. The simulation measures the full probability curve over many random exposures. For pixel-level sharpness on a 45 MP sensor the safe time is about three times shorter.</p>
 </div><div>
 <h3>Stabilisers</h3>
 <p>Gyroscopes measure the angular rate, and a servo moves a lens group (OIS) or the sensor (IBIS) to cancel the image motion. A type-2 servo of bandwidth \(f_c\) leaves a residual that falls as \((f/f_c)^2\) below the bandwidth, so the slow wander is removed almost completely and tremor is cut by an order of magnitude. What remains grows with time: the gyro's angle random walk, \(\sigma_\theta = \mathrm{ARW}\sqrt t\), which integration of rate noise makes unavoidable. That is why stabilisation is rated in stops (CIPA DC-011) and why the rating falls with focal length. Roll about the optical axis and translation of the camera, which real 5-axis systems also correct, are not modelled.</p>

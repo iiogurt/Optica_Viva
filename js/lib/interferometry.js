@@ -1,6 +1,7 @@
 // Interferometry: fringe visibility of extended sources (van Cittert–Zernike), Earth-rotation
 // aperture synthesis (u-v coverage of real array layouts), the dirty beam and image, and
 // Högbom CLEAN. Angles in radians, baselines in metres, u-v in wavelengths.
+import { N_ } from './i18n.js';
 import { fft2d } from './fft.js';
 import { besselJ1 } from './pupil.js';
 
@@ -39,9 +40,9 @@ function vlaLike() {
   return st;
 }
 export const ARRAYS = {
-  vla: { name: 'VLA-like, D configuration (27 antennas, 1 km Y)', lat: 34.08, enu: vlaLike(), lam: 0.06, dec: 40 },
-  vlti: { name: 'VLTI, four 8.2 m Unit Telescopes (approximate stations)', lat: -24.63, enu: [[-9.9, -20.3], [14.9, 30.5], [44.9, 66.2], [103.3, 44.0]], lam: 2.2e-6, dec: -30 },
-  eht: { name: 'Event Horizon Telescope 2017 (8 stations, Earth-sized)', geo: [[-23.03, -67.75, 'ALMA'], [-23.01, -67.76, 'APEX'], [19.82, -155.48, 'JCMT'], [19.82, -155.48, 'SMA'], [18.99, -97.31, 'LMT'], [32.70, -109.89, 'SMT'], [37.07, -3.39, 'IRAM 30 m'], [-90, 0, 'SPT']], lam: 1.3e-3, dec: 12.39 },
+  vla: { name: N_('VLA-like, D configuration (27 antennas, 1 km Y)'), lat: 34.08, enu: vlaLike(), lam: 0.06, dec: 40 },
+  vlti: { name: N_('VLTI, four 8.2 m Unit Telescopes (approximate stations)'), lat: -24.63, enu: [[-9.9, -20.3], [14.9, 30.5], [44.9, 66.2], [103.3, 44.0]], lam: 2.2e-6, dec: -30 },
+  eht: { name: N_('Event Horizon Telescope 2017 (8 stations, Earth-sized)'), geo: [[-23.03, -67.75, 'ALMA'], [-23.01, -67.76, 'APEX'], [19.82, -155.48, 'JCMT'], [19.82, -155.48, 'SMA'], [18.99, -97.31, 'LMT'], [32.70, -109.89, 'SMT'], [37.07, -3.39, 'IRAM 30 m'], [-90, 0, 'SPT']], lam: 1.3e-3, dec: 12.39 },
 };
 const R_EARTH = 6.371e6;
 const toXYZ = (lat, lon) => { const p = (lat * Math.PI) / 180, l = (lon * Math.PI) / 180; return [R_EARTH * Math.cos(p) * Math.cos(l), R_EARTH * Math.cos(p) * Math.sin(l), R_EARTH * Math.sin(p)]; };

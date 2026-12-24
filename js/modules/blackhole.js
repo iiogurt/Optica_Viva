@@ -199,7 +199,7 @@ export default function mount(root, meta) {
   update();
 
   root.append(rule(String.raw`\[\theta_\text{shadow} = 2\sqrt{27}\,\frac{GM}{c^2D}\]
-<p>Light passing a black hole of mass \(M\) closer than \(b_c = 3\sqrt3\,GM/c^2\) falls in, so a black hole against glowing gas shows a dark disk \(\sqrt{27} \approx 5.2\) times its gravitational radius across. For M87* (6.5 billion solar masses, 16.8 Mpc away) that is 40 µas: the size of a doughnut on the Moon seen from Earth.</p>`,
+<p>Light passing a black hole of mass \(M\) closer than \(b_c = 3\sqrt3\,GM/c^2\) falls in, so a black hole against glowing gas shows a dark disk whose radius is \(\sqrt{27} \approx 5.2\) times its gravitational radius. For M87* (6.5 billion solar masses, 16.8 Mpc away) that is 40 µas across: the size of a doughnut on the Moon seen from Earth.</p>`,
     String.raw`Exact for a non-rotating (Schwarzschild) black hole seen from far away. Spin flattens and shifts the shadow by a few per cent, the bright ring sits slightly outside the shadow's edge (the EHT measured 42 ± 3 µas for M87*), and real emission comes from a thick, turbulent flow rather than a thin disk.`));
   root.append(theory('Light near a black hole', String.raw`
 <div class="theory-cols"><div>

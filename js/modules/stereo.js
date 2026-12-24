@@ -110,7 +110,7 @@ export default function mount(root, meta) {
 <p>Eyes \(e\) apart at distance \(V\) from the screen look at two points \(P\) apart; their lines of sight cross at \(Z_p = Ve/(e - P)\): on the screen for \(P = 0\), at infinity for \(P = e\), and nowhere (the eyes must diverge) beyond. Negative parallax brings things out in front of the screen.</p>
 </div><div>
 <h3>Shape</h3>
-<p>A small object at \(Z\) appears with width scaled by \(k_w = M f Z_p/(Z V)\) and depth by \(k_d = dZ_p/dZ\). Their ratio, the roundness \(\rho = k_d/k_w\), is 1 when the depth matches the width; below 1 objects look flat (cardboarding), and when \(k_w\) is small (a large interaxial) the whole scene looks like a model (puppet theatre, gigantism for the reverse).</p>
+<p>A small object at \(Z\) appears with width scaled by \(k_w = M f Z_p/(Z V)\) and depth by \(k_d = dZ_p/dZ\). Their ratio, the roundness \(\rho = k_d/k_w\), is 1 when the depth matches the width; below 1 objects look flat (cardboarding), and when the depth is right but \(k_w\) is small (a large interaxial, for objects in front of the convergence distance) the scene looks like a model (puppet theatre, gigantism for the reverse).</p>
 <h3>Orthostereoscopy</h3>
 <p>With \(b = e\), the screen seen from the seat under the same angle as the scene by the camera (\(f/s = V/S\)) and convergence at \(C = V\), the formulas give \(Z_p = Z\), \(k_w = 1\) and \(\rho = 1\) at every distance: the audience sees the scene at its true size and place. The button sets this rig; it is rarely used in practice because it leaves no freedom for framing.</p>
 </div></div>`));

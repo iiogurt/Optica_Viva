@@ -11,7 +11,7 @@ const D = Math.PI / 180;
 const KINDS = { none: N_('No hood'), round: N_('Round'), petal: N_('Petal') };
 
 export default function mount(root, meta) {
-  root.append(header({ ...meta, domains: ['photo', 'cinema'] }));
+  root.append(header({ ...meta, domains: ['photo', 'video'] }));
   root.append(idea(String.raw`<p>A bright light just outside the picture, like the Sun, still shines on the front of the lens. Inside, it bounces between the glass surfaces and spreads haze or bright spots over the picture: flare. A lens hood is a tube that throws a shadow over the front glass, like the peak of a cap over your eyes (though a cap shades only from above, a hood all round). It must not be so long that it shows in the picture's corners. The picture's corners need the most room, so many hoods have petals: cut back at the corners, longest above and below.</p>`, [
     'Choose the <strong>round</strong> hood and make it longer and longer: when does it start to darken the picture\'s corners?',
     'Switch to a <strong>petal</strong> hood of the same length: does it shade the lens better or worse than the round one that just fits?',
