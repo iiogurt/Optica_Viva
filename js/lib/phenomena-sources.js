@@ -3,7 +3,7 @@
 // [citation (HTML), link, what it gives]. Every one was checked against the publisher's record
 // (Crossref) or read in the text it links to; the few without a link are cited from later papers.
 // scripts/sources.mjs repeats the check of the DOIs.
-// Groups are filled one at a time; an entry without a source shows only its laboratory's references.
+// Every entry has at least one (test/catalogue.test.mjs); a new entry needs one too.
 const doi = (id) => 'https://doi.org/' + id;
 const scan = (id) => 'https://archive.org/details/' + id;
 
@@ -47,6 +47,8 @@ const GUYON06 = 'O. Guyon et al., “Theoretical limits on extrasolar terrestria
 const CASH = 'W. Cash, “Detection of Earth-like planets around nearby stars using a petal-shaped occulter”, <em>Nature</em> 442, 51–53 (2006)', CASH_L = doi('10.1038/nature04930');
 const KINGSLAKE85 = 'R. Kingslake, “Development of the photographic objective”, <em>Proc. SPIE</em> 531, 60–67 (1985)', KINGSLAKE85_L = doi('10.1117/12.946503');
 const KINGSLAKE60 = 'R. Kingslake, “The development of the zoom lens”, <em>J. SMPTE</em> 69, 534–544 (1960)', KINGSLAKE60_L = doi('10.5594/J15571');
+const BUHLER = 'J. Buhler &amp; D. Wexler, “A phenomenological model for bokeh rendering”, <em>ACM SIGGRAPH 2002 Conf. Abstracts and Applications</em>, 142 (2002)', BUHLER_L = doi('10.1145/1242073.1242155');
+const MANNOS = 'J. L. Mannos &amp; D. J. Sakrison, “The effects of a visual fidelity criterion of the encoding of images”, <em>IEEE Trans. Inf. Theory</em> 20, 525–536 (1974)', MANNOS_L = doi('10.1109/TIT.1974.1055250');
 
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
@@ -885,5 +887,81 @@ export const SOURCES = {
   ],
   'Field flatteners': [
     ['J. Petzval, <em>Bericht über die Ergebnisse einiger dioptrischer Untersuchungen</em>, Hartleben (1843), pp. 26–27', scan('1843Bericht_Ergebnisse-BP66-5'), 'the sum that a field flattener brings to zero'],
+  ],
+
+  // ── Rendering and perception ────────────────────────────────────────────────────────────
+  Bokeh: [
+    [BUHLER, BUHLER_L, 'why lenses spread light differently within the blur disc'],
+  ],
+  'Swirly bokeh': [
+    [BUHLER, BUHLER_L, 'blur discs that turn elliptical away from the centre'],
+    ['M. Aggarwal, H. Hua &amp; N. Ahuja, “On cosine-fourth and vignetting effects in real lenses”, <em>Proc. 8th IEEE Int. Conf. Computer Vision</em> 1, 472–479 (2001)', doi('10.1109/ICCV.2001.937554'), 'the vignetting that cuts them'],
+  ],
+  'Micro-contrast': [
+    ['E. M. Granger &amp; K. N. Cupery, “An optical merit function (SQF), which correlates with subjective image judgments”, <em>Photogr. Sci. Eng.</em> 16, 221–230 (1972)', '', 'the subjective quality factor'],
+  ],
+  'The eye as an optical system': [
+    ['F. W. Campbell &amp; R. W. Gubisch, “Optical quality of the human eye”, <em>J. Physiol.</em> 186, 558–578 (1966)', doi('10.1113/jphysiol.1966.sp008056'), 'the eye’s MTF measured at eight pupil sizes'],
+    ['L. N. Thibos, M. Ye, X. Zhang &amp; A. Bradley, “The chromatic eye: a new reduced-eye model of ocular chromatic aberration in humans”, <em>Appl. Opt.</em> 31, 3594–3600 (1992)', doi('10.1364/AO.31.003594'), 'a simple model eye'],
+  ],
+  'Stiles–Crawford effect': [
+    ['W. S. Stiles &amp; B. H. Crawford, “The luminous efficiency of rays entering the eye pupil at different points”, <em>Proc. R. Soc. Lond. B</em> 112, 428–450 (1933)', doi('10.1098/rspb.1933.0020'), 'the discovery, made while measuring pupils'],
+  ],
+  'Circle of confusion & viewing': [
+    [PIPER + ', §73, p. 112', PIPER_L, 'the permitted blur of a print, smaller if it will be enlarged'],
+  ],
+  'Colour temperature & white balance': [
+    ['A. R. Robertson, “Computation of correlated color temperature and distribution temperature”, <em>J. Opt. Soc. Am.</em> 58, 1528–1535 (1968)', doi('10.1364/JOSA.58.001528'), 'how the temperature is computed from a spectrum'],
+    ['D. B. Judd et al., “Spectral distribution of typical daylight as a function of correlated color temperature”, <em>J. Opt. Soc. Am.</em> 54, 1031–1040 (1964)', doi('10.1364/JOSA.54.001031'), 'daylight, from 622 measured spectra'],
+  ],
+  'HDR bracketing & exposure fusion': [
+    ['P. E. Debevec &amp; J. Malik, “Recovering high dynamic range radiance maps from photographs”, <em>Proc. SIGGRAPH 97</em>, 369–378 (1997)', doi('10.1145/258734.258884'), 'several exposures combined into one map of the scene’s light'],
+    [HASINOFF, HASINOFF_L, 'exposures weighted by their noise'],
+    ['T. Mertens, J. Kautz &amp; F. Van Reeth, “Exposure fusion”, <em>Proc. Pacific Graphics</em>, 382–390 (2007)', doi('10.1109/PG.2007.17'), 'blending the pictures directly'],
+  ],
+  'Neutral-density & graduated filters': [
+    ['F. Hurter &amp; V. C. Driffield, “Photo-chemical investigations and a new method of determination of the sensitiveness of photographic plates”, <em>J. Soc. Chem. Ind.</em> 9 (1890)', scan('photo-chemical-investigations-hurter-driffield-1890'), 'density, opacity and transparency defined'],
+  ],
+  'Tone mapping & dynamic range': [
+    ['E. Reinhard, M. Stark, P. Shirley &amp; J. Ferwerda, “Photographic tone reproduction for digital images”, <em>ACM Trans. Graph.</em> 21, 267–276 (2002)', doi('10.1145/566654.566575'), 'the operator in this equation'],
+  ],
+  'HDR display coding (PQ & HLG)': [
+    ['S. Miller, M. Nezamabadi &amp; S. Daly, “Perceptual signal coding for more efficient usage of bit codes”, <em>SMPTE Motion Imaging J.</em> 122, 52–59 (2013)', doi('10.5594/j18290'), 'the PQ curve, drawn from the eye’s sensitivity'],
+  ],
+  'Stereoscopic depth': [
+    ['R. Spottiswoode, N. L. Spottiswoode &amp; C. Smith, “Basic principles of the three-dimensional film”, <em>J. SMPTE</em> 59, 249–286 (1952)', doi('10.5594/J01778'), 'depth carried from the scene to the screen'],
+    ['A. J. Woods, T. Docherty &amp; R. Koch, “Image distortions in stereoscopic video systems”, <em>Proc. SPIE</em> 1915, 36–48 (1993)', doi('10.1117/12.157041'), 'the geometry and the errors it causes'],
+  ],
+  'Digital lens corrections': [
+    ['J. G. Fryer &amp; D. C. Brown, “Lens distortion for close-range photogrammetry”, <em>Photogramm. Eng. Remote Sens.</em> 52, 51–58 (1986)', 'https://ui.adsabs.harvard.edu/abs/1986PgERS..52...51F/abstract', 'the distortion model of camera calibration'],
+  ],
+  'Chromatic adaptation': [
+    ['J. von Kries, “Theoretische Studien über die Umstimmung des Sehorgans”, <em>Festschrift der Universität Freiburg</em> (1902)', 'https://vlp-new.ur.de/records/lit33188', 'the rule that bears his name; the link leads to a review of 1903'],
+    ['G. West &amp; M. H. Brill, “Necessary and sufficient conditions for Von Kries chromatic adaptation to give color constancy”, <em>J. Math. Biol.</em> 15, 249–258 (1982)', doi('10.1007/BF00275077'), 'when the rule is exact'],
+  ],
+  'Colour rendering (CRI, R9)': [
+    ['CIE 13.3-1995, <em>Method of measuring and specifying colour rendering properties of light sources</em> (1995)', doi('10.25039/TR.013.3.1995'), 'the method, recommended since 1965'],
+  ],
+  'Contrast sensitivity function': [
+    [MANNOS, MANNOS_L, 'the study behind this formula'],
+    ['F. W. Campbell &amp; J. G. Robson, “Application of Fourier analysis to the visibility of gratings”, <em>J. Physiol.</em> 197, 551–566 (1968)', doi('10.1113/jphysiol.1968.sp008574'), 'the thresholds for gratings, coarse to fine'],
+  ],
+  'Colour matching functions': [
+    ['T. Smith &amp; J. Guild, “The C.I.E. colorimetric standards and their use”, <em>Trans. Opt. Soc.</em> 33, 73–134 (1931)', doi('10.1088/1475-4878/33/3/301'), 'the standard observer, with tables'],
+    ['W. D. Wright, “A re-determination of the trichromatic coefficients of the spectral colours”, <em>Trans. Opt. Soc.</em> 30, 141–164 (1929)', doi('10.1088/1475-4878/30/4/301'), 'colour matches by ten observers'],
+  ],
+  Metamerism: [
+    ['J. B. Cohen &amp; W. E. Kappauf, “Metameric color stimuli, fundamental metamers, and Wyszecki’s metameric blacks”, <em>Am. J. Psychol.</em> 95, 537–564 (1982)', doi('10.2307/1422186'), 'any spectrum split into what the eye sees and what it cannot'],
+  ],
+  'Colour difference (ΔE₀₀)': [
+    ['M. R. Luo, G. Cui &amp; B. Rigg, “The development of the CIE 2000 colour-difference formula: CIEDE2000”, <em>Color Res. Appl.</em> 26, 340–350 (2001)', doi('10.1002/col.1049'), 'the formula and the data behind it'],
+    ['G. Sharma, W. Wu &amp; E. N. Dalal, “The CIEDE2000 color-difference formula: implementation notes, supplementary test data, and mathematical observations”, <em>Color Res. Appl.</em> 30, 21–30 (2005)', doi('10.1002/col.20070'), 'how to compute it correctly'],
+  ],
+  'Purkinje shift': [
+    ['J. E. Purkinje, <em>Neue Beiträge zur Kenntniss des Sehens in subjectiver Hinsicht</em>, Reimer, Berlin (1825)', '', 'the first description'],
+  ],
+  'Mach bands & acutance': [
+    ['E. Mach, “Über die Wirkung der räumlichen Vertheilung des Lichtreizes auf die Netzhaut”, <em>Sitzungsber. Kais. Akad. Wiss. Wien</em> 52, 303–322 (1865)', 'https://opendata.uni-halle.de/handle/1981185920/90360', 'the bright and dark bands at the edge of a slope of light'],
+    ['G. C. Higgins &amp; L. A. Jones, “The nature and evaluation of the sharpness of photographic images”, <em>J. SMPTE</em> 58, 277–290 (1952)', doi('10.5594/J01196'), 'the measure of acutance in this equation'],
   ],
 };

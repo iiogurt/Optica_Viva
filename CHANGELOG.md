@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for rendering and perception** (21 catalogue entries), among them Mach on his bands (1865), Hurter and Driffield on optical density (1890), the CIE standard observer (1931), Stiles and Crawford (1933) and the papers behind HDR, PQ and CIEDE2000. With this last group, **all 258 catalogue entries cite a source of their own**, and a test keeps it so.
+
 ## [1.119.0] - 2026-12-24
 
 ### Added

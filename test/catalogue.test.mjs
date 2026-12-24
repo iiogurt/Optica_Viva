@@ -61,7 +61,7 @@ test('every entry has references: its laboratory\'s, or further reading for its 
   for (const r of [...Object.values(LAB_REFS), ...Object.values(READING)].flat()) assert.ok(!/<(?!\/?(em|i|b|strong|sub|sup|a)\b)/.test(r), `unexpected markup: ${r}`);
 });
 
-test('primary sources belong to entries, are complete, and cover whole groups', () => {
+test('primary sources belong to entries, are complete, and cover every entry', () => {
   const names = new Set(entries.map((e) => e.name));
   for (const [name, list] of Object.entries(SOURCES)) {
     assert.ok(names.has(name), `sources for an unknown entry: ${name}`);
@@ -75,11 +75,7 @@ test('primary sources belong to entries, are complete, and cover whole groups', 
       assert.ok(what.length > 10 && !what.endsWith('.'), `${name}: what the source gives`);
     }
   }
-  // groups are filled one at a time, each completely
-  for (const g of GROUPS) {
-    const has = g.items.filter((it) => SOURCES[it[0]]);
-    assert.ok(!has.length || has.length === g.items.length, `${g.title}: no source for ${g.items.filter((it) => !SOURCES[it[0]]).map((it) => it[0]).join(', ')}`);
-  }
+  for (const g of GROUPS) assert.deepEqual(g.items.map((it) => it[0]).filter((name) => !SOURCES[name]), [], `${g.title}: entries without a source`);
 });
 
 // TeX compared without spacing, braces and sizing commands
