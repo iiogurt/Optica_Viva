@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.109.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for the monochromatic aberrations** (18 catalogue entries), among them Young's lecture on the eye (1801), which already has the tangential Coddington equation, Petzval's report (1843), Seidel's five aberrations (1856), Abbe's sine condition (1873), Conrady's papers of 1905–1920 and Zernike's polynomials (1934).
@@ -1503,7 +1505,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.108.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.109.0...HEAD
+[1.109.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.108.0...v1.109.0
 [1.108.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.107.0...v1.108.0
 [1.107.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.1...v1.107.0
 [1.106.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.0...v1.106.1
