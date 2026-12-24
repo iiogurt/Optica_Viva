@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.107.0] - 2026-12-24
+
 ### Added
 
 - **Edge errors from a published budget** on the starshade page: the optical edge of a real full-scale petal is made of separate segments about 1 m long (Kasdin et al. 2012, JPL D-74384). Two new petal errors give every segment its own offset, tilt and waves of 1–6 cycles, with the amplitudes the report budgets (Table 2) or measured on the built petal (Table 5). The page shows the exact shadow and image of one draw, the leak expected over all draws (4 × 10⁻¹¹ budgeted and 2.6 × 10⁻¹¹ built for the default shade at 550 nm) and each term's share of it.
@@ -1491,7 +1493,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.1...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.107.0...HEAD
+[1.107.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.1...v1.107.0
 [1.106.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.0...v1.106.1
 [1.106.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.105.0...v1.106.0
 [1.105.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.104.0...v1.105.0
