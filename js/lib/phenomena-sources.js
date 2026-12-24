@@ -163,4 +163,52 @@ export const SOURCES = {
     ['H. Chrétien, “Le télescope de Newton et le télescope aplanétique”, <em>Rev. d’Optique</em> 1, 13–22 and 49–64 (1922)', '', 'the design of the two mirrors'],
     ['C. G. Wynne, “Ritchey-Chrétien telescopes and extended field systems”, <em>Astrophys. J.</em> 152, 675 (1968)', doi('10.1086/149587'), 'the shapes of both mirrors, the aberrations that remain, and field correctors'],
   ],
+
+  // ── Chromatic effects ───────────────────────────────────────────────────────────────────
+  'Dispersion (Sellmeier)': [
+    ['W. Sellmeier, “Zur Erklärung der abnormen Farbenfolge im Spectrum einiger Substanzen”, <em>Ann. Phys.</em> 219, 272–282 (1871)', doi('10.1002/andp.18712190612'), 'dispersion from resonances of the material'],
+  ],
+  'Abbe number': [
+    ['H. Hovestadt, <em>Jena Glass and its Scientific and Industrial Applications</em>, Macmillan (1902), p. 24', scan('jenaglassitsscie00hoveuoft'), 'the reciprocal of the dispersive power, tabulated for 76 of Schott and Abbe’s glasses'],
+  ],
+  'Longitudinal chromatic aberration (LoCA)': [
+    [ROHR + ', ch. VI, §195', ROHR_L, 'the focus error of thin lenses from power and Abbe number'],
+  ],
+  'Lateral chromatic aberration (LaCA)': [
+    [ROHR + ', ch. VI, §191, p. 348', ROHR_L, 'how the magnification changes with colour'],
+    ['T. E. Boult &amp; G. Wolberg, “Correcting chromatic aberrations using image warping”, <em>Proc. IEEE CVPR</em>, 684–687 (1992)', doi('10.1109/CVPR.1992.223201'), 'undoing it by resizing the colour channels'],
+  ],
+  'Achromat condition': [
+    ['J. Dollond, “An account of some experiments concerning the different refrangibility of light …”, <em>Phil. Trans. R. Soc.</em> 50, 733–743 (1757)', doi('10.1098/rstl.1757.0099'), 'two glasses can bend light without splitting its colours'],
+    [ROHR + ', ch. VI, §195', ROHR_L, 'the condition as an equation'],
+  ],
+  'Secondary spectrum & apochromats': [
+    [ROHR + ', ch. VI, §199, pp. 364–365', ROHR_L, 'the residual colour, and why ordinary glasses cannot remove it'],
+    ['M. Herzberger &amp; N. R. McClure, “The design of superachromatic lenses”, <em>Appl. Opt.</em> 2, 553 (1963)', doi('10.1364/AO.2.000553'), 'glasses that bring more than three colours together'],
+  ],
+  Spherochromatism: [
+    [ROHR + ', ch. VI, §203, p. 376', ROHR_L, 'spherical aberration at each colour, plotted for a Petzval portrait lens'],
+  ],
+  'Spectral rendering through lens and sensor': [
+    ['P. Y. Maeda, P. B. Catrysse &amp; B. A. Wandell, “Integrating lens design with digital camera simulation”, <em>Proc. SPIE</em> 5678, 48 (2005)', doi('10.1117/12.588153'), 'a multispectral scene through the lens’s PSF at each wavelength to the sensor'],
+  ],
+  'Purple fringing': [
+    ['P. Stec, L. Murray &amp; A. Drimbarean, US patent 8,339,462, “Methods and apparatuses for addressing chromatic abberations and purple fringing” (2012)', 'https://patents.google.com/patent/US8339462B2/en', 'the parts played by lens colour and sensor blooming'],
+  ],
+  'Atmospheric dispersion': [
+    ['A. V. Filippenko, “The importance of atmospheric differential refraction in spectrophotometry”, <em>Publ. Astron. Soc. Pac.</em> 94, 715–721 (1982)', doi('10.1086/131052'), 'the size of the effect against wavelength and height above the horizon'],
+    ['C. G. Wynne &amp; S. P. Worswick, “Atmospheric dispersion correctors at the Cassegrain focus”, <em>Mon. Not. R. Astron. Soc.</em> 220, 657–670 (1986)', doi('10.1093/mnras/220.3.657'), 'prisms that correct it'],
+  ],
+  'Rainbows, prisms & halos': [
+    ['R. Descartes, “De l’arc-en-ciel”, in <em>Les Météores</em>, discours 8, with the <em>Discours de la méthode</em>, Leiden (1637)', scan('discoursdelamet00desca'), 'finds the 42° bow by tracing rays through a drop'],
+    ['I. Newton, <em>Opticks</em>, book I, part II, prop. IX, 4th ed. (1730)', scan('opticksortreatis1730newt'), 'its colours: from 40° 17′ to 42° 2′'],
+  ],
+  'Partial dispersion & the glass map': [
+    ['SCHOTT AG, TIE-29, “Refractive index and dispersion” (2005)', 'https://wp.optics.arizona.edu/optomech/wp-content/uploads/sites/53/2016/10/tie-29_refractive_index_v2_us.pdf', 'this normal line, drawn through the glasses K7 and F2'],
+    [ROHR + ', ch. VI, §199', ROHR_L, 'an early glass map with a normal line of its own'],
+  ],
+  'Ocular chromatic aberration': [
+    ['R. E. Bedford &amp; G. Wyszecki, “Axial chromatic aberration of the human eye”, <em>J. Opt. Soc. Am.</em> 47, 564–565 (1957)', doi('10.1364/JOSA.47.0564_1'), 'an early measurement across the spectrum'],
+    ['L. N. Thibos, M. Ye, X. Zhang &amp; A. Bradley, “The chromatic eye: a new reduced-eye model of ocular chromatic aberration in humans”, <em>Appl. Opt.</em> 31, 3594 (1992)', doi('10.1364/AO.31.003594'), 'new measurements and the simple eye model that fits them'],
+  ],
 };
