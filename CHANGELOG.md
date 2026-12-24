@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.114.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for polarisation** (10 catalogue entries): Huygens on Iceland crystal (1690), Malus's squared cosine (1810), Brewster's tangent law (1815), Fresnel's intensity formulas and his naming of circular polarisation, Stokes's four constants (1852) and Jones's matrices (1941), among others.
@@ -1533,7 +1535,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.113.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.114.0...HEAD
+[1.114.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.113.0...v1.114.0
 [1.113.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.112.0...v1.113.0
 [1.112.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.111.0...v1.112.0
 [1.111.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.110.0...v1.111.0
