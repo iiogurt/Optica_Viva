@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.108.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources in the catalogue**, beginning with *Geometrical image formation* (24 entries): under each entry, where its effect or equation was first published or the earliest text found that states it, what that source gives, and a link to the paper, patent or scanned book. Among them are Halley's lens formula (1693), Fermat's derivation of refraction (1662), Lagrange's invariant (1803) and Derr's hyperfocal distance (1906). `scripts/sources.mjs` checks every DOI against Crossref's record. The other groups follow.
@@ -1497,7 +1499,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.107.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.108.0...HEAD
+[1.108.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.107.0...v1.108.0
 [1.107.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.1...v1.107.0
 [1.106.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.0...v1.106.1
 [1.106.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.105.0...v1.106.0
