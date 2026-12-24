@@ -5,7 +5,7 @@ import { latest, run } from '../lib/compute.js';
 import { wait, count } from '../lib/budget.js';
 import { plot, range } from '../lib/plot.js';
 import { lut, wavelengthRGB } from '../lib/color.js';
-import { OCCULTERS, fresnelNumber, iwa, apertureGrid, petalEdges, petalMinLam, rippleSpectrum, RIPPLE, glintSpots, glintImage } from '../lib/starshade.js';
+import { OCCULTERS, fresnelNumber, iwa, apertureGrid, petalEdges, petalMinLam, rippleSpectrum, RIPPLE, segmentSigmas, glintSpots, glintImage } from '../lib/starshade.js';
 import { view3d } from '../lib/gl3d.js';
 import { starshadeScene } from '../lib/starshade3d.js';
 import { t } from '../lib/i18n.js';
@@ -14,6 +14,9 @@ const INF = lut('inferno');
 const MAS = 206264806.2;
 // line colours: the visible hue, but never darker than a readable minimum (violet and infrared would vanish)
 const css = (l) => { const c = wavelengthRGB(Math.min(680, Math.max(420, l * 1e9)), false), m = Math.max(...c); return `rgb(${c.map((v) => Math.round(255 * (0.25 + (0.75 * v) / m))).join(',')})`; };
+
+// the two edge-segment errors of a published budget (SEGMENTS in js/lib/starshade.js)
+const isSeg = (st) => st.err === 'alloc' || st.err === 'built';
 
 export default function mount(root, meta) {
   root.append(header({ ...meta, domains: ['space'] }));
@@ -32,9 +35,10 @@ export default function mount(root, meta) {
     z: { type: 'range', label: 'Telescope–starshade distance', min: 10000, max: 150000, step: 1000, value: 80000, unit: 'km' },
     D: { type: 'range', label: 'Telescope diameter', min: 1, max: 8, step: 0.1, value: 4, unit: 'm' },
     lam: { type: 'range', label: 'Wavelength for the shadow map', min: 300, max: 1100, step: 10, value: 550, unit: 'nm' },
-    err: { type: 'select', label: 'Petal error', value: 'none', options: [['none', 'Perfect petals'], ['clock', 'One petal turned sideways'], ['width', 'Every petal wider (negative: narrower)'], ['shift', 'One petal slid outwards along its axis'], ['random', 'Random ripple along every edge']] },
-    d: { type: 'range', label: 'Size of the error (at the petal tip or edge)', min: -1000, max: 1000, step: 10, value: 500, unit: 'µm', when: (st) => st.err !== 'none', hint: 'For the random ripple: its RMS along each edge' },
-    seed: { type: 'range', label: 'Random draw', min: 1, max: 20, step: 1, value: 1, when: (st) => st.err === 'random' },
+    err: { type: 'select', label: 'Petal error', value: 'none', options: [['none', 'Perfect petals'], ['clock', 'One petal turned sideways'], ['width', 'Every petal wider (negative: narrower)'], ['shift', 'One petal slid outwards along its axis'], ['random', 'Random ripple along every edge'], ['alloc', 'Edge segments as budgeted (NASA 2012)'], ['built', 'Edge segments as built (NASA 2012)']] },
+    d: { type: 'range', label: 'Size of the error (at the petal tip or edge)', min: -1000, max: 1000, step: 10, value: 500, unit: 'µm', when: (st) => st.err !== 'none' && !isSeg(st), hint: 'For the random ripple: its RMS along each edge' },
+    segx: { type: 'range', label: 'Size of the segment errors (1 = as in the report)', min: 0.5, max: 10, step: 0.5, value: 1, unit: '×', when: (st) => isSeg(st) },
+    seed: { type: 'range', label: 'Random draw', min: 1, max: 20, step: 1, value: 1, when: (st) => st.err === 'random' || isSeg(st) },
     ho: { type: 'heading', label: 'Optimised profile' },
     frac: { type: 'range', label: 'Tip radius of the optimised shade (share of this one’s)', min: 60, max: 100, step: 5, value: 80, unit: '%' },
     wmin: { type: 'range', label: 'Narrowest petal tip and gap of the optimised shade', min: 0, max: 10, step: 1, value: 1, unit: 'mm', hint: 'HabEx asked for 1 mm; 0 leaves the widths free' },
@@ -112,22 +116,24 @@ export default function mount(root, meta) {
   // spectrum, by first-order perturbation theory (averaged over the random phases, so no draw is
   // needed), at 8 points over the aperture. The slowest job on the page.
   const ripJob = latest('rippleSens'), ripPeriods = Array.from(rippleSpectrum().periods);
-  const ripKey = (st) => JSON.stringify([st.a, st.b, st.n, st.N, st.z, st.D, st.lam]);
+  const ripKey = (st) => JSON.stringify([isSeg(st), st.a, st.b, st.n, st.N, st.z, st.D, st.lam, usesOpt(st) ? OP.key + OP.tbl.c : 0]);
   let RS = null, rTimer = 0;
   function runRipple() {
     const st0 = ctl.state;
-    if (st0.err !== 'random' || (RS && RS.key === ripKey(st0))) { rip.redraw(); return; }
+    if (!(st0.err === 'random' || isSeg(st0)) || (RS && RS.key === ripKey(st0))) { rip.redraw(); return; }
     clearTimeout(rTimer);
     rTimer = setTimeout(() => {
       const st = { ...ctl.state }, key = ripKey(st), px = [], py = [];
       for (const f of [0.35, 0.8]) for (let k = 0; k < 4; k++) { const th = ((k + 0.5) * Math.PI) / 2; px.push((f * st.D * Math.cos(th)) / 2); py.push((f * st.D * Math.sin(th)) / 2); }
-      ripJob('rippleSens', { o: { a: st.a, b: st.b, n: st.n }, N: st.N, lam: st.lam * 1e-9, z: st.z * 1e3, px, py, periods: ripPeriods }).then((S) => { RS = { key, S }; show(); }, (e) => console.error(e));
+      ripJob('rippleSens', { o: shadeOf(st).o, N: st.N, lam: st.lam * 1e-9, z: st.z * 1e3, px, py, periods: isSeg(st) ? null : ripPeriods }).then((S) => { RS = { key, S }; show(); }, (e) => console.error(e));
     }, RS ? wait('rippleSens', 150) : 0);
     rip.redraw();
   }
-  // expected added leak of the ripple on the page, over all draws: σ² Σ (cₘ²/2) S(ℓₘ)
+  // expected added leak of the ripple on the page, over all draws: σ² Σ (cₘ²/2) S(ℓₘ); of edge
+  // segments: Σ σ_t² S_t
   function rippleExpected(st) {
     if (!RS || RS.key !== ripKey(st)) return null;
+    if (isSeg(st)) return segmentSigmas(st.err).reduce((acc, s, i) => acc + (st.segx * s) ** 2 * RS.S[i], 0);
     const { c } = rippleSpectrum(), s2 = (st.d * 1e-6) ** 2;
     return RS.S.reduce((acc, v, m) => acc + (c[m] * c[m] * v * s2) / 2, 0);
   }
@@ -142,8 +148,8 @@ export default function mount(root, meta) {
   const G = 48, GS = 10, specP = specLams.filter((_, i) => i % 2 === 0);
   let PR = null, pTimer = 0, pTicket = 0;
   // the error as the library takes it: d in metres; the random ripple's RMS is |d|, its phases set by the draw
-  const errOf = (st) => (st.err === 'none' ? null : st.err === 'random' ? { kind: 'random', d: Math.abs(st.d) * 1e-6, seed: st.seed } : { kind: st.err, d: st.d * 1e-6, petal: 0 });
-  const petalKey = (st) => JSON.stringify([st.a, st.b, st.n, st.N, st.z, st.D, st.lam, st.err, st.err === 'none' ? 0 : st.d, st.err === 'random' ? st.seed : 0, usesOpt(st) ? OP.key + OP.tbl.c : 0]);
+  const errOf = (st) => (st.err === 'none' ? null : isSeg(st) ? { kind: 'segments', spec: st.err, scale: st.segx, seed: st.seed } : st.err === 'random' ? { kind: 'random', d: Math.abs(st.d) * 1e-6, seed: st.seed } : { kind: st.err, d: st.d * 1e-6, petal: 0 });
+  const petalKey = (st) => JSON.stringify([st.a, st.b, st.n, st.N, st.z, st.D, st.lam, st.err, st.err === 'none' ? 0 : isSeg(st) ? st.segx : st.d, st.err === 'random' || isSeg(st) ? st.seed : 0, usesOpt(st) ? OP.key + OP.tbl.c : 0]);
   // the shade the real-petal panels use: the hypergaussian, or the optimised profile when chosen and
   // still valid. rI: the radius of the inner working angle, where A falls to 1/e (a + b for Cash's)
   const usesOpt = (st) => !!(st.popt && optNow(st));
@@ -166,8 +172,9 @@ export default function mount(root, meta) {
       const sh = shadeOf(st), o = sh.o, err = errOf(st);
       const grid = apertureGrid(st.D, G), sg = apertureGrid(st.D, GS), rhoMax = st.D / Math.SQRT2;
       // a work budget: the edge needs more points the more Fresnel zones it crosses (a big shade, a
-      // short distance, short wavelengths); wavelengths that would need more than maxNodes() are left out
-      const lmin = Math.max(specP[0], petalMinLam(o, st.N, z, rhoMax, maxNodes(), err)), sl = specP.filter((l) => l >= lmin);
+      // short distance, short wavelengths); wavelengths that would need more than maxNodes() are left out.
+      // The points that follow a rough edge's own shape do not depend on the wavelength and come on top
+      const lmin = Math.max(specP[0], petalMinLam(o, st.N, z, rhoMax, maxNodes())), sl = specP.filter((l) => l >= lmin);
       if (lam < lmin) { PR = { key, st, z, tooBig: lmin }; show(); return; }
       // the map's grid at the chosen wavelength, then each wavelength of the spectrum on a coarser grid
       const items = [{ lam, x0: grid.x0, dx: grid.dx, nx: G, ys: grid.ys }, ...sl.map((l) => ({ lam: l, x0: sg.x0, dx: sg.dx, nx: GS, ys: sg.ys }))];
@@ -219,7 +226,7 @@ export default function mount(root, meta) {
       ['Suppression over the aperture, real petals', P ? P.mean.toExponential(1) : none],
       ['Brightest leak beyond the inner working angle', P ? t('{c} at {th} mas', { c: L.best.toExponential(1), th: (L.at * MAS).toFixed(0) }) : none],
       ['Same-size opaque disk', t('{s} (Poisson spot)', { s: R.diskSupp.toExponential(1) })],
-      ...(st.err === 'random' ? [[t('Leak added by the ripple, expected over all draws'), rippleExpected(st) != null ? rippleExpected(st).toExponential(1) : '…']] : []),
+      ...(st.err === 'random' || isSeg(st) ? [[t('Leak added by the edge errors, expected over all draws'), rippleExpected(st) != null ? rippleExpected(st).toExponential(1) : '…']] : []),
       ['Edge glint: brightest point in the image', glintNow(st).im.peak.toExponential(1)],
       ['Edge glint: all spots together', t('{c} in {n} spots', { c: glintNow(st).total.toExponential(1), n: glintNow(st).spots.length })],
       ['Edge glint: edges facing the Sun, facing away', `${glintNow(st).facing.toExponential(1)}, ${glintNow(st).away.toExponential(1)}`],
@@ -255,7 +262,7 @@ export default function mount(root, meta) {
     ctx.beginPath(); ctx.arc(cx, cy, sc * sh.base, 0, 2 * Math.PI); ctx.fill();
     if (st.err !== 'none') {
       // the petal with the error (the error itself, a fraction of a millimetre, is far too small to see)
-      const err = errOf(st), js = st.err === 'width' || st.err === 'random' ? [...Array(st.N).keys()] : [0];
+      const err = errOf(st), js = st.err === 'width' || st.err === 'random' || isSeg(st) ? [...Array(st.N).keys()] : [0];
       ctx.fillStyle = 'rgba(255,181,71,0.85)';
       for (const j of js) {
         ctx.beginPath();
@@ -433,11 +440,23 @@ export default function mount(root, meta) {
   }
   function drawRip(ctx, w, hh) {
     const st = ctl.state, ok = RS && RS.key === ripKey(st);
-    if (st.err !== 'random' || !ok || !R) {
-      plot(ctx, w, hh, { title: 'Leak per ripple period', x: { min: RIPPLE.lmin, max: RIPPLE.lmax, log: true, label: 'ripple period along the edge (m)' }, y: { min: 1e-16, max: 1e-8, log: true, label: 'added suppression' }, series: [] });
+    const rough = st.err === 'random' || isSeg(st);
+    if (!rough || !ok || !R) {
+      plot(ctx, w, hh, { title: 'Leak per part of the edge error', x: { min: RIPPLE.lmin, max: RIPPLE.lmax, log: true, label: 'ripple period along the edge (m)' }, y: { min: 1e-16, max: 1e-8, log: true, label: 'added suppression' }, series: [] });
       ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = '12px "Inter", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(st.err !== 'random' ? t('Choose the petal error “Random ripple along every edge” to see which ripple periods leak.') : t('Computing the leak per ripple period…'), w / 2, hh / 2);
+      ctx.fillText(rough ? t('Computing the leak of each part…') : t('Choose the random ripple or one of the edge-segment errors to see which parts of the error leak.'), w / 2, hh / 2);
       ctx.textAlign = 'left';
+      return;
+    }
+    if (isSeg(st)) {
+      const ser = (spec) => segmentSigmas(spec).map((s, i) => [i, Math.max(1e-20, (st.segx * s) ** 2 * RS.S[i])]), A = ser('alloc'), B = ser('built');
+      // offset and tilt together at 0, then 1 … 6 cycles per segment
+      const join = (X) => [[0, X[0][1] + X[1][1]], ...X.slice(2).map(([i, v]) => [i - 1, v])], a = join(A), b = join(B), top = 10 ** Math.ceil(Math.log10(Math.max(...a.map((q) => q[1]), ...b.map((q) => q[1]))));
+      plot(ctx, w, hh, {
+        title: 'Leak added by the errors of the edge segments', x: { min: 0, max: 6, label: 'waves along each 1 m segment (0: its offset and tilt)' }, y: { min: top * 1e-5, max: top, log: true, label: 'added suppression' },
+        series: [{ data: a, color: '#ffb547', width: st.err === 'alloc' ? 2.6 : 1.4, label: t('as budgeted') }, { data: b, color: '#6ad7ff', width: st.err === 'built' ? 2.6 : 1.4, label: t('as built') }],
+        legend: true,
+      });
       return;
     }
     const s2 = (st.d * 1e-6) ** 2, data = ripPeriods.map((l, m) => [l, Math.max(1e-16, RS.S[m] * s2)]), k = R.p.lams.indexOf(R.st.lam * 1e-9);
@@ -446,8 +465,8 @@ export default function mount(root, meta) {
     const ymax = 10 ** Math.ceil(Math.log10(top));
     plot(ctx, w, hh, {
       title: t('Leak added by {s} µm RMS of ripple at a single period', { s: Math.abs(st.d) }), x: { min: RIPPLE.lmin, max: RIPPLE.lmax, log: true, label: 'ripple period along the edge (m)' }, y: { min: ymax * 1e-6, max: ymax, log: true, label: 'added suppression' },
-      series: [{ data, color: '#6ad7ff', width: 2.2, label: t('one period at a time') }, { data: [[RIPPLE.lmin, R.supp[k]], [RIPPLE.lmax, R.supp[k]]], color: '#ffb547', width: 1.4, dash: [5, 3], label: t('perfect petals (azimuthal average)') }],
-      legend: true, vlines: [{ x: (st.lam * 1e-9 * st.z * 1e3) / (st.a + st.b), color: 'rgba(255,255,255,0.35)' }],
+      series: [{ data, color: '#6ad7ff', width: 2.2, label: t('one period at a time') }, ...(usesOpt(st) ? [] : [{ data: [[RIPPLE.lmin, R.supp[k]], [RIPPLE.lmax, R.supp[k]]], color: '#ffb547', width: 1.4, dash: [5, 3], label: t('perfect petals (azimuthal average)') }])],
+      legend: true, vlines: [{ x: (st.lam * 1e-9 * st.z * 1e3) / shadeOf(st).rI, color: 'rgba(255,255,255,0.35)' }],
     });
   }
 
@@ -484,6 +503,9 @@ export default function mount(root, meta) {
 <p>The fourth kind of error is the one error budgets describe by its spatial spectrum: a random ripple along every edge. Here each of the \(2N\) edges moves along its normal by \(\delta(r) = \sigma\sum_m c_m\sin(2\pi r/\ell_m + \varphi_m)\), with 24 periods \(\ell_m\) from 0.25 to 8 m, a power spectrum falling as \(f^{-2}\), RMS \(\sigma\) and random phases (the draw). The ripple fades out in the valleys, where neighbouring petals meet, and where a petal tip is narrower than about a millimetre, as no real tip is sharper. To first order a displacement \(\delta\) adds the strip \(\delta\,ds\) to the shade, so</p>
 \[\delta E(\mathbf p) = \frac{i}{\lambda z}\oint_{\text{edges}} e^{i\pi s^2/\lambda z}\,\delta\,ds,\]
 <p>and the exact edge integral agrees with it to 0.2 %. Averaged over the random phases, it gives the bottom chart: the leak from one period at a time. It peaks sharply where the ripple's period matches the spacing of the Fresnel zones on the outer petals, \(\ell \approx \lambda z/r\) (the line is at \(\lambda z/(a+b)\)). There the ripple keeps step with the zones and its contributions add up along the edge, while much shorter or longer periods cancel themselves. For the default shade at 550 nm, 100 µm RMS spread over the whole spectrum adds about \(3.6\times10^{-10}\), some 60 times the leak of the perfect shade, nearly all of it from periods between 1.3 and 2.5 m.</p>
+<p>The last two errors come from a real petal. In 2012 a team at Princeton and JPL built one at full scale (Kasdin et al. 2012). Its optical edge is not one long strip but separate segments, each about 1 m long and placed one by one. The report gives every segment its own offset across the edge, its own tilt and its own sine and cosine waves of 1 to 6 cycles per segment, all independent and normally distributed. “As budgeted” uses the allocations of its Table 2 (offset 20 µm, tilt 20 µrad, waves 15, 15, 10, 10, 10 and 10 µm), “as built” the values fitted to the ten finished segments in its Table 5 (15.2 µm, 25.3 µrad, waves 11, 14, 5, 5, 3 and 3 µm). The leak expected over all draws is a sum over the terms,</p>
+\[\langle|\delta E|^2\rangle = \sum_t \sigma_t^2 \sum_\text{segments} \left|\frac{1}{\lambda z}\int e^{i\pi s^2/\lambda z} f_t\,ds\right|^2,\]
+<p>with \(f_t\) the shape of term \(t\): constant, linear, sine or cosine. On the default shade at 550 nm the budget adds about \(4\times10^{-11}\) and the built petal \(2.6\times10^{-11}\). The offset and the single wave per segment give most of it, and they lead the report's list too. These numbers are the starlight over the aperture. The report quotes contrast in the image, for another shade (30 petals, 250–550 nm), so the two totals should not be compared directly: it allots \(1.5\times10^{-11}\) to these errors and predicts \(1\) to \(2\times10^{-11}\) from the built segments, depending on the distribution assumed for them.</p>
 <h3>The geometry in 3-D</h3>
 <p>The 3-D view keeps the distances along the line of sight to scale and enlarges everything across it by one round factor, typically \(5\times10^5\). A 66 m starshade 80 000 km away subtends 170 mas, about the size of a coin seen from 15 km. Because both directions across are enlarged alike, angles are enlarged by the same factor and the line of sight that grazes the petal tips is the inner working angle \((a+b)/z\). The telescope sits deep inside the geometric shadow, a cylinder of radius \(a+b\). The coloured disc around the pupil is the computed shadow: the apodised petals keep the light that diffracts round the edge out of the centre, so the pupil sees \(10^{-10}\) or less where a plain disc would put the bright Poisson spot.</p>
 <h3>The trade-offs</h3>
@@ -504,12 +526,13 @@ export default function mount(root, meta) {
 <h3>Numerical method and approximations</h3>
 <p>The azimuthal average is integrated in \(u = r^2\), where the Fresnel phase is linear. Each step integrates the phase exactly (Filon's midpoint rule), which makes the opaque core exact; one Richardson step removes the \(O(\Delta u^2)\) error left by \(J_0\) off axis. \(J_0\) itself is summed from its power series up to an argument of 12 and from Hankel's asymptotic series beyond, accurate to \(10^{-12}\); the usual polynomial fits are good only to \(5\times10^{-8}\), which is too coarse for a field of \(10^{-6}\). At 2000 steps the intensity has converged to better than \(10^{-14}\).</p>
 <p>The two-dimensional field is computed on a \(48\times48\) grid over the aperture at the chosen wavelength and on a \(10\times10\) grid for each point of the spectrum. Along a grid row the phase of each edge point changes by a fixed factor, so the sum needs no sines or cosines. The image is a 512-point FFT of the aperture field. Doubling the edge points changes the result by less than one part in a million.</p>
-<p>With “Real petals with the optimised profile” switched on, the drawing, the exact shadow, the petal errors and the image use the optimised profile; its edges bend at the profile's nodes, which become panel boundaries of the edge integral. So does the 3-D view, with the optimised shade's own shadow. Not included: vector diffraction at the edges (the starlight's diffraction is scalar; the sunlight's is solved for both polarisations and averaged), the petals' thickness, and the finite size of the star (about 1 mas, much smaller than the shadow). The errors are applied to first order in their size; for millimetre errors the outline is then right to better than a tenth of a micrometre. The ripple's spectrum (its range of periods and its slope) is illustrative, not that of a particular design's error budget.</p>
+<p>With “Real petals with the optimised profile” switched on, the drawing, the exact shadow, the petal errors and the image use the optimised profile; its edges bend at the profile's nodes, which become panel boundaries of the edge integral. So does the 3-D view, with the optimised shade's own shadow. Not included: vector diffraction at the edges (the starlight's diffraction is scalar; the sunlight's is solved for both polarisations and averaged), the petals' thickness, and the finite size of the star (about 1 mas, much smaller than the shadow). The errors are applied to first order in their size; for millimetre errors the outline is then right to better than a tenth of a micrometre. The random ripple's spectrum (its range of periods and its slope) is illustrative; the edge segments carry a published budget. The page lays them end to end along the whole petal, as near to 1 m as fits, and fades their errors out in the valleys and at the tip like the ripple's. The report's 20 µm error along the edge is left out (its Table 2 gives it a twelfth of the offset's contrast), and so are errors of the petal's structure, its deployment and its temperature.</p>
 </div></div>`));
   root.append(references([
     'W. Cash, “Detection of Earth-like planets around nearby stars using a petal-shaped occulter”, <em>Nature</em> 442, 51 (2006).',
     'R. J. Vanderbei, E. Cady &amp; N. J. Kasdin, “Optimal occulter design for finding extrasolar planets”, <em>Astrophys. J.</em> 665, 794 (2007).',
     'S. B. Shaklan <em>et al.</em>, “Error budgeting and tolerancing of starshades for exoplanet detection”, <em>Proc. SPIE</em> 7731 (2010).',
+    'N. J. Kasdin <em>et al.</em>, “Advancing technology for starlight suppression via an external occulter”, technology milestone report, JPL Document D-74384 (2012), Tables 1, 2 and 5.',
     'E. Cady, “Boundary diffraction wave integrals for diffraction modeling of external occulters”, <em>Opt. Express</em> 20, 15196 (2012).',
     'S. Seager <em>et al.</em>, “Exo-S: Starshade probe-class exoplanet direct imaging mission concept”, final report, NASA/JPL (2015).',
     'B. S. Gaudi <em>et al.</em>, “The Habitable Exoplanet Observatory (HabEx) mission concept study final report”, arXiv:2001.06683 (2020), §7.1 (starshade design).',

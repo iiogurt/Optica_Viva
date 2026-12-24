@@ -587,6 +587,7 @@ export const LAB_REFS = {
     "W. Cash, “Detection of Earth-like planets around nearby stars using a petal-shaped occulter”, <em>Nature</em> 442, 51 (2006).",
     "R. J. Vanderbei, E. Cady &amp; N. J. Kasdin, “Optimal occulter design for finding extrasolar planets”, <em>Astrophys. J.</em> 665, 794 (2007).",
     "S. B. Shaklan <em>et al.</em>, “Error budgeting and tolerancing of starshades for exoplanet detection”, <em>Proc. SPIE</em> 7731 (2010).",
+    "N. J. Kasdin <em>et al.</em>, “Advancing technology for starlight suppression via an external occulter”, technology milestone report, JPL Document D-74384 (2012), Tables 1, 2 and 5.",
     "E. Cady, “Boundary diffraction wave integrals for diffraction modeling of external occulters”, <em>Opt. Express</em> 20, 15196 (2012).",
     "S. Seager <em>et al.</em>, “Exo-S: Starshade probe-class exoplanet direct imaging mission concept”, final report, NASA/JPL (2015).",
     "B. S. Gaudi <em>et al.</em>, “The Habitable Exoplanet Observatory (HabEx) mission concept study final report”, arXiv:2001.06683 (2020), §7.1 (starshade design).",

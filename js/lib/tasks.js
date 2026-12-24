@@ -38,7 +38,7 @@ import { phaseScreen } from './turbulence.js';
 import { tiltMaps } from './shimmer.js';
 import { sceneMap, convolveBand, psfKernel, SW, SH } from './spectral.js';
 import { edgeCurve } from './roundedge.js';
-import { shadowLab, petalOutline, petalFieldGrid, petalImage, rippleSensitivity, optimisedLab } from './starshade.js';
+import { shadowLab, petalOutline, petalFieldGrid, petalImage, rippleSensitivity, segmentSensitivity, optimisedLab } from './starshade.js';
 import { fieldPSFs } from './fieldpsf.js';
 import { fieldMap, tracedPSFs } from './fieldtrace.js';
 import { sweep as pinholeSweep, photograph as pinholePhoto } from './pinhole.js';
@@ -604,7 +604,8 @@ function petals(p) {
 }
 // Added leak per unit RMS² of edge ripple at each period, by first-order perturbation theory.
 function rippleSens(p) {
-  const r = rippleSensitivity(p.o, p.N, p.lam, p.z, p.px, p.py, p.periods);
+  // p.periods: the ripple's periods; without them, the terms of separate edge segments
+  const r = p.periods ? rippleSensitivity(p.o, p.N, p.lam, p.z, p.px, p.py, p.periods) : segmentSensitivity(p.o, p.N, p.lam, p.z, p.px, p.py);
   return { result: r, transfer: [r.buffer] };
 }
 // A starshade profile optimised by linear programming, checked with the exact radial integral.

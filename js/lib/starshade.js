@@ -1,5 +1,5 @@
 import { fft2d } from './fft.js';
-import { uniform } from './random.js';
+import { uniform, makeRng } from './random.js';
 import { simplex } from './lp.js';
 import { besselJ1 } from './pupil.js';
 import { sunEdge } from './roundedge.js';
@@ -190,12 +190,54 @@ function rippleTable(err, N) {
   ripples.set(err, T);
   return T;
 }
+// The edge errors of a published budget: Kasdin et al., JPL D-74384 (2012), the full-scale petal built
+// at Princeton and JPL. Its optical edges are separate segments about 1 m long, each placed and shaped
+// with its own error: an offset across the edge (m, 1σ), an in-plane tilt (rad, 1σ) and a sine and a
+// cosine of 1 … 6 cycles per segment (amplitudes in m, 1σ each). alloc: the allocations of Table 2;
+// built: the rms fitted to the ten segments of the built petal, Table 5. (Table 2 also allows 20 µm
+// along the edge, worth a twelfth of the leak of the same offset across it; left out here.)
+export const SEGMENTS = {
+  len: 1,
+  alloc: { dy: 20e-6, tilt: 20e-6, sin: [15e-6, 15e-6, 10e-6, 10e-6, 10e-6, 10e-6] },
+  built: { dy: 15.2e-6, tilt: 25.3e-6, sin: [11e-6, 14e-6, 5e-6, 5e-6, 3e-6, 3e-6] },
+};
+// The segments of one edge: equal pieces of the petal's length nearest to 1 m, { n, L, r0 }.
+export function segmentsOf(o) {
+  const r0 = baseR(o), len = tipR(o) - r0, n = Math.max(1, Math.round(len / SEGMENTS.len));
+  return { n, L: len / n, r0 };
+}
+// Every term's σ in the order of the tables: offset, tilt, 1 … 6 cycles per segment.
+export const segmentSigmas = (spec) => { const s = SEGMENTS[spec]; return [s.dy, s.tilt, ...s.sin]; };
+const segDraws = new WeakMap();
+// δ and dδ/dr (m) of edge `side` of petal j at radius r for err = { kind: 'segments', spec, scale, seed }:
+// each segment's 14 coefficients are independent normal draws. δ jumps from one segment to the next.
+export function segmentError(err, o, N, j, side, r) {
+  const S = segmentsOf(o), nk = SEGMENTS[err.spec].sin.length, nc = 2 + 2 * nk;
+  let D = segDraws.get(err);
+  if (!D || D.length !== 2 * N * S.n * nc) {
+    const g = makeRng(err.seed || 1), sig = SEGMENTS[err.spec], sc = err.scale ?? 1;
+    D = new Float64Array(2 * N * S.n * nc);
+    for (let i = 0; i < D.length; i++) { const c = i % nc; D[i] = sc * g.g() * (c === 0 ? sig.dy : c === 1 ? sig.tilt : sig.sin[(c - 2) >> 1]); }
+    segDraws.set(err, D);
+  }
+  const s = Math.min(S.n - 1, Math.max(0, Math.floor((r - S.r0) / S.L))), i0 = ((2 * j + side) * S.n + s) * nc, u = r - S.r0 - s * S.L;
+  let v = D[i0] + D[i0 + 1] * (u - S.L / 2), v1 = D[i0 + 1];
+  for (let m = 0; m < nk; m++) {
+    const k = (2 * Math.PI * (m + 1)) / S.L, sn = Math.sin(k * u), cs = Math.cos(k * u), a = D[i0 + 2 + 2 * m], b = D[i0 + 3 + 2 * m];
+    v += a * sn + b * cs; v1 += k * (a * cs - b * sn);
+  }
+  return [v, v1];
+}
+// Both kinds of error that give every edge its own shape: [δ, dδ/dr].
+const isRough = (err) => !!err && (err.kind === 'random' || err.kind === 'segments');
+const roughEdge = (err, o, N, j, side, r) => (err.kind === 'segments' ? segmentError(err, o, N, j, side, r) : edgeRipple(err, N, j, side, r));
+
 // Where the edge is free to ripple, w(r) and dw/dr: the ripple fades out in the valleys, where
 // neighbouring petals meet (factor 1 − A⁸: 0.08 where A = 0.99, 0.57 at 0.9, 0.94 at 0.7), and at
 // the tip, where the petal is narrower than a real one can be made (factor 1 − exp(−(h/h₀)²) of the
 // half-width h = πrA/N, h₀ = 1 mm). Edges then never cross, and the field stays linear in σ.
 export const TIP_H0 = 1e-3;
-function rippleWeight(r, o, N) {
+export function rippleWeight(r, o, N) {
   const [A, A1] = hyperA012(r, o), a = 1 - A ** 8, a1 = -8 * A ** 7 * A1;
   const u = (Math.PI * r * A) / (N * TIP_H0), u1 = (Math.PI * (A + r * A1)) / (N * TIP_H0), e = Math.exp(-u * u), b = 1 - e, b1 = 2 * u * u1 * e;
   return [a * b, a1 * b + a * b1];
@@ -226,11 +268,11 @@ function rawEdges(j, r, o, N, err) {
   }
   const [A, A1, A2] = hyperA012(r, o);
   let psi = (Math.PI * A) / N, dpsi = (Math.PI * A1) / N;
-  if (kind === 'random') {
+  if (isRough(err)) {
     // each edge moved along its own normal by δ(r): its angle changes by δ√(1+g²)/r, as for 'width'
     const g = (r * Math.PI * A1) / N, g1 = (Math.PI * (A1 + r * A2)) / N, q = Math.sqrt(1 + g * g), dq = (g * g1) / (q * r) - q / (r * r);
     const [w, w1] = rippleWeight(r, o, N);
-    let [dl, dl1] = edgeRipple(err, N, j, 0, r), [dh, dh1] = edgeRipple(err, N, j, 1, r);
+    let [dl, dl1] = roughEdge(err, o, N, j, 0, r), [dh, dh1] = roughEdge(err, o, N, j, 1, r);
     [dl, dl1, dh, dh1] = [w * dl, w * dl1 + w1 * dl, w * dh, w * dh1 + w1 * dh];
     const al = (dl * q) / r, ah = (dh * q) / r, al1 = (dl1 * q) / r + dl * dq, ah1 = (dh1 * q) / r + dh * dq;
     return [c - psi - al, c + psi + ah, -dpsi - al1, dpsi + ah1];
@@ -266,7 +308,8 @@ const autoHub = (o, lz, rho) => 64 * Math.ceil((256 + (16 * baseR(o) * (baseR(o)
 // A rippled edge also needs a panel per 1.7 shortest ripple periods, on top of those for the
 // Fresnel zones, because the two phases add (12-point Gauss–Legendre then integrates the ripple's
 // effect to 10⁻⁶).
-const ripplePanels = (o, err) => (err && err.kind === 'random' ? Math.ceil((0.6 * (tipR(o) - baseR(o))) / ({ ...RIPPLE, ...err }).lmin) : 0);
+const shortest = (o, err) => (err.kind === 'segments' ? segmentsOf(o).L / SEGMENTS[err.spec].sin.length : { ...RIPPLE, ...err }.lmin);
+const ripplePanels = (o, err) => (isRough(err) ? Math.ceil((0.6 * (tipR(o) - baseR(o))) / shortest(o, err)) : 0);
 // About how many edge points petalOutline uses (12 per panel, 2N edges, hub, tips and bases).
 export const petalNodes = (o, N, lam, z, rho, err = null) => 24 * N * (autoPanels(o, lam * z, rho) + ripplePanels(o, err)) + autoHub(o, lam * z, rho) + 24 * N;
 // The shortest wavelength whose outline stays within maxNodes edge points (the work grows as 1/λ).
@@ -297,9 +340,17 @@ export function petalOutline(o, N, err = null, opts = {}) {
     }
     // a tabulated profile bends at its nodes
     if (isTable(o)) for (let i = 1; i < o.A.length - 1; i++) cuts.push(o.r0 + i * o.dr);
+    // separate edge segments meet in small steps: a boundary at each joint, and a short piece across it
+    // that keeps the outline closed (its length is of first order in the error, like the leak itself)
+    const joints = [];
+    if (kind === 'segments') { const S = segmentsOf(o); for (let i = 1; i < S.n; i++) joints.push(S.r0 + i * S.L); cuts.push(...joints); }
     cuts.push(Rend);
     cuts.sort((x, y) => x - y);
     for (const side of [0, 1]) {
+      for (const r of joints) {
+        const t0 = E(r * (1 - 1e-12))[side], t1 = E(r * (1 + 1e-12))[side], th = (t0 + t1) / 2, w = (side === 0 ? 1 : -1) * r * (t1 - t0);
+        push(r * Math.cos(th), r * Math.sin(th), -Math.sin(th) * w, Math.cos(th) * w);
+      }
       for (let c = 0; c + 1 < cuts.length; c++) {
         const s0 = cuts[c], s1 = cuts[c + 1], np = Math.max(1, Math.round((P * (s1 - s0)) / (Rend - rb)));
         if (s1 - s0 < 1e-12) continue;
@@ -382,6 +433,37 @@ export function rippleField(o, N, err, lam, z, px, py) {
     }
   }
   return out;
+}
+
+// The same for separate edge segments: the added intensity per unit variance of each term (offset in m,
+// tilt in rad, then the sine and cosine of 1 … 6 cycles together, amplitudes in m), averaged over the
+// points. The terms of every segment are independent, so their intensities add:
+//   S_t = Σ_edges Σ_segments |(1/λz) ∫_segment e^{iks²} w(r) √(1 + g²) f_t(r) dr|².
+// The leak expected over all draws is Σ_t σ_t² S_t.
+export function segmentSensitivity(o, N, lam, z, px, py, nk = 6) {
+  const k = Math.PI / (lam * z), S = segmentsOf(o), nf = 2 + 2 * nk, q = gaussLegendre(12), rho = Math.max(0, ...px.map((x, i) => Math.hypot(x, py[i])));
+  const P = 2 * Math.max(Math.ceil(autoPanels(o, lam * z, rho) / S.n), Math.ceil(nk / 1.7)), nn = P * q.x.length;
+  const rs = [], ws = [], psi = [], F = [];
+  for (let s = 0; s < S.n; s++) for (let p = 0; p < P; p++) for (let i = 0; i < q.x.length; i++) {
+    const hr = S.L / P / 2, u = (p * S.L) / P + hr * (1 + q.x[i]), r = S.r0 + s * S.L + u, [A, A1] = hyperA012(r, o), g = (r * Math.PI * A1) / N;
+    rs.push(r); psi.push((Math.PI * A) / N); ws.push(hr * q.w[i] * Math.sqrt(1 + g * g) * rippleWeight(r, o, N)[0]);
+    F.push(1, u - S.L / 2);
+    for (let m = 1; m <= nk; m++) F.push(Math.sin((2 * Math.PI * m * u) / S.L), Math.cos((2 * Math.PI * m * u) / S.L));
+  }
+  const out = new Float64Array(2 + nk), re = new Float64Array(nf), im = new Float64Array(nf);
+  for (let p = 0; p < px.length; p++) for (let e = 0; e < 2 * N; e++) {
+    const c = (2 * Math.PI * (e >> 1)) / N, sgn = e & 1 ? 1 : -1;
+    for (let s = 0; s < S.n; s++) {
+      re.fill(0); im.fill(0);
+      for (let i = s * nn; i < (s + 1) * nn; i++) {
+        const th = c + sgn * psi[i], ph = k * ((px[p] - rs[i] * Math.cos(th)) ** 2 + (py[p] - rs[i] * Math.sin(th)) ** 2), a = ws[i] * Math.cos(ph), b = ws[i] * Math.sin(ph);
+        for (let f = 0; f < nf; f++) { re[f] += a * F[i * nf + f]; im[f] += b * F[i * nf + f]; }
+      }
+      for (let f = 0; f < nf; f++) out[f < 2 ? f : 2 + ((f - 2) >> 1)] += re[f] ** 2 + im[f] ** 2;
+    }
+  }
+  const f = 1 / ((lam * z) ** 2 * px.length);
+  return out.map((v) => v * f);
 }
 
 // The field [re, im] at points (px, py) behind the outline, at wavelength lam and distance z.
