@@ -5,10 +5,10 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') ? [p] : []; });
-const decode = (lit) => new Function('return ' + lit)();
+export const decode = (lit) => new Function('return ' + lit)();
 
 // Index just past the bracket matching src[i] ('{', '[' or '('), skipping strings and comments.
-function matchEnd(src, i) {
+export function matchEnd(src, i) {
   const open = src[i], close = { '{': '}', '[': ']', '(': ')' }[open];
   let depth = 0;
   for (let k = i; k < src.length; k++) {
@@ -41,7 +41,7 @@ const PLAIN = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|\x60(?:[^\x60\\
 // the literal, if the expression is one complete literal (not 'a' + b)
 const plain = (s) => new RegExp(String.raw`^\s*(${PLAIN})\s*$`).exec(s)?.[1];
 // Top-level elements of an array literal's source, '[ … ]'.
-function elements(arr) {
+export function elements(arr) {
   const out = [];
   let k = 1, start = 1;
   while (k < arr.length - 1) {

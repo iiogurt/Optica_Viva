@@ -6,6 +6,7 @@ import { uniform } from './random.js';
 import { hyperfocal, dofLimits } from './optics.js';
 import { SENSORS, diag } from './sensors.js';
 import { t } from './i18n.js';
+import { x } from './explain.js';
 
 const pick = (u, a) => a[Math.floor(u() * a.length)];
 const C_FF = diag(SENSORS.ff) / 1500; // mm, the dof laboratory's default criterion
@@ -16,19 +17,19 @@ export const EXERCISES = {
     {
       id: 'hyperfocal', title: 'Hyperfocal distance',
       gen: (u) => ({ f: pick(u, [20, 24, 28, 35, 50]), N: pick(u, [5.6, 8, 11, 16]) }),
-      q: ({ f, N }) => `A ${f} mm lens on a full-frame camera at f/${N}, with the classic circle of confusion c = ${num(C_FF * 1000)} µm. At what distance should you focus so that everything from half that distance to infinity looks sharp?`,
+      q: ({ f, N }) => x('A {f} mm lens on a full-frame camera at f/{N}, with the classic circle of confusion c = {c} µm. At what distance should you focus so that everything from half that distance to infinity looks sharp?', { f, N, c: num(C_FF * 1000) }),
       answer: ({ f, N }) => hyperfocal(f, N, C_FF) / 1000, unit: 'm', tol: 0.03,
       hint: 'The hyperfocal distance is the focal length squared divided by (f-number × circle of confusion), plus the focal length. Keep everything in millimetres.',
-      solution: ({ f, N }) => `H = f²/(N c) + f = ${f}² / (${N} × ${num(C_FF, 4)} mm) + ${f} mm = ${num(hyperfocal(f, N, C_FF))} mm ≈ ${num(hyperfocal(f, N, C_FF) / 1000)} m. Everything from ${num(hyperfocal(f, N, C_FF) / 2000)} m to infinity is acceptably sharp.`,
+      solution: ({ f, N }) => x('H = f²/(N c) + f = {f}² / ({N} × {c} mm) + {f} mm = {H} mm ≈ {Hm} m. Everything from {half} m to infinity is acceptably sharp.', { f, N, c: num(C_FF, 4), H: num(hyperfocal(f, N, C_FF)), Hm: num(hyperfocal(f, N, C_FF) / 1000), half: num(hyperfocal(f, N, C_FF) / 2000) }),
       set: ({ f, N }) => ({ sensor: 'ff', coc: '1500', f, N, s: Math.min(100, +(hyperfocal(f, N, C_FF) / 1000).toPrecision(4)) }),
     },
     {
       id: 'dof-total', title: 'Depth of a portrait',
       gen: (u) => ({ f: pick(u, [50, 85, 105, 135]), N: pick(u, [1.4, 2, 2.8, 4]), s: pick(u, [1.5, 2, 2.5, 3]) }),
-      q: ({ f, N, s }) => `A ${f} mm lens at f/${N} on full frame (c = ${num(C_FF * 1000)} µm), focused at ${s} m. How deep is the zone that looks sharp, in centimetres?`,
+      q: ({ f, N, s }) => x('A {f} mm lens at f/{N} on full frame (c = {c} µm), focused at {s} m. How deep is the zone that looks sharp, in centimetres?', { f, N, s, c: num(C_FF * 1000) }),
       answer: ({ f, N, s }) => { const L = dofLimits(f, N, C_FF, s * 1000); return (L.far - L.near) / 10; }, unit: 'cm', tol: 0.05,
       hint: 'Far from the hyperfocal distance, depth of field ≈ 2 N c s² / f². Use millimetres throughout, then convert.',
-      solution: ({ f, N, s }) => { const L = dofLimits(f, N, C_FF, s * 1000); return `Near limit s f²/(f² + N c (s − f)) = ${num(L.near / 1000, 4)} m, far limit s f²/(f² − N c (s − f)) = ${num(L.far / 1000, 4)} m, so the depth is ${num((L.far - L.near) / 10)} cm. The shortcut 2 N c s²/f² gives ${num(2 * N * C_FF * (s * 1000) ** 2 / f ** 2 / 10)} cm.`; },
+      solution: ({ f, N, s }) => { const L = dofLimits(f, N, C_FF, s * 1000); return x('Near limit s f²/(f² + N c (s − f)) = {near} m, far limit s f²/(f² − N c (s − f)) = {far} m, so the depth is {d} cm. The shortcut 2 N c s²/f² gives {d0} cm.', { near: num(L.near / 1000, 4), far: num(L.far / 1000, 4), d: num((L.far - L.near) / 10), d0: num(2 * N * C_FF * (s * 1000) ** 2 / f ** 2 / 10) }); },
       set: ({ f, N, s }) => ({ sensor: 'ff', coc: '1500', f, N, s }),
     },
   ],
@@ -100,7 +101,7 @@ function card(ex, seed0) {
   const show = h('button.tour-btn', { type: 'button', onClick: () => { sol.textContent = ex.solution(v); sol.hidden = false; } }, t('Show solution'));
   const inLab = h('button.tour-btn', { type: 'button', title: t('Set the controls above so the readouts show this case'), onClick: () => {
     const s = ex.set(v);
-    for (const [k, x] of Object.entries(s || {})) if (!setControl(k, x)) console.error(`exercise ${ex.id}: no control "${k}"`);
+    for (const [k, val] of Object.entries(s || {})) if (!setControl(k, val)) console.error(`exercise ${ex.id}: no control "${k}"`);
     (document.querySelector('figure.stage') || document.querySelector('.controls'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } }, t('Set it up in the lab'));
   function fresh() {
@@ -114,10 +115,10 @@ function card(ex, seed0) {
     if (ok === null) { verdict.textContent = t('Type a number.'); return; }
     tries++;
     verdict.className = 'ex-verdict ' + (ok ? 'right' : 'wrong');
-    verdict.textContent = ok ? t('Right: {value} {unit}.', { value: num(ex.answer(v), 4), unit: ex.unit }) : tries === 1 ? t('Not yet. Hint:') + ' ' + ex.hint : t('Not yet. Try again, or look at the solution.');
+    verdict.textContent = ok ? t('Right: {value} {unit}.', { value: num(ex.answer(v), 4), unit: ex.unit }) : tries === 1 ? t('Not yet. Hint:') + ' ' + x(ex.hint) : t('Not yet. Try again, or look at the solution.');
   };
   fresh();
-  return h('div.ex', {}, h('h3', {}, ex.title), q,
+  return h('div.ex', {}, h('h3', {}, x(ex.title)), q,
     h('form.ex-form', { onSubmit: submit }, input, h('span.ex-unit', {}, ex.unit), h('button.tour-btn.primary', { type: 'submit' }, t('Check'))),
     verdict, h('div.ex-tools', {}, show, inLab, h('button.tour-btn', { type: 'button', onClick: () => { seed = (seed + 0x9e3779b9) >>> 0; fresh(); } }, t('New numbers'))), sol);
 }

@@ -3,6 +3,7 @@
 // exactly. Start a tour from its laboratory or with a link: #/<lab>?tour=<id>.
 import { h, setControl, bindUrlParam } from './ui.js';
 import { t } from './i18n.js';
+import { x } from './explain.js';
 
 export const TOURS = [
   {
@@ -90,7 +91,7 @@ function play(page, tour) {
       if (key in tour.steps[k].set) { void row.offsetWidth; row.classList.add('tour-flash'); }
     }
     count.textContent = `${k + 1} / ${n}`;
-    text.textContent = tour.steps[k].say;
+    text.textContent = x(tour.steps[k].say);
     back.disabled = k === 0;
     next.textContent = k < n - 1 ? t('Next →') : t('Finish');
   }
