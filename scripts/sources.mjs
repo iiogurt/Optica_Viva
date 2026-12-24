@@ -19,7 +19,9 @@ for (const [doi, [name, cite]] of todo) {
   }
   if (!r) { console.log(`?  ${doi} (${name}): no answer`); bad++; continue; }
   const c = plain(cite), wrong = [], years = ['issued', 'published-print', 'published-online'].map((k) => r[k]?.['date-parts']?.[0]?.[0]).filter(Boolean);
-  const author = plain(r.author?.[0]?.family || ''), words = plain(r.title?.[0] || '').split(' ');
+  const author = plain(r.author?.[0]?.family || '').split(' ').at(-1);
+  // old journals number their articles in the title: “XXV. On copying …”
+  const words = plain((r.title?.[0] || '').trim().replace(/^[IVXLC]+\.\s+/, '')).split(' ');
   // a title cut short with “…” is compared over its first words only
   const title = (cite.includes(' …”') ? words.slice(0, 8) : words).filter((w) => w.length > 3);
   if (author && !c.includes(author)) wrong.push(`author ${author}`);

@@ -16,6 +16,11 @@ const SEIDEL = 'L. Seidel, “Zur Dioptrik. Ueber die Entwicklung der Glieder 3t
 const CONRADY = 'A. E. Conrady, “The five aberrations of lens-systems”, <em>Mon. Not. R. Astron. Soc.</em> 79, 60–66 (1918)', CONRADY_L = doi('10.1093/mnras/79.1.60');
 const YOUNG = 'T. Young, “The Bakerian Lecture. On the mechanism of the eye”, <em>Phil. Trans. R. Soc.</em> 91, 23–88 (1801)', YOUNG_L = doi('10.1098/rstl.1801.0004');
 
+const RAYLEIGH79 = 'Lord Rayleigh, “Investigations in optics, with special reference to the spectroscope”, <em>Phil. Mag.</em> 8, 261–274 (1879)', RAYLEIGH79_L = doi('10.1080/14786447908639684');
+const HOPKINS53 = 'H. H. Hopkins, “On the diffraction theory of optical images”, <em>Proc. R. Soc. A</em> 217, 408 (1953)', HOPKINS53_L = doi('10.1098/rspa.1953.0071');
+const CITTERT = 'P. H. van Cittert, “Die wahrscheinliche Schwingungsverteilung in einer von einer Lichtquelle direkt oder mittels einer Linse beleuchteten Ebene”, <em>Physica</em> 1, 201 (1934)', CITTERT_L = doi('10.1016/S0031-8914(34)90026-4');
+const FRESNEL = 'A. Fresnel, <em>Œuvres complètes</em> 1 (1866)', FRESNEL_L = scan('uvrescompltesda00fresgoog');
+
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
   "Refraction (Snell's law)": [
@@ -210,5 +215,106 @@ export const SOURCES = {
   'Ocular chromatic aberration': [
     ['R. E. Bedford &amp; G. Wyszecki, “Axial chromatic aberration of the human eye”, <em>J. Opt. Soc. Am.</em> 47, 564–565 (1957)', doi('10.1364/JOSA.47.0564_1'), 'an early measurement across the spectrum'],
     ['L. N. Thibos, M. Ye, X. Zhang &amp; A. Bradley, “The chromatic eye: a new reduced-eye model of ocular chromatic aberration in humans”, <em>Appl. Opt.</em> 31, 3594 (1992)', doi('10.1364/AO.31.003594'), 'new measurements and the simple eye model that fits them'],
+  ],
+
+  // ── Diffraction and wave optics ─────────────────────────────────────────────────────────
+  'Diffraction gratings & resolving power': [
+    [RAYLEIGH79, RAYLEIGH79_L, 'a grating resolves in proportion to its number of lines'],
+    ['H. A. Rowland, “Preliminary notice of the results accomplished in the manufacture and theory of gratings for optical purposes”, <em>Nature</em> 26, 211–213 (1882)', doi('10.1038/026211b0'), 'the ruled gratings that made high resolution practical'],
+  ],
+  'Blaze & order overlap': [
+    ['R. W. Wood, “The echelette grating for the infra-red”, <em>Phil. Mag.</em> 20, 770–778 (1910)', doi('10.1080/14786441008636964'), 'grooves shaped to send the light into chosen orders'],
+  ],
+  'Prism spectroscopy': [
+    [RAYLEIGH79, RAYLEIGH79_L, 'the resolving power from the thickness of glass, whatever the angles'],
+  ],
+  Caustics: [
+    ['M. V. Berry &amp; C. Upstill, “Catastrophe optics: morphologies of caustics and their diffraction patterns”, <em>Prog. Opt.</em> 18, 257–346 (1980)', doi('10.1016/S0079-6638(08)70215-4'), 'the few stable shapes a caustic can take'],
+  ],
+  'Airy disk': [
+    ['G. B. Airy, “On the diffraction of an object-glass with circular aperture …”, <em>Trans. Camb. Phil. Soc.</em> 5 (1835)', doi('10.1163/9789004460409_mor2-b20773262'), 'the pattern of a circular aperture, worked out for a telescope'],
+  ],
+  'Rayleigh, Sparrow & Dawes limits': [
+    [RAYLEIGH79, RAYLEIGH79_L, 'Rayleigh’s criterion'],
+    ['C. M. Sparrow, “On spectroscopic resolving power”, <em>Astrophys. J.</em> 44, 76 (1916)', doi('10.1086/142271'), 'the criterion of a vanishing dip'],
+    ['W. R. Dawes, “Catalogue of micrometrical measurements of double stars”, <em>Mon. Not. R. Astron. Soc.</em> 27, 217–238 (1867)', doi('10.1093/mnras/27.6.217'), 'the limit found by eye on double stars through many apertures'],
+  ],
+  'Diffraction-limited aperture': [
+    ['F. H. Perrin &amp; J. H. Altman, “Studies in the resolving power of photographic emulsions III. The effect of the relative aperture of the camera lens on the measured value”, <em>J. Opt. Soc. Am.</em> 41, 1038 (1951)', doi('10.1364/JOSA.41.001038'), 'the same balance on film: which f-numbers cost resolution'],
+  ],
+  'Diffraction spikes (spiders, struts)': [
+    ['J. E. Harvey &amp; C. Ftaclas, “Diffraction effects of telescope secondary mirror spiders on various image-quality criteria”, <em>Appl. Opt.</em> 34, 6337 (1995)', doi('10.1364/AO.34.006337'), 'what struts do to the image, by several measures'],
+  ],
+  'Sunstars (iris starbursts)': [
+    ['M. Lendermann, J. S. Q. Tan, J. M. Koh &amp; K. H. Cheong, “Computational imaging prediction of starburst-effect diffraction spikes”, <em>Sci. Rep.</em> 8 (2018)', doi('10.1038/s41598-018-34400-z'), 'starbursts computed from the shape of the aperture'],
+  ],
+  'Segmented-mirror PSF': [
+    ['N. Yaitskova, K. Dohlen &amp; P. Dierickx, “Analytical study of diffraction effects in extremely large segmented telescopes”, <em>J. Opt. Soc. Am. A</em> 20, 1563 (2003)', doi('10.1364/JOSAA.20.001563'), 'the PSF of hexagonal segments, with their gaps and errors'],
+  ],
+  'Central obstruction': [
+    ['E. H. Linfoot &amp; E. Wolf, “Diffraction images in systems with an annular aperture”, <em>Proc. Phys. Soc. B</em> 66, 145–149 (1953)', doi('10.1088/0370-1301/66/2/312'), 'the image in and out of focus; the focal plane goes back to Airy'],
+  ],
+  'Optical transfer function (MTF)': [
+    [HOPKINS53, HOPKINS53_L, 'the image of any object as a sum over spatial frequencies'],
+  ],
+  'Diffraction cut-off frequency': [
+    ['E. Abbe, “Beiträge zur Theorie des Mikroskops und der mikroskopischen Wahrnehmung”, <em>Arch. Mikrosk. Anat.</em> 9, 413–468 (1873)', doi('10.1007/BF02956173'), 'detail finer than the aperture admits never reaches the image'],
+    [HOPKINS53, HOPKINS53_L, 'the limit for any degree of coherence'],
+  ],
+  'Defocus OTF & spurious resolution': [
+    ['H. H. Hopkins, “The frequency response of a defocused optical system”, <em>Proc. R. Soc. A</em> 231, 91 (1955)', doi('10.1098/rspa.1955.0158'), 'the exact response, compared with this geometrical one'],
+  ],
+  'Fresnel diffraction & defocus rings': [
+    [FRESNEL + ', p. 247: “Mémoire sur la diffraction de la lumière” (1819)', FRESNEL_L, 'diffraction as the sum of secondary waves'],
+    ['E. Wolf, “Light distribution near focus in an error-free diffraction image”, <em>Proc. R. Soc. A</em> 204 (1951)', doi('10.1098/rspa.1951.0010'), 'the rings of a defocused point'],
+  ],
+  Apodisation: [
+    ['P. Jacquinot &amp; B. Roizen-Dossier, “Apodisation”, <em>Prog. Opt.</em> 3, 29–186 (1964)', doi('10.1016/S0079-6638(08)70570-5'), 'the standard review'],
+  ],
+  'Poisson–Arago spot': [
+    [FRESNEL + ', note I to the prize memoir, p. 365', FRESNEL_L, 'Fresnel’s own account of Poisson’s remark, and the calculation'],
+    ['J. E. Harvey &amp; J. L. Forgham, “The spot of Arago: New relevance for an old phenomenon”, <em>Am. J. Phys.</em> 52, 243–247 (1984)', doi('10.1119/1.13681'), 'the history and a modern treatment'],
+  ],
+  "Babinet's principle": [
+    ['J. Babinet, “Mémoires d’optique météorologique”, <em>C. R. Acad. Sci.</em> 4, 638–648 (1837), pp. 643–644', scan('ComptesRendusAcademieDesSciences0004'), 'a small opaque body acts like an opening of the same shape'],
+  ],
+  "Young's double slit": [
+    ['T. Young, “The Bakerian Lecture. Experiments and calculations relative to physical optics”, <em>Phil. Trans. R. Soc.</em> 94, 1–16 (1804)', doi('10.1098/rstl.1804.0001'), 'the experiments that showed light interferes'],
+  ],
+  "Maxwell's equations on a grid (FDTD)": [
+    ['K. S. Yee, “Numerical solution of initial boundary value problems involving Maxwell’s equations in isotropic media”, <em>IEEE Trans. Antennas Propag.</em> 14, 302–307 (1966)', doi('10.1109/TAP.1966.1138693'), 'the staggered grid used here'],
+  ],
+  'Stellar interferometry (van Cittert–Zernike)': [
+    ['A. A. Michelson &amp; F. G. Pease, “Measurement of the diameter of alpha Orionis with the interferometer”, <em>Astrophys. J.</em> 53, 249 (1921)', doi('10.1086/142603'), 'the first diameter of a star other than the Sun'],
+    [CITTERT, CITTERT_L, 'the theorem, first form'],
+    ['F. Zernike, “The concept of degree of coherence and its application to optical problems”, <em>Physica</em> 5, 785–795 (1938)', doi('10.1016/S0031-8914(38)80203-2'), 'the theorem, by a simpler route'],
+  ],
+  'Aperture synthesis & CLEAN': [
+    ['M. Ryle &amp; A. Hewish, “The synthesis of large radio telescopes”, <em>Mon. Not. R. Astron. Soc.</em> 120, 220–230 (1960)', doi('10.1093/mnras/120.3.220'), 'a large aperture built up from small ones'],
+    ['J. A. Högbom, “Aperture synthesis with a non-regular distribution of interferometer baselines”, <em>Astron. Astrophys. Suppl.</em> 15, 417–426 (1974)', 'https://ui.adsabs.harvard.edu/abs/1974A%26AS...15..417H/abstract', 'the CLEAN procedure'],
+  ],
+  'Coherence & speckle': [
+    ['J. W. Goodman, “Some fundamental properties of speckle”, <em>J. Opt. Soc. Am.</em> 66, 1145 (1976)', doi('10.1364/JOSA.66.001145'), 'speckle as a random walk; its contrast and how to reduce it'],
+    [CITTERT, CITTERT_L, 'coherence from the angular size of the source'],
+  ],
+  'Coherent vs incoherent imaging': [
+    [HOPKINS53, HOPKINS53_L, 'both as limits of partially coherent imaging'],
+  ],
+  'Thin-film interference': [
+    ['I. Newton, <em>Opticks</em>, book II, part I, 4th ed. (1730)', scan('opticksortreatis1730newt'), 'the thickness for one colour grows as the secant of the angle: this equation, found by measurement'],
+  ],
+  'Encircled energy': [
+    ['E. Wolf, “Light distribution near focus in an error-free diffraction image”, <em>Proc. R. Soc. A</em> 204 (1951)', doi('10.1098/rspa.1951.0010'), 'the fraction of the light inside a circle, in focus and near it'],
+  ],
+  'Gaussian beams': [
+    ['G. D. Boyd &amp; J. P. Gordon, “Confocal multimode resonator for millimeter through optical wavelength masers”, <em>Bell Syst. Tech. J.</em> 40, 489–508 (1961)', doi('10.1002/j.1538-7305.1961.tb01626.x'), 'Gaussian modes in a laser cavity'],
+    ['H. Kogelnik &amp; T. Li, “Laser beams and resonators”, <em>Appl. Opt.</em> 5, 1550 (1966)', doi('10.1364/AO.5.001550'), 'the standard tutorial'],
+  ],
+  'Fresnel zone plates': [
+    ['J. L. Soret, “Ueber die durch Kreisgitter erzeugten Diffractionsphänomene”, <em>Ann. Phys.</em> 232, 99–113 (1875)', doi('10.1002/andp.18752320906'), 'circular gratings that focus light'],
+  ],
+  'Talbot self-imaging': [
+    ['H. F. Talbot, “Facts relating to optical science. No. IV”, <em>Phil. Mag.</em> 9, 401–407 (1836)', doi('10.1080/14786443608649032'), 'the discovery'],
+    ['Lord Rayleigh, “On copying diffraction-gratings, and on some phenomena connected therewith”, <em>Phil. Mag.</em> 11 (1881)', doi('10.1080/14786448108626995'), 'the explanation, checked with a coarse grating'],
   ],
 };

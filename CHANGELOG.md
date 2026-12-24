@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Primary sources for diffraction and wave optics** (29 catalogue entries), among them Newton's rule for oblique thin films, Young's interference experiments (1804), Fresnel's prize memoir with Poisson's bright spot, Babinet's statement of his principle (1837), Rayleigh's criterion (1879), Högbom's CLEAN (1974) and Yee's grid (1966).
+
+### Added
+
 - **Primary sources for the chromatic effects** (13 catalogue entries), among them Descartes' 42° rainbow (1637), Newton's *Opticks*, Dollond's experiments with two glasses (1757), Sellmeier's paper of 1871, and the first tables of the Jena glasses.
 
 ## [1.109.0] - 2026-12-24
