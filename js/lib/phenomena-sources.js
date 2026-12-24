@@ -20,6 +20,10 @@ const RAYLEIGH79 = 'Lord Rayleigh, “Investigations in optics, with special ref
 const HOPKINS53 = 'H. H. Hopkins, “On the diffraction theory of optical images”, <em>Proc. R. Soc. A</em> 217, 408 (1953)', HOPKINS53_L = doi('10.1098/rspa.1953.0071');
 const CITTERT = 'P. H. van Cittert, “Die wahrscheinliche Schwingungsverteilung in einer von einer Lichtquelle direkt oder mittels einer Linse beleuchteten Ebene”, <em>Physica</em> 1, 201 (1934)', CITTERT_L = doi('10.1016/S0031-8914(34)90026-4');
 const FRESNEL = 'A. Fresnel, <em>Œuvres complètes</em> 1 (1866)', FRESNEL_L = scan('uvrescompltesda00fresgoog');
+const LAMBERT = 'J. H. Lambert, <em>Photometria</em> (1760), read in E. Anding’s German translation (1892)', LAMBERT_L = scan('lambertsphotome00lambgoog');
+const CATRYSSE = 'P. B. Catrysse &amp; B. A. Wandell, “Optical efficiency of image sensor pixels”, <em>J. Opt. Soc. Am. A</em> 19, 1610–1620 (2002)', CATRYSSE_L = doi('10.1364/JOSAA.19.001610');
+const GARDNER = 'I. C. Gardner, “Validity of the cosine-fourth-power law of illumination”, <em>J. Res. Natl. Bur. Stand.</em> 39, 213 (1947)', GARDNER_L = doi('10.6028/jres.039.012');
+const ISO2720 = 'ISO 2720, <em>General purpose photographic exposure meters (photoelectric type) — Guide to product specification</em> (1974)';
 
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
@@ -316,5 +320,68 @@ export const SOURCES = {
   'Talbot self-imaging': [
     ['H. F. Talbot, “Facts relating to optical science. No. IV”, <em>Phil. Mag.</em> 9, 401–407 (1836)', doi('10.1080/14786443608649032'), 'the discovery'],
     ['Lord Rayleigh, “On copying diffraction-gratings, and on some phenomena connected therewith”, <em>Phil. Mag.</em> 11 (1881)', doi('10.1080/14786448108626995'), 'the explanation, checked with a coarse grating'],
+  ],
+
+  // ── Radiometry and illumination ─────────────────────────────────────────────────────────
+  'Camera equation': [
+    [GARDNER, GARDNER_L, 'the fall-off across the field, and when it holds exactly'],
+    ['R. Kingslake, “The effective aperture of a photographic objective”, <em>J. Opt. Soc. Am.</em> 35, 518–520 (1945)', doi('10.1364/JOSA.35.000518'), 'the aperture that counts for the light on the film'],
+  ],
+  'Exposure value': [
+    [ISO2720, '', 'the standard for the meters that give this value'],
+  ],
+  'T-stops': [
+    ['E. Berlant, “A system of lens stop calibration by transmission”, <em>J. Soc. Motion Pict. Eng.</em> 46, 17–25 (1946)', doi('10.5594/J11862'), 'the transmission of 100 lenses and a way to mark stops by it'],
+  ],
+  'Natural vignetting (cos⁴)': [
+    ['M. Reiss, “The cos⁴ law of illumination”, <em>J. Opt. Soc. Am.</em> 35, 283–288 (1945)', doi('10.1364/JOSA.35.000283'), 'the law examined for photographic lenses'],
+    [GARDNER, GARDNER_L, 'the conditions under which it is exact'],
+  ],
+  'Mechanical vignetting': [
+    ['N. Asada, A. Amano &amp; M. Baba, “Photometric calibration of zoom lens systems”, <em>Proc. 13th Int. Conf. Pattern Recognition</em> 1, 186–190 (1996)', doi('10.1109/ICPR.1996.546016'), 'vignetting calibrated over the settings of a zoom'],
+    ['M. Aggarwal, H. Hua &amp; N. Ahuja, “On cosine-fourth and vignetting effects in real lenses”, <em>Proc. 8th IEEE Int. Conf. Computer Vision</em> 1, 472–479 (2001)', doi('10.1109/ICCV.2001.937554'), 'what real lenses do beside the cos⁴ law'],
+  ],
+  'Pixel vignetting': [
+    [CATRYSSE, CATRYSSE_L, 'the light lost in a pixel, calculated and measured'],
+  ],
+  'Inverse-square law': [
+    ['J. Kepler, <em>Ad Vitellionem paralipomena</em> (1604), ch. I, proposition IX', scan('advitellionempar00kepl'), 'light thins out as the sphere it fills grows'],
+    [LAMBERT + ', §§ 48–60', LAMBERT_L, 'the law tested with candles and mirrors'],
+  ],
+  'Lambertian reflection': [
+    [LAMBERT + ', §§ 81–84', LAMBERT_L, 'the cosine law, with the angle counted from the surface'],
+  ],
+  'Surface-brightness conservation': [
+    [LAMBERT + ', § 794', LAMBERT_L, 'the brightness of an image does not depend on the distance'],
+    ['I. M. H. Etherington, “On the definition of distance in general relativity”, <em>Phil. Mag.</em> 15, 761–773 (1933)', doi('10.1080/14786443309462220'), 'the relation between distances behind the law in curved space'],
+  ],
+  'Film characteristic curve & grain': [
+    ['F. Hurter &amp; V. C. Driffield, “Photo-chemical investigations and a new method of determination of the sensitiveness of photographic plates”, <em>J. Soc. Chem. Ind.</em> 9, no. 5 (1890)', scan('photo-chemical-investigations-hurter-driffield-1890'), 'density as a logarithm, and the four periods of the curve'],
+    ['P. G. Nutting, “On the absorption of light in heterogeneous media”, <em>Phil. Mag.</em> 26, 423–426 (1913)', doi('10.1080/14786441308634988'), 'density from the number and size of the grains'],
+  ],
+  'Reciprocity failure': [
+    ['K. Schwarzschild, “On the deviations from the law of reciprocity for bromide of silver gelatine”, <em>Astrophys. J.</em> 11, 89 (1900)', doi('10.1086/140669'), 'the power law, with p = 0.86 for his plates'],
+  ],
+  'Flat-field calibration': [
+    ['G. E. Healey &amp; R. Kondepudy, “Radiometric CCD camera calibration and noise estimation”, <em>IEEE Trans. Pattern Anal. Mach. Intell.</em> 16, 267–276 (1994)', doi('10.1109/34.276126'), 'removing the pattern that dark current and uneven response leave'],
+  ],
+  'Photometric units': [
+    ['16th General Conference on Weights and Measures, Resolution 3 (1979)', 'https://www.bipm.org/en/committees/cg/cgpm/16-1979/resolution-3', 'the candela defined by 683 lumens per watt'],
+    ['K. S. Gibson &amp; E. P. T. Tyndall, “Visibility of radiant energy”, <em>Sci. Pap. Bur. Stand.</em> 19, 131 (1923)', doi('10.6028/nbsscipaper.154'), 'the eye’s response measured on 52 observers'],
+  ],
+  'Exposure metering & sunny 16': [
+    [ISO2720, '', 'the meter equation and its constant'],
+    ['L. A. Jones &amp; H. R. Condit, “The brightness scale of exterior scenes and the computation of correct photographic exposure”, <em>J. Opt. Soc. Am.</em> 31, 651–678 (1941)', doi('10.1364/JOSA.31.000651'), 'the brightness of real outdoor scenes'],
+  ],
+  'Blackbody radiation': [
+    ['M. Planck, “Ueber das Gesetz der Energieverteilung im Normalspectrum”, <em>Ann. Phys.</em> 309, 553–563 (1901)', doi('10.1002/andp.19013090310'), 'the spectrum'],
+    ['W. Wien, “Temperatur und Entropie der Strahlung”, <em>Ann. Phys.</em> 288, 132–165 (1894)', doi('10.1002/andp.18942880511'), 'the thermodynamics behind the displacement law'],
+  ],
+  'Infrared & ultraviolet photography': [
+    ['R. W. Wood, “Photography by invisible rays”, <em>Photogr. J.</em> 50, 329 (1910)', '', 'photographs taken in infrared and ultraviolet light'],
+    ['J. W. Strutt (Lord Rayleigh), “On the light from the sky, its polarization and colour”, <em>Phil. Mag.</em> 41, 107–120 (1871)', doi('10.1080/14786447108640452'), 'the inverse fourth power of the wavelength'],
+  ],
+  'Astronomical magnitudes': [
+    ['N. Pogson, “Magnitudes of thirty-six of the minor planets …”, <em>Mon. Not. R. Astron. Soc.</em> 17, 12 (1856)', doi('10.1093/mnras/17.1.12'), 'a ratio of 2.512 for one magnitude'],
   ],
 };

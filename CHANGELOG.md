@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for radiometry and illumination** (17 catalogue entries), among them Kepler's inverse-square proposition (1604), Lambert's *Photometria* (1760), Pogson's magnitude ratio (1856), Hurter & Driffield's curve (1890) and Schwarzschild's reciprocity law (1900).
+
 ## [1.111.0] - 2026-12-24
 
 ### Added
