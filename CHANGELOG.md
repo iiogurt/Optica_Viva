@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.116.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for time and motion** (11 catalogue entries), among them Roget's wheel seen through a fence (1825), Shack on motion and the shutter (1964), Mahajan on random motion (1978) and the window of visibility (1986). The 1/f and 500 rules are marked as photographers' custom.
@@ -1545,7 +1547,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.115.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.116.0...HEAD
+[1.116.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.115.0...v1.116.0
 [1.115.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.114.0...v1.115.0
 [1.114.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.113.0...v1.114.0
 [1.113.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.112.0...v1.113.0
