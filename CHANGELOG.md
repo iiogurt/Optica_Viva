@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.121.0] - 2026-12-24
+
 ### Added
 
 - **The depth-of-field laboratory's explanation in German, French and Spanish**, as a trial before the other laboratories: the idea, things to try, rule of thumb, derivation, intuition check, guided tour, exercises and the glossary definitions its text uses. The reference list keeps the works' own titles and its English notes. Pages that are not translated yet still say so.
@@ -1586,7 +1588,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.120.1...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.121.0...HEAD
+[1.121.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.120.1...v1.121.0
 [1.120.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.120.0...v1.120.1
 [1.120.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.119.0...v1.120.0
 [1.119.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.118.0...v1.119.0
