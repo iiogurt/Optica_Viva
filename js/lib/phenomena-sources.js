@@ -31,6 +31,8 @@ const OSTER = 'G. Oster, M. Wasserman &amp; C. Zwerling, “Theoretical interpre
 const JANESICK87 = 'J. R. Janesick, K. P. Klaasen &amp; T. Elliott, “Charge-coupled-device charge-collection efficiency and the photon-transfer technique”, <em>Opt. Eng.</em> 26, 972–980 (1987)', JANESICK87_L = doi('10.1117/12.7974183');
 const ROSE = 'A. Rose, “The sensitivity performance of the human eye on an absolute scale”, <em>J. Opt. Soc. Am.</em> 38, 196 (1948)', ROSE_L = doi('10.1364/JOSA.38.000196');
 const HASINOFF = 'S. W. Hasinoff, F. Durand &amp; W. T. Freeman, “Noise-optimal capture for high dynamic range photography”, <em>Proc. IEEE Conf. Computer Vision and Pattern Recognition</em>, 553–560 (2010)', HASINOFF_L = doi('10.1109/CVPR.2010.5540167');
+const SHACK = 'R. V. Shack, “The influence of image motion and shutter operation on the photographic transfer function”, <em>Appl. Opt.</em> 3, 1171–1181 (1964)', SHACK_L = doi('10.1364/AO.3.001171');
+const WATSON13 = 'A. B. Watson, “High frame rates and human vision: a view through the window of visibility”, <em>SMPTE Motion Imaging J.</em> 122, 18–32 (2013)', WATSON13_L = doi('10.5594/j18266XY');
 
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
@@ -559,5 +561,44 @@ export const SOURCES = {
   'Light-field (plenoptic) cameras': [
     ['G. Lippmann, “Épreuves réversibles donnant la sensation du relief”, <em>J. Phys. Théor. Appl.</em> 7, 821–825 (1908)', doi('10.1051/jphystap:019080070082100'), 'the plate covered with small lenses'],
     ['R. Ng, “Fourier slice photography”, <em>ACM Trans. Graph.</em> 24, 735–744 (2005)', doi('10.1145/1073204.1073256'), 'refocusing after the exposure, and its limit'],
+  ],
+
+  // ── Time and motion ─────────────────────────────────────────────────────────────────────
+  'Motion blur': [
+    [SHACK, SHACK_L, 'motion during the exposure as a transfer function'],
+  ],
+  'Shutter angle': [
+    [SHACK, SHACK_L, 'how the shutter’s opening and closing shape the blur'],
+    [WATSON13, WATSON13_L, 'what frame rate and exposure leave for the eye to see'],
+  ],
+  'Rolling-shutter distortion': [
+    ['C.-K. Liang, L.-W. Chang &amp; H. H. Chen, “Analysis and compensation of rolling shutter effect”, <em>IEEE Trans. Image Process.</em> 17, 1323–1330 (2008)', doi('10.1109/TIP.2008.925384'), 'each row exposed at its own time, and how to undo it'],
+  ],
+  'Flicker banding': [
+    ['D. Poplin, “An automatic flicker detection method for embedded camera systems”, <em>IEEE Trans. Consum. Electron.</em> 52, 308–311 (2006)', doi('10.1109/TCE.2006.1649642'), 'lamp flicker seen by a rolling shutter'],
+  ],
+  'Wagon-wheel effect': [
+    ['P. M. Roget, “Explanation of an optical deception in the appearance of the spokes of a wheel seen through vertical apertures”, <em>Phil. Trans. R. Soc.</em> 115, 131–140 (1825)', doi('10.1098/rstl.1825.0007'), 'a forerunner: a wheel seen through a fence'],
+    ['D. Purves, J. A. Paydarfar &amp; T. J. Andrews, “The wagon wheel illusion in movies and reality”, <em>Proc. Natl. Acad. Sci. USA</em> 93, 3693–3697 (1996)', doi('10.1073/pnas.93.8.3693'), 'wheels that seem to turn backward, in films and in steady light'],
+  ],
+  'Camera shake': [
+    ['R. Fergus, B. Singh, A. Hertzmann, S. T. Roweis &amp; W. T. Freeman, “Removing camera shake from a single photograph”, <em>ACM Trans. Graph.</em> 25, 787–794 (2006)', doi('10.1145/1141911.1141956'), 'the blur of real hand-held pictures; the 1/f rule itself is photographers’ custom'],
+  ],
+  'Image stabilisation': [
+    ['J. de la Cierva, “Image motion compensator”, US patent 3,212,420 (1965)', 'https://patents.google.com/patent/US3212420A/en', 'an early optical stabiliser'],
+    ['B. Cardani, “Optical image stabilization for digital cameras”, <em>IEEE Control Syst. Mag.</em> 26, 21–22 (2006)', doi('10.1109/MCS.2006.1615267'), 'a system in a consumer camera'],
+  ],
+  'Pan judder': [
+    ['A. B. Watson, A. J. Ahumada &amp; J. E. Farrell, “Window of visibility: a psychophysical theory of fidelity in time-sampled visual motion displays”, <em>J. Opt. Soc. Am. A</em> 3, 300–307 (1986)', doi('10.1364/JOSAA.3.000300'), 'when separate frames look like smooth motion'],
+    [WATSON13, WATSON13_L, 'the same for cinema frame rates'],
+  ],
+  'Pointing jitter (space)': [
+    ['V. N. Mahajan, “Degradation of an image due to Gaussian motion”, <em>Appl. Opt.</em> 17, 3329–3334 (1978)', doi('10.1364/AO.17.003329'), 'the PSF, Strehl ratio and encircled energy under random motion'],
+  ],
+  'Frame-rate conversion & 3:2 pulldown': [
+    ['K. Hilman, H. W. Park &amp; Y. Kim, “Using motion-compensated frame-rate conversion for the correction of 3:2 pulldown artifacts in video sequences”, <em>IEEE Trans. Circuits Syst. Video Technol.</em> 10, 869–877 (2000)', doi('10.1109/76.867925'), 'the 3:2 pattern, its artefacts and a repair'],
+  ],
+  'Star trails & the 500 rule': [
+    ['S. Aoki, B. Guinot, G. H. Kaplan, H. Kinoshita, D. D. McCarthy &amp; P. K. Seidelmann, “The new definition of Universal Time”, <em>Astron. Astrophys.</em> 105, 359–361 (1982)', 'https://ui.adsabs.harvard.edu/abs/1982A%26A...105..359A/abstract', 'the Earth’s rotation rate; the 500 rule itself is photographers’ custom'],
   ],
 };
