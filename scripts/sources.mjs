@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { SOURCES } from '../js/lib/phenomena-sources.js';
 
-const plain = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').toLowerCase().trim();
+const plain = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').toLowerCase().trim();
 const want = (process.argv[2] || '').toLowerCase(), todo = new Map();
 for (const [name, list] of Object.entries(SOURCES)) if (name.toLowerCase().includes(want)) for (const [cite, url] of list) if (url.startsWith('https://doi.org/')) todo.set(url.slice(16), [name, cite]);
 let bad = 0;
@@ -19,7 +19,9 @@ for (const [doi, [name, cite]] of todo) {
   }
   if (!r) { console.log(`?  ${doi} (${name}): no answer`); bad++; continue; }
   const c = plain(cite), wrong = [], years = ['issued', 'published-print', 'published-online'].map((k) => r[k]?.['date-parts']?.[0]?.[0]).filter(Boolean);
-  const author = plain(r.author?.[0]?.family || ''), title = plain(r.title?.[0] || '').split(' ').filter((w) => w.length > 3);
+  const author = plain(r.author?.[0]?.family || ''), words = plain(r.title?.[0] || '').split(' ');
+  // a title cut short with “…” is compared over its first words only
+  const title = (cite.includes(' …”') ? words.slice(0, 8) : words).filter((w) => w.length > 3);
   if (author && !c.includes(author)) wrong.push(`author ${author}`);
   if (years.length && !years.some((y) => c.includes(String(y)))) wrong.push(`year ${years}`);
   if (r.volume && !c.split(' ').includes(plain(r.volume))) wrong.push(`volume ${r.volume}`);

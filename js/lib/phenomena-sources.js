@@ -11,6 +11,11 @@ const DERR = 'L. Derr, <em>Photography for Students of Physics and Chemistry</em
 const PIPER = 'C. W. Piper, <em>A First Book of the Lens</em>, Hazell, Watson &amp; Viney (1901)', PIPER_L = scan('gri_33125013853433');
 const ROHR = 'M. von Rohr (ed.), <em>Geometrical Investigation of the Formation of Images in Optical Instruments</em>, H. M. Stationery Office (1920; German original 1904)', ROHR_L = scan('geometricalinves00rohrrich');
 
+// papers that serve several entries
+const SEIDEL = 'L. Seidel, “Zur Dioptrik. Ueber die Entwicklung der Glieder 3ter Ordnung …”, <em>Astron. Nachr.</em> 43, 289–332 (1856)', SEIDEL_L = doi('10.1002/asna.18560431902');
+const CONRADY = 'A. E. Conrady, “The five aberrations of lens-systems”, <em>Mon. Not. R. Astron. Soc.</em> 79, 60–66 (1918)', CONRADY_L = doi('10.1093/mnras/79.1.60');
+const YOUNG = 'T. Young, “The Bakerian Lecture. On the mechanism of the eye”, <em>Phil. Trans. R. Soc.</em> 91, 23–88 (1801)', YOUNG_L = doi('10.1098/rstl.1801.0004');
+
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
   "Refraction (Snell's law)": [
@@ -90,5 +95,72 @@ export const SOURCES = {
   ],
   'Pinhole camera': [
     ['Lord Rayleigh, “On pin-hole photography”, <em>Phil. Mag.</em> 31, 87–99 (1891)', doi('10.1080/14786449108620080'), 'the best size of the hole'],
+  ],
+
+  // ── Monochromatic aberrations ───────────────────────────────────────────────────────────
+  'Spherical aberration': [
+    ['A. E. Conrady, “On the spherical correction of object-glasses”, <em>Mon. Not. R. Astron. Soc.</em> 65, 594–608 (1905)', doi('10.1093/mnras/65.6.594'), 'spherical aberration as a wavefront error, growing with the fourth power of the aperture'],
+  ],
+  Coma: [
+    [SEIDEL, SEIDEL_L, 'one of the five third-order aberrations'],
+    [CONRADY, CONRADY_L, 'why the zones of the pupil add up to a comet'],
+  ],
+  Astigmatism: [
+    [YOUNG, YOUNG_L, 'the two foci of an oblique pencil, and the astigmatism of Young’s own eye'],
+  ],
+  'Field curvature (Petzval)': [
+    ['J. Petzval, <em>Bericht über die Ergebnisse einiger dioptrischer Untersuchungen</em>, Hartleben (1843), pp. 26–27', scan('1843Bericht_Ergebnisse-BP66-5'), 'the theorem, stated without proof'],
+  ],
+  Distortion: [
+    [CONRADY, CONRADY_L, 'the term that depends on the field alone and stays however small the stop'],
+    ['J. G. Fryer &amp; D. C. Brown, “Lens distortion for close-range photogrammetry”, <em>Photogramm. Eng. Remote Sens.</em> 52, 51–58 (1986)', 'https://ui.adsabs.harvard.edu/abs/1986PgERS..52...51F/abstract', 'the distortion model of camera calibration, at close focus'],
+  ],
+  'Decentering & tilt (tolerances)': [
+    ['A. E. Conrady, “Decentred lens-systems”, <em>Mon. Not. R. Astron. Soc.</em> 79, 384–390 (1919)', doi('10.1093/mnras/79.5.384'), 'the uniform coma and the distortion that centring errors add'],
+    ['D. C. Brown, “Decentering distortion of lenses”, <em>Photogramm. Eng.</em> 32, 444–462 (1966)', '', 'puts Conrady’s result into the form used in camera calibration'],
+  ],
+  'Focus shift on stopping down': [
+    ['A. E. Conrady, “Star-discs”, <em>Mon. Not. R. Astron. Soc.</em> 79, 575–593 (1919)', doi('10.1093/mnras/79.8.575'), 'best focus lies midway between the paraxial and marginal foci, so it moves with the aperture'],
+  ],
+  'Higher-order aberrations': [
+    ['H. A. Buchdahl, “Optical aberration coefficients I. The coefficient of tertiary spherical aberration”, <em>J. Opt. Soc. Am.</em> 46, 941 (1956)', doi('10.1364/JOSA.46.000941'), 'secondary and tertiary coefficients, surface by surface'],
+    ['J. Sasián, “Theory of sixth-order wave aberrations”, <em>Appl. Opt.</em> 49, D69 (2010)', doi('10.1364/AO.49.000D69'), 'the sixth-order wavefront terms'],
+  ],
+  'Pupil aberration': [
+    ['I. C. Gardner, “Validity of the cosine-fourth-power law of illumination”, <em>J. Res. Natl. Bur. Stand.</em> 39, 213 (1947)', doi('10.6028/jres.039.012'), 'an entrance pupil that grows with field angle departs from cos⁴'],
+    ['J. Sasián, “Interpretation of pupil aberrations in imaging systems”, <em>Proc. SPIE</em> 6342, 634208 (2006)', doi('10.1117/12.692195'), 'what each pupil aberration does to the beam'],
+  ],
+  'Wavefront error & Strehl ratio': [
+    ['V. N. Mahajan, “Strehl ratio for primary aberrations in terms of their aberration variance”, <em>J. Opt. Soc. Am.</em> 73, 860 (1983)', doi('10.1364/JOSA.73.000860'), 'shows that this exponential is closer than Maréchal’s formula of 1947'],
+  ],
+  'Transverse ray aberration': [
+    ['J. L. Rayces, “Exact relation between wave aberration and ray aberration”, <em>Optica Acta</em> 11, 85–88 (1964)', doi('10.1080/713817854'), 'the exact relation, of which this equation is the usual approximation'],
+  ],
+  'Aspheric surfaces': [
+    ['A. E. Conrady, “Optical systems with non-spherical surfaces”, <em>Mon. Not. R. Astron. Soc.</em> 80, 320–328 (1920)', doi('10.1093/mnras/80.3.320'), 'what an aspheric surface changes in the five aberrations'],
+    ['G. W. Forbes, “Shape specification for axially symmetric optical surfaces”, <em>Opt. Express</em> 15, 5218 (2007)', doi('10.1364/OE.15.005218'), 'why this polynomial is numerically poor, and better ones'],
+  ],
+  'Seidel sums': [
+    [SEIDEL, SEIDEL_L, 'the five sums over the surfaces'],
+  ],
+  'Zernike polynomials': [
+    ['F. Zernike, “Beugungstheorie des Schneidenverfahrens und seiner verbesserten Form, der Phasenkontrastmethode”, <em>Physica</em> 1, 689–704 (1934)', doi('10.1016/S0031-8914(34)80259-5'), 'introduces the polynomials'],
+    ['R. J. Noll, “Zernike polynomials and atmospheric turbulence”, <em>J. Opt. Soc. Am.</em> 66, 207 (1976)', doi('10.1364/JOSA.66.000207'), 'the numbering and normalisation used here'],
+  ],
+  'Abbe sine condition & aplanatism': [
+    ['E. Abbe, “Beiträge zur Theorie des Mikroskops und der mikroskopischen Wahrnehmung”, <em>Arch. Mikrosk. Anat.</em> 9, 413–468 (1873)', doi('10.1007/BF02956173'), 'states the condition, in a single sentence'],
+    ['A. E. Conrady, “The optical sine-condition”, <em>Mon. Not. R. Astron. Soc.</em> 65, 501–509 (1905)', doi('10.1093/mnras/65.5.501'), 'its history and a simple proof'],
+  ],
+  'Coddington equations': [
+    [YOUNG, YOUNG_L, 'the tangential equation; Young added the sagittal one in 1807'],
+    ['H. Coddington, <em>A Treatise on the Reflexion and Refraction of Light</em>, Cambridge (1829); history in ' + ROHR + ', pp. 203–205', ROHR_L, 'the clear account that gave the equations their name'],
+  ],
+  'Stop shift': [
+    [CONRADY, CONRADY_L, 'derives the off-axis aberrations from the spherical one and the offset of the oblique pencil'],
+    [ROHR + ', ch. VII, §211, pp. 394–396', ROHR_L, 'correcting a lens by the position of its stop'],
+  ],
+  'Ritchey–Chrétien aplanat': [
+    ['H. Chrétien, “Le télescope de Newton et le télescope aplanétique”, <em>Rev. d’Optique</em> 1, 13–22 and 49–64 (1922)', '', 'the design of the two mirrors'],
+    ['C. G. Wynne, “Ritchey-Chrétien telescopes and extended field systems”, <em>Astrophys. J.</em> 152, 675 (1968)', doi('10.1086/149587'), 'the shapes of both mirrors, the aberrations that remain, and field correctors'],
   ],
 };
