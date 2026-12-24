@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.112.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for radiometry and illumination** (17 catalogue entries), among them Kepler's inverse-square proposition (1604), Lambert's *Photometria* (1760), Pogson's magnitude ratio (1856), Hurter & Driffield's curve (1890) and Schwarzschild's reciprocity law (1900).
@@ -1521,7 +1523,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.111.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.112.0...HEAD
+[1.112.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.111.0...v1.112.0
 [1.111.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.110.0...v1.111.0
 [1.110.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.109.0...v1.110.0
 [1.109.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.108.0...v1.109.0
