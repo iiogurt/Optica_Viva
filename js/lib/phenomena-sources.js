@@ -37,6 +37,14 @@ const FRIED66 = 'D. L. Fried, “Optical resolution through a randomly inhomogen
 const GREENWOOD = 'D. P. Greenwood, “Bandwidth specification for adaptive optics systems”, <em>J. Opt. Soc. Am.</em> 67, 390–393 (1977)', GREENWOOD_L = doi('10.1364/JOSA.67.000390');
 const KOSCHMIEDER = 'H. Koschmieder, “Theorie der horizontalen Sichtweite”, <em>Beitr. Phys. freien Atmos.</em> 12, 33–53 (1924)';
 const HOWELL89 = 'S. B. Howell, “Two-dimensional aperture photometry: signal-to-noise ratio of point-source observations and optimal data-extraction techniques”, <em>Publ. Astron. Soc. Pac.</em> 101, 616 (1989)', HOWELL89_L = doi('10.1086/132477');
+const BURROWS = 'C. J. Burrows et al., “The imaging performance of the Hubble Space Telescope”, <em>Astrophys. J.</em> 369, L21 (1991)', BURROWS_L = doi('10.1086/185950');
+const THOMPSON05 = 'K. P. Thompson, “Description of the third-order optical aberrations of near-circular pupil optical systems without symmetry”, <em>J. Opt. Soc. Am. A</em> 22, 1389–1401 (2005)', THOMPSON05_L = doi('10.1364/JOSAA.22.001389');
+const LEINERT = 'Ch. Leinert et al., “The 1997 reference of diffuse night sky brightness”, <em>Astron. Astrophys. Suppl. Ser.</em> 127, 1–99 (1998)', LEINERT_L = doi('10.1051/aas:1998105');
+const REFSDAL = 'S. Refsdal, “The gravitational lens effect”, <em>Mon. Not. R. Astron. Soc.</em> 128, 295–306 (1964)', REFSDAL_L = doi('10.1093/mnras/128.4.295');
+const EINSTEIN36 = 'A. Einstein, “Lens-like action of a star by the deviation of light in the gravitational field”, <em>Science</em> 84, 506–507 (1936)', EINSTEIN36_L = doi('10.1126/science.84.2188.506');
+const DARWIN59 = 'C. Darwin, “The gravity field of a particle”, <em>Proc. R. Soc. Lond. A</em> 249, 180–194 (1959)', DARWIN59_L = doi('10.1098/rspa.1959.0015');
+const GUYON06 = 'O. Guyon et al., “Theoretical limits on extrasolar terrestrial planet detection with coronagraphs”, <em>Astrophys. J. Suppl. Ser.</em> 167, 81–99 (2006)', GUYON06_L = doi('10.1086/507630');
+const CASH = 'W. Cash, “Detection of Earth-like planets around nearby stars using a petal-shaped occulter”, <em>Nature</em> 442, 51–53 (2006)', CASH_L = doi('10.1038/nature04930');
 
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
@@ -691,5 +699,144 @@ export const SOURCES = {
   ],
   Coronas: [
     ['J. A. Lock &amp; L. Yang, “Mie theory model of the corona”, <em>Appl. Opt.</em> 30, 3408–3414 (1991)', doi('10.1364/AO.30.003408'), 'the colours for clouds of mixed drop sizes'],
+  ],
+
+  // ── Space telescopes and astronomy ──────────────────────────────────────────────────────
+  'Diffraction-limited space imaging': [
+    [RAYLEIGH79, RAYLEIGH79_L, 'the criterion for telling two points apart'],
+    ['L. Spitzer, “Report to Project RAND: Astronomical advantages of an extra-terrestrial observatory” (1946), reprinted in <em>Astron. Q.</em> 7, 131–142 (1990)', doi('10.1016/0364-9229(90)90018-V'), 'the early case for a telescope in space'],
+  ],
+  'Segment phasing': [
+    ['G. Chanan et al., “Phasing the mirror segments of the Keck telescopes: the broadband phasing algorithm”, <em>Appl. Opt.</em> 37, 140–155 (1998)', doi('10.1364/AO.37.000140'), 'steps between segments found and reduced to 30 nm'],
+    ['N. Yaitskova, K. Dohlen &amp; P. Dierickx, “Analytical study of diffraction effects in extremely large segmented telescopes”, <em>J. Opt. Soc. Am. A</em> 20, 1563–1575 (2003)', doi('10.1364/JOSAA.20.001563'), 'the pattern that segments leave in the image'],
+  ],
+  'Phase retrieval': [
+    ['J. R. Fienup, “Phase retrieval algorithms: a comparison”, <em>Appl. Opt.</em> 21, 2758–2769 (1982)', doi('10.1364/AO.21.002758'), 'iterative and gradient methods compared'],
+    ['J. R. Fienup, J. C. Marron, T. J. Schulz &amp; J. H. Seldin, “Hubble Space Telescope characterized by using phase-retrieval algorithms”, <em>Appl. Opt.</em> 32, 1747–1767 (1993)', doi('10.1364/AO.32.001747'), 'the method applied to Hubble’s own images'],
+  ],
+  Coronagraphy: [
+    ['B. Lyot, “The study of the solar corona and prominences without eclipses …”, <em>Mon. Not. R. Astron. Soc.</em> 99, 580–594 (1939)', doi('10.1093/mnras/99.8.580'), 'the coronagraph described by its inventor'],
+    ['A. Sivaramakrishnan et al., “Ground-based coronagraphy with high-order adaptive optics”, <em>Astrophys. J.</em> 552, 397–408 (2001)', doi('10.1086/320444'), 'the theory, plane by plane, for a telescope'],
+  ],
+  'Field-dependent PSF': [
+    [SEIDEL, SEIDEL_L, 'how each aberration grows with the field'],
+  ],
+  'Misalignment & nodal aberrations': [
+    [THOMPSON05, THOMPSON05_L, 'the same aberrations, with their centres shifted by the misalignment'],
+  ],
+  'Hubble\'s spherical aberration': [
+    ['L. Allen et al., <em>The Hubble Space Telescope Optical Systems Failure Report</em>, NASA (1990)', 'https://ntrs.nasa.gov/citations/19910003124', 'the 1.3 mm spacing error and the conic constant it left on the mirror'],
+    [BURROWS, BURROWS_L, 'what it did to the images'],
+  ],
+  'Starshades (external occulters)': [
+    [CASH, CASH_L, 'the petal-shaped shade'],
+    ['R. J. Vanderbei, E. Cady &amp; N. J. Kasdin, “Optimal occulter design for finding extrasolar planets”, <em>Astrophys. J.</em> 665, 794–798 (2007)', doi('10.1086/519452'), 'the shape found by optimisation'],
+  ],
+  'Speckle floor & wavefront stability': [
+    ['R. Racine, G. A. H. Walker, D. Nadeau, R. Doyon &amp; C. Marois, “Speckle noise and the detection of faint companions”, <em>Publ. Astron. Soc. Pac.</em> 111, 587–594 (1999)', doi('10.1086/316367'), 'why speckles, not photons, set the limit'],
+  ],
+  'Thermal emission & cryogenics': [
+    ['M. Planck, “Ueber das Gesetz der Energieverteilung im Normalspectrum”, <em>Ann. Phys.</em> 309, 553–563 (1901)', doi('10.1002/andp.19013090310'), 'the law of thermal radiation'],
+  ],
+  Undersampling: [
+    ['T. R. Lauer, “Combining undersampled dithered images”, <em>Publ. Astron. Soc. Pac.</em> 111, 227–237 (1999)', doi('10.1086/316319'), 'what coarse pixels lose, and how shifted exposures restore it'],
+  ],
+  'Plate scale & astrometry': [
+    ['J. Anderson &amp; I. R. King, “Toward high-precision astrometry with WFPC2. I. Deriving an accurate point-spread function”, <em>Publ. Astron. Soc. Pac.</em> 112, 1360–1382 (2000)', doi('10.1086/316632'), 'star positions from undersampled Hubble images'],
+  ],
+  'Sensitivity scaling': [
+    [HOWELL89, HOWELL89_L, 'the signal-to-noise ratio under a sky background; D⁻⁴ follows when the star image shrinks as 1/D'],
+  ],
+  'Orbital focus breathing': [
+    ['M. D. Lallo, R. B. Makidon, S. Casertano &amp; J. E. Krist, “Temporal optical behavior of HST: focus, coma, and astigmatism history”, <em>Proc. SPIE</em> 6270, 62701N (2006)', doi('10.1117/12.672040'), 'Hubble’s focus measured over its life in orbit'],
+  ],
+  'Charge-transfer inefficiency (CTI)': [
+    ['R. Massey et al., “Pixel-based correction for charge transfer inefficiency in the Hubble Space Telescope Advanced Camera for Surveys”, <em>Mon. Not. R. Astron. Soc.</em> 401, 371–384 (2010)', doi('10.1111/j.1365-2966.2009.15638.x'), 'the trails modelled and removed'],
+  ],
+  'Inter-pixel capacitance (IPC)': [
+    ['A. C. Moore, Z. Ninkov &amp; W. J. Forrest, “Quantum efficiency overestimation and deterministic cross talk resulting from interpixel capacitance”, <em>Opt. Eng.</em> 45, 076402 (2006)', doi('10.1117/1.2219103'), 'how coupled pixels hide part of the noise'],
+  ],
+  'Cosmic rays & persistence': [
+    ['J. D. Offenberg et al., “Validation of up-the-ramp sampling with cosmic-ray rejection on infrared detectors”, <em>Publ. Astron. Soc. Pac.</em> 113, 240–254 (2001)', doi('10.1086/318615'), 'hits found and removed within one exposure'],
+    ['R. M. Smith, M. Zavodny, G. Rahmer &amp; M. Bonati, “A theory for image persistence in HgCdTe photodiodes”, <em>Proc. SPIE</em> 7021, 70210J (2008)', doi('10.1117/12.789372'), 'why bright images linger'],
+  ],
+  'Zodiacal light': [
+    [LEINERT, LEINERT_L, 'its brightness across the sky and the spectrum'],
+  ],
+  'Gravitational lensing': [
+    [EINSTEIN36, EINSTEIN36_L, 'a star as a lens'],
+    [REFSDAL, REFSDAL_L, 'the images, their brightness and the mass of the lens'],
+  ],
+  'Einstein radius & mass': [
+    [EINSTEIN36, EINSTEIN36_L, 'the ring seen when source and lens line up'],
+    [REFSDAL, REFSDAL_L, 'the mass of the lens from what is seen'],
+  ],
+  'Black-hole shadow': [
+    [DARWIN59, DARWIN59_L, 'the capture radius 3√3 GM/c²'],
+    ['Event Horizon Telescope Collaboration, “First M87 Event Horizon Telescope results. I. The shadow of the supermassive black hole”, <em>Astrophys. J. Lett.</em> 875, L1 (2019)', doi('10.3847/2041-8213/ab0ec7'), 'the first picture of one'],
+  ],
+  'Photon sphere & photon ring': [
+    [DARWIN59, DARWIN59_L, 'circular orbits of light, and which rays escape'],
+    ['M. D. Johnson et al., “Universal interferometric signatures of a black hole’s photon ring”, <em>Sci. Adv.</em> 6, eaaz1310 (2020)', doi('10.1126/sciadv.aaz1310'), 'the ring as a stack of ever thinner rings'],
+  ],
+  'Cosmological redshift': [
+    ['G. Lemaître, “A homogeneous universe of constant mass and increasing radius accounting for the radial velocity of extra-galactic nebulæ”, <em>Mon. Not. R. Astron. Soc.</em> 91, 483–490 (1931; French original 1927)', doi('10.1093/mnras/91.5.483'), 'redshift as the expansion of space'],
+    ['E. Hubble, “A relation between distance and radial velocity among extra-galactic nebulae”, <em>Proc. Natl. Acad. Sci. USA</em> 15, 168–173 (1929)', doi('10.1073/pnas.15.3.168'), 'the measured relation'],
+  ],
+  'Exoplanet transits': [
+    ['D. Charbonneau, T. M. Brown, D. W. Latham &amp; M. Mayor, “Detection of planetary transits across a Sun-like star”, <em>Astrophys. J.</em> 529, L45–L48 (2000)', doi('10.1086/312457'), 'transits of HD 209458 b'],
+    ['K. Mandel &amp; E. Agol, “Analytic light curves for planetary transit searches”, <em>Astrophys. J.</em> 580, L171–L175 (2002)', doi('10.1086/345520'), 'the shape of the dip'],
+  ],
+  'Exoplanet contrast': [
+    ['R. A. Brown, “Single-visit photometric and obscurational completeness”, <em>Astrophys. J.</em> 624, 1010–1024 (2005)', doi('10.1086/429124'), 'which planets an imaging mission can see at a given contrast'],
+  ],
+  'Inner working angle': [
+    [GUYON06, GUYON06_L, 'how close to the star a coronagraph can work'],
+    [CASH, CASH_L, 'the same for a starshade'],
+  ],
+  'Pyramid wavefront sensor': [
+    ['R. Ragazzoni, “Pupil plane wavefront sensing with an oscillating prism”, <em>J. Mod. Opt.</em> 43, 289–293 (1996)', doi('10.1080/09500349608232742'), 'the sensor and its four pupil images'],
+  ],
+  'Integral-field spectroscopy': [
+    ['I. S. Bowen, “The image-slicer, a device for reducing loss of light at slit of stellar spectrograph”, <em>Astrophys. J.</em> 88, 113 (1938)', doi('10.1086/143964'), 'the first image slicer'],
+    ['R. Content, “New design for integral field spectroscopy with 8-m telescopes”, <em>Proc. SPIE</em> 2871, 1295–1305 (1997)', doi('10.1117/12.269020'), 'the advanced image slicer'],
+  ],
+  'Échelle spectrographs': [
+    ['G. R. Harrison, “The production of diffraction gratings: II. The design of echelle gratings and spectrographs”, <em>J. Opt. Soc. Am.</em> 39, 522–528 (1949)', doi('10.1364/JOSA.39.000522'), 'resolving power from ruled width and angle alone'],
+  ],
+  'AO error budget': [
+    ['F. J. Rigaut, J.-P. Véran &amp; O. Lai, “Analytical model for Shack-Hartmann-based adaptive optics systems”, <em>Proc. SPIE</em> 3353, 1038–1048 (1998)', doi('10.1117/12.321649'), 'the separate errors, each with a formula'],
+  ],
+  'Nulling interferometry': [
+    ['R. N. Bracewell, “Detecting nonsolar planets by spinning infrared interferometer”, <em>Nature</em> 274, 780–781 (1978)', doi('10.1038/274780a0'), 'the proposal'],
+  ],
+  'Satellite trails & outlier rejection': [
+    ['J. A. Tyson et al., “Mitigation of LEO satellite brightness and trail effects on the Rubin Observatory LSST”, <em>Astron. J.</em> 160, 226 (2020)', doi('10.3847/1538-3881/abba3e'), 'what the trails do to a survey'],
+    ['P. J. Rousseeuw &amp; C. Croux, “Alternatives to the median absolute deviation”, <em>J. Am. Stat. Assoc.</em> 88, 1273–1283 (1993)', doi('10.1080/01621459.1993.10476408'), 'measures of spread that outliers cannot spoil'],
+  ],
+  'Gravitational-wave interferometry & the quantum limit': [
+    ['C. M. Caves, “Quantum-mechanical noise in an interferometer”, <em>Phys. Rev. D</em> 23, 1693–1708 (1981)', doi('10.1103/PhysRevD.23.1693'), 'photon counting against radiation pressure, and squeezed light'],
+  ],
+  'Radial-velocity precision': [
+    ['F. Bouchy, F. Pepe &amp; D. Queloz, “Fundamental photon noise limit to radial velocity measurements”, <em>Astron. Astrophys.</em> 374, 733–739 (2001)', doi('10.1051/0004-6361:20010730'), 'the limit computed from the spectrum'],
+  ],
+  'Laser communication links': [
+    ['B. J. Klein &amp; J. J. Degnan, “Optical antenna gain. 1: Transmitting antennas”, <em>Appl. Opt.</em> 13, 2134–2141 (1974)', doi('10.1364/AO.13.002134'), 'the gain of a telescope that sends a laser beam'],
+    ['J. R. Pierce, “Optical channels: practical limits with photon counting”, <em>IEEE Trans. Commun.</em> 26, 1819–1821 (1978)', doi('10.1109/TCOM.1978.1094043'), 'how much a counted photon can carry'],
+  ],
+  'Star trackers & sub-pixel centroids': [
+    ['C. C. Liebe, “Accuracy performance of star trackers — a tutorial”, <em>IEEE Trans. Aerosp. Electron. Syst.</em> 38, 587–599 (2002)', doi('10.1109/TAES.2002.1008988'), 'what sets the accuracy'],
+  ],
+  'Phase angle & sun glint': [
+    ['H. N. Russell, “On the albedo of the planets and their satellites”, <em>Astrophys. J.</em> 43, 173–196 (1916)', doi('10.1086/142244'), 'the brightness of planets as a measure of their albedo'],
+    ['C. Cox &amp; W. Munk, “Measurement of the roughness of the sea surface from photographs of the Sun’s glitter”, <em>J. Opt. Soc. Am.</em> 44, 838–850 (1954)', doi('10.1364/JOSA.44.000838'), 'the slopes of waves against wind speed'],
+  ],
+  'Gravitational microlensing & planets': [
+    ['B. Paczyński, “Gravitational microlensing by the galactic halo”, <em>Astrophys. J.</em> 304, 1 (1986)', doi('10.1086/164140'), 'the light curve and the chance of seeing one'],
+    ['S. Mao &amp; B. Paczyński, “Gravitational microlensing by double stars and planetary systems”, <em>Astrophys. J.</em> 374, L37 (1991)', doi('10.1086/186066'), 'the mark a planet leaves'],
+  ],
+  'Airglow & zodiacal light': [
+    ['P. J. van Rhijn, “On the brightness of the sky at night and the total amount of starlight”, <em>Astrophys. J.</em> 50, 356 (1919)', doi('10.1086/142513'), 'an early study by the astronomer whose name the airglow formula carries'],
+    [LEINERT, LEINERT_L, 'every part of the night sky’s light, in tables'],
   ],
 };
