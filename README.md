@@ -110,7 +110,7 @@ Any static host works too (GitHub Pages, Netlify, an S3 bucket). The app uses ha
 
 KaTeX (`vendor/katex/`) and the typefaces (`vendor/fonts/`) are vendored, so the app runs **fully offline** and the page contacts no other host. It is also an **installable app** (PWA): a service worker (`sw.js`) caches every file listed in `precache.json` on the first visit, keeps fetching fresh files while online, and refreshes the offline copy when the version changes. It installs only once every file is cached, and a failed update keeps the previous complete copy; either way the next visit tries again. Browsers offer *Install* in the address bar or the share menu.
 
-The **interface is available in English, German, French and Spanish** (the language picker sits at the foot of the sidebar; the browser's language is the default). Navigation, laboratory titles and descriptions, the page chrome, every control (labels, options, hints), readout names, figure captions, guided-tour and exercise controls and the home page are translated, and so are the laboratories' buttons and notes, their charts' titles, axes and legends, the labels in the 3-D views, the text drawn into images and the live-calculation sentences; the explanations are still English, and translated pages say so. Web fonts (Fraunces, Inter, JetBrains Mono) load from Google Fonts and are cached after the first visit; without them the app falls back to system fonts.
+The **interface is available in English, German, French and Spanish** (the language picker sits at the foot of the sidebar; the browser's language is the default). Navigation, laboratory titles and descriptions, the page chrome, every control (labels, options, hints), readout names, figure captions, guided-tour and exercise controls and the home page are translated, and so are the laboratories' buttons and notes, their charts' titles, axes and legends, the labels in the 3-D views, the text drawn into images and the live-calculation sentences; the explanations are still English, and the pages say so, except for a first complete translation: [depth of field](https://iiogurt.github.io/Optica_Viva/#/dof). Web fonts (Fraunces, Inter, JetBrains Mono) load from Google Fonts and are cached after the first visit; without them the app falls back to system fonts.
 
 ---
 
@@ -1339,7 +1339,7 @@ Optica_Viva/
 ├── img/thumbs/                Home-page card pictures, captured from the running laboratories (npm run thumbs)
 ├── js/
 │   ├── app.js                 Laboratory registry, hash router, navigation, interface language
-│   ├── locales/               Interface translations (de, fr, es), keyed by the English text
+│   ├── locales/               Interface translations (de, fr, es), keyed by the English text; `labs/` translated explanations, `glossary.js` translated terms
 │   ├── lib/                   Numerical core (pure functions, no DOM unless noted)
 │   │   ├── floating.js        Floating elements: finite-object ray aiming, unit against floating focus of the Double-Gauss, cam, spots and field curves
 │   │   ├── polab.js           Polarisation aberrations: oblique complex Fresnel with coatings, Jones pupils of a singlet and a fold mirror, ghost PSFs
@@ -1465,6 +1465,7 @@ Optica_Viva/
 │   │   ├── lensing3d.js       3-D lensing: comoving planes, light paths of every image, critical curves, caustics, ring cone
 │   │   ├── projection3d.js    3-D sphere of directions with Tissot circles, the image plane and the sensor's field
 │   │   ├── i18n.js            Interface translation: t(), N_(), language choice and loading
+│   │   ├── explain.js         Translated explanations: lookup by a fingerprint of the English text
 │   │   ├── transit.js         Transit light curves with limb darkening, orbits, photometric noise
 │   │   ├── ledset.js          LED mission: flicker-free shutter angles, PWM banding, safe wall distance
 │   │   ├── lighting.js        Area lights with shadow rays, penumbra, falloff, catchlights, flash

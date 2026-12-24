@@ -1,7 +1,7 @@
 // Interface translation. Strings are keyed by their English text, so anything without a
 // translation falls back to English. Locales live in js/locales/<lang>.js as { English: text }.
-// Placeholders: t('Start ({n} steps)', { n: 5 }). The laboratories' explanations stay English
-// for now; test/i18n.test.mjs checks that every interface string has every translation.
+// Placeholders: t('Start ({n} steps)', { n: 5 }). The laboratories' explanations are
+// translated block by block (js/lib/explain.js); test/i18n.test.mjs checks that every interface string has every translation.
 export const LANGS = { en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español' };
 
 let dict = {};
@@ -41,8 +41,5 @@ export const fmtInt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\
 // a placeholder value: whole numbers from 10 000 up are grouped, decimals localised
 const num = (v) => (typeof v === 'number' && Number.isInteger(v) && Math.abs(v) >= 10000 ? fmtInt(v) : localNum(String(v)));
 
-export function t(s, vars) {
-  let r = dict[s] ?? s;
-  if (vars) r = r.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? num(vars[k]) : m));
-  return r;
-}
+export const fill = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? num(vars[k]) : m)) : s);
+export const t = (s, vars) => fill(dict[s] ?? s, vars);

@@ -4,6 +4,8 @@
 // `match` lists regular-expression alternatives (whole words only); an alternative with a capital
 // letter, such as an abbreviation, is case-sensitive, the others are not.
 
+import { TERMS } from '../locales/glossary.js';
+
 export const GLOSSARY = [
   // ── Geometric optics ──
   { term: 'Focal length', match: ['focal lengths?'], lab: 'raytracer', def: 'The distance behind a lens at which it focuses light from very far away. Longer focal lengths magnify more and see a narrower view.' },
@@ -196,18 +198,28 @@ export const GLOSSARY = [
   { term: 'Exoplanet', match: ['exoplanets?'], lab: 'telescope', def: 'A planet orbiting a star other than the Sun.' },
 ];
 
-const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// alternatives longest first, so "spherical aberration" wins over "aberration"
-const ALTS = GLOSSARY.flatMap((g, i) => g.match.map((m) => ({ i, m }))).sort((a, b) => b.m.length - a.m.length);
-const ANY = new RegExp(`(?<![\\w-])(?:${ALTS.map((a) => a.m).join('|')})(?![\\w-])`, 'gi');
-const EACH = ALTS.map((a) => ({ i: a.i, re: new RegExp(`^(?:${a.m})$`, /[A-Z]/.test(a.m) ? '' : 'i') }));
+// Alternatives longest first, so "spherical aberration" wins over "aberration". A translated page
+// uses the terms of js/locales/glossary.js in its own language; terms not translated there are not
+// marked on it.
+function matcher(lang) {
+  const list = GLOSSARY.map((g) => (lang === 'en' ? g : TERMS[g.term]?.[lang]));
+  const alts = list.flatMap((g, i) => (g ? g.match.map((m) => ({ i, m })) : [])).sort((a, b) => b.m.length - a.m.length);
+  return {
+    list,
+    any: new RegExp(`(?<![\\p{L}\\p{N}_-])(?:${alts.map((a) => a.m).join('|')})(?![\\p{L}\\p{N}_-])`, 'giu'),
+    each: alts.map((a) => ({ i: a.i, re: new RegExp(`^(?:${a.m})$`, /[A-Z]/.test(a.m) ? 'u' : 'iu') })),
+  };
+}
+const made = {};
+const terms = (lang) => (made[lang] ??= matcher(lang));
 
 // Split `text` into plain strings and {i, text} for the first unseen use of each term.
-export function markTerms(text, seen = new Set()) {
+export function markTerms(text, seen = new Set(), lang = 'en') {
+  const { any, each } = terms(lang);
   const out = [];
   let last = 0;
-  for (const m of text.matchAll(ANY)) {
-    const hit = EACH.find((e) => e.re.test(m[0]));
+  for (const m of text.matchAll(any)) {
+    const hit = each.find((e) => e.re.test(m[0]));
     if (!hit || seen.has(hit.i)) continue;
     seen.add(hit.i);
     if (m.index > last) out.push(text.slice(last, m.index));
@@ -222,7 +234,7 @@ const SKIP = 'a, button, code, h1, h2, h3, h4, .katex, .katex-display, .term, .e
 
 // Marks the first use of each term inside the page's text blocks and wires the definition
 // popover. Returns a cleanup function.
-export function glossary(page, labId, labTitle = (id) => id) {
+export function glossary(page, labId, labTitle = (id) => id, lang = 'en') {
   const seen = new Set();
   const blocks = page.querySelectorAll('.idea-text, .try, .rung-rule .prose, [data-rung="full"] .prose');
   for (const block of blocks) {
@@ -232,7 +244,7 @@ export function glossary(page, labId, labTitle = (id) => id) {
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
-      const parts = markTerms(node.nodeValue, seen);
+      const parts = markTerms(node.nodeValue, seen, lang);
       if (parts.length === 1 && typeof parts[0] === 'string') continue;
       const frag = document.createDocumentFragment();
       for (const p of parts) {
@@ -259,8 +271,9 @@ export function glossary(page, labId, labTitle = (id) => id) {
     const g = GLOSSARY[+b.dataset.term];
     tip.innerHTML = '';
     const head = document.createElement('strong');
-    head.textContent = g.term;
-    tip.append(head, ' ', g.def);
+    const own = terms(lang).list[+b.dataset.term];
+    head.textContent = own.term;
+    tip.append(head, ' ', own.def);
     if (g.lab && g.lab !== labId) {
       const a = document.createElement('a');
       a.href = '#/' + g.lab;

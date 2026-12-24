@@ -1,6 +1,7 @@
 // Page scaffolding shared by every module.
 import { h, prose, section, copyLink, download, allSettings, embedCode, withEmbed } from './ui.js';
 import { t, N_ } from './i18n.js';
+import { x } from './explain.js';
 
 const TAG = { photo: N_('Photography'), video: N_('Cinematography'), space: N_('Astronomy & space') };
 
@@ -123,18 +124,18 @@ export function lab(main, side, wide = false) {
 export function idea(html, tries = []) {
   return h('section.block.rung-idea', { 'data-rung': 'idea' },
     h('div.idea', {},
-      h('div.idea-main', {}, h('h2', {}, t('The idea')), prose(html, 'idea-text')),
+      h('div.idea-main', {}, h('h2', {}, t('The idea')), prose(x(html), 'idea-text')),
       h('div.idea-side', {},
-        tries.length ? h('div.try', {}, h('div.calc-title', {}, t('Try it')), h('ol', {}, ...tries.map((t) => h('li', { html: t })))) : null)));
+        tries.length ? h('div.try', {}, h('div.calc-title', {}, t('Try it')), h('ol', {}, ...tries.map((s) => h('li', { html: x(s) })))) : null)));
 }
 
 export function rule(html, limits) {
   return h('section.block.rung-rule', { 'data-rung': 'rule' }, h('h2', {}, t('Rule of thumb')),
-    prose(html + (limits ? `<div class="callout blue"><strong>${t('Where it stops working.')}</strong> ${limits}</div>` : '')));
+    prose(x(html) + (limits ? `<div class="callout blue"><strong>${t('Where it stops working.')}</strong> ${x(limits)}</div>` : '')));
 }
 
 export function theory(title, html) {
-  const el = section(title, prose(html));
+  const el = section(x(title), prose(x(html)));
   el.dataset.rung = 'full';
   return el;
 }
@@ -207,10 +208,10 @@ export function misconception(page, id, checks) {
   c.options.forEach((o, i) => list.append(h('button.check-option', { type: 'button', onClick: (e) => {
     list.querySelectorAll('button').forEach((b, j) => { b.disabled = true; b.classList.toggle('right', j === c.answer); });
     if (i !== c.answer) e.currentTarget.classList.add('wrong');
-    why.innerHTML = `<strong>${i === c.answer ? t('Right.') : t('Not quite.')}</strong> ` + c.why;
-  } }, o)));
+    why.innerHTML = `<strong>${i === c.answer ? t('Right.') : t('Not quite.')}</strong> ` + x(c.why);
+  } }, x(o))));
   // folded: the question shows, the options open on demand, so the simulation stays on the first screen
   const box = h('details.check', {},
-    h('summary', {}, h('span.check-k', {}, t('Check your intuition')), h('span.check-q', {}, c.q)), list, why);
+    h('summary', {}, h('span.check-k', {}, t('Check your intuition')), h('span.check-q', {}, x(c.q))), list, why);
   (idea.querySelector('.idea-side') || idea).append(box);
 }

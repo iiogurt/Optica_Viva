@@ -1,6 +1,7 @@
 // Optica Viva — router and module registry.
 import { h, resetUrlState, bindUrlParam, withEmbed } from './lib/ui.js';
 import { ladder, misconception } from './lib/page.js';
+import { loadExplanation } from './lib/explain.js';
 import { CHECKS } from './lib/misconceptions.js';
 import { glossary } from './lib/glossary.js';
 import { tours } from './lib/tours.js';
@@ -182,7 +183,7 @@ async function route() {
   try {
     // on a first visit the machine's speed is measured in the compute worker while the page loads;
     // waiting for it (at most 400 ms, once: it is stored) lets the page size its first jobs to it
-    const [mod] = await Promise.all([import(`./modules/${meta.id}.js`), meta.id === 'home' ? null : import('./lib/budget.js').then((b) => b.ready(400), () => null)]);
+    const [mod, explained] = await Promise.all([import(`./modules/${meta.id}.js`), loadExplanation(meta.id), meta.id === 'home' ? null : import('./lib/budget.js').then((b) => b.ready(400), () => null)]);
     if (my !== token) return;
     const done = (await mod.default(page, meta)) || null;
     misconception(page, meta.id, CHECKS);
@@ -192,8 +193,8 @@ async function route() {
     if (embed) bindUrlParam('embed', () => '1');
     if (embed) page.append(h('a.embed-open', { href: '#/', target: '_blank', rel: 'noopener', onClick: (e) => { e.currentTarget.href = withEmbed(location.href, false); } }, t('Open the full laboratory in Optica Viva ↗')));
     const unladder = ladder(page);
-    if (lang !== 'en' && meta.id !== 'home') page.querySelector('.ladder, .mod-head')?.after(h('p.note.lang-note', {}, t('The interface is translated; the explanations on this page are still in English.')));
-    const unglossary = meta.id === 'home' || meta.id === 'catalogue' ? () => {} : glossary(page, meta.id, (lab) => t(MODULES.find((m) => m.id === lab)?.title || lab));
+    if (lang !== 'en' && !explained && meta.id !== 'home') page.querySelector('.ladder, .mod-head')?.after(h('p.note.lang-note', {}, t('The interface is translated; the explanations on this page are still in English.')));
+    const unglossary = meta.id === 'home' || meta.id === 'catalogue' ? () => {} : glossary(page, meta.id, (lab) => t(MODULES.find((m) => m.id === lab)?.title || lab), explained ? lang : 'en');
     cleanup = () => { untour(); unglossary(); unladder(); if (done) done(); };
   } catch (e) {
     console.error(e);

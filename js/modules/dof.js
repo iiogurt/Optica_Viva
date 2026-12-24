@@ -361,7 +361,7 @@ c(d) &= \frac{f}{N}\cdot\frac{f\,|d-s|}{d\,(s-f)}
 <p>This function goes <em>negative</em>, which is spurious resolution: contrast reversal in strongly defocused stripes. You can see it on the ground as rows of "phantom" tiles in counter-phase. The upright cards and the distant scenery are convolved with an exact, anti-aliased uniform-disk (pillbox) kernel, so their blur is a true bokeh disk rather than a Gaussian.</p>
 <h3>Diffraction sets a floor</h3>
 <p>The Airy pattern has first-zero diameter \(2.44\lambda N_w\), with working f-number \(N_w = N(1+m)\). At f/16 that is 21 µm, close to the full-frame CoC. Stopping down therefore stops increasing perceived sharpness. Adding the two blurs in quadrature, as the dashed curve does, is a common heuristic. The rigorous approach is to multiply MTFs (see <a href="#/mtf">MTF</a>).</p>
-<div class="callout">Equivalence: keep the framing and change format, scaling \(f\) by the crop factor \(k\). Then \(c\) scales by \(1/k\), and the depth of field is the same only if \(N\) also scales by \(k\). That is why a phone at f/1.8 renders like a full-frame camera at about f/12 (see <a href="#/sensor">Sensor size</a>).</div>
+<div class="callout">Equivalence: keep the framing and change format, dividing \(f\) by the crop factor \(k\). Then \(c\) scales by \(1/k\), and the depth of field is the same only if \(N\) is divided by \(k\) too. That is why a phone at f/1.8 renders like a full-frame camera at about f/12 (see <a href="#/sensor">Sensor size</a>).</div>
 </div></div>`));
   root.append(references([
     'S. F. Ray, <i>Applied Photographic Optics</i>, 3rd ed., Focal Press (2002), ch. 21–22: depth of field and depth of focus.',

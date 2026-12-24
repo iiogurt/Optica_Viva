@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **The depth-of-field laboratory's explanation in German, French and Spanish**, as a trial before the other laboratories: the idea, things to try, rule of thumb, derivation, intuition check, guided tour, exercises and the glossary definitions its text uses. The reference list keeps the works' own titles and its English notes. Pages that are not translated yet still say so.
+- Translations are tied to a fingerprint of the English text (`js/lib/explain.js`, `js/locales/labs/`): when a paragraph changes, the page shows the new English text and `test/explain.test.mjs` fails until it is translated again. `node scripts/explain.mjs <id>` lists a laboratory's texts and what is missing.
+
+### Fixed
+
+- Depth of field, equivalence note: keeping the framing on a smaller sensor means *dividing* the focal length and the f-number by the crop factor; the text said "scaling by".
+
 ## [1.120.1] - 2026-12-24
 
 ### Changed
