@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.118.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for space telescopes and astronomy** (39 catalogue entries), among them Planck's radiation law (1901), Hubble (1929) and Lemaître (1927) on the redshift, Einstein's star as a lens (1936), Lyot's coronagraph (1939), Darwin's capture radius of light (1959), Bracewell's nulling interferometer (1978) and NASA's report on Hubble's mirror (1990).
@@ -1557,7 +1559,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.117.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.118.0...HEAD
+[1.118.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.117.0...v1.118.0
 [1.117.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.116.0...v1.117.0
 [1.116.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.115.0...v1.116.0
 [1.115.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.114.0...v1.115.0
