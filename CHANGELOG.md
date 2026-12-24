@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for diffraction and wave optics** (29 catalogue entries), among them Newton's rule for oblique thin films, Young's interference experiments (1804), Fresnel's prize memoir with Poisson's bright spot, Babinet's statement of his principle (1837), Rayleigh's criterion (1879), Högbom's CLEAN (1974) and Yee's grid (1966).
+
 ## [1.110.0] - 2026-12-24
 
 ### Added
