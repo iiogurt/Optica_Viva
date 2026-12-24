@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.120.1] - 2026-12-24
+
 ### Changed
 
 - **Better sources for 15 catalogue entries**, found in patent scans and digitised books: von Kries's own 1902 paper on chromatic adaptation (before, a review of it), Mariotte (1681) on halos, Fraunhofer (1825) on coronas, Lee (1934) and Angénieux (1953) on retrofocus lenses, Micron's dual conversion gain (2006), hybrid log-gamma (2016), and a statement of the D⁻⁴ rule. Purkinje's 1825 book and the Olympus patent on floating elements now have links.
@@ -1575,7 +1577,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.120.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.120.1...HEAD
+[1.120.1]: https://github.com/iiogurt/Optica_Viva/compare/v1.120.0...v1.120.1
 [1.120.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.119.0...v1.120.0
 [1.119.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.118.0...v1.119.0
 [1.118.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.117.0...v1.118.0
