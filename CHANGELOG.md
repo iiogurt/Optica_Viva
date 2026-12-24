@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.110.0] - 2026-12-24
+
 ### Added
 
 - **Primary sources for the chromatic effects** (13 catalogue entries), among them Descartes' 42° rainbow (1637), Newton's *Opticks*, Dollond's experiments with two glasses (1757), Sellmeier's paper of 1871, and the first tables of the Jena glasses.
@@ -1509,7 +1511,8 @@ All planned laboratories are complete; this release marks the first stable versi
 - KaTeX 0.16.11 vendored for offline math rendering.
 - README, CHANGELOG, `.gitignore`, `.editorconfig` and `package.json`.
 
-[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.109.0...HEAD
+[Unreleased]: https://github.com/iiogurt/Optica_Viva/compare/v1.110.0...HEAD
+[1.110.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.109.0...v1.110.0
 [1.109.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.108.0...v1.109.0
 [1.108.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.107.0...v1.108.0
 [1.107.0]: https://github.com/iiogurt/Optica_Viva/compare/v1.106.1...v1.107.0
