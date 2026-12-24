@@ -1165,3 +1165,29 @@ test('traced lens PSF: 512² with 81 × 81 rays agrees with 256² and 41 × 41, 
   near(b.rmsW / a.rmsW, 1, 0.01, 'RMS wavefront, 512² against 256²');
   assert.ok(b.maxStep < 0.6 * a.maxStep, `largest OPD step per pupil pixel ${b.maxStep} vs ${a.maxStep}`);
 });
+
+test('starshade edge segments: the exact edge integral of one draw equals first-order theory, and the draws average to the expected leak', async () => {
+  const { OCCULTERS, SEGMENTS, segmentsOf, segmentSigmas, segmentError, segmentSensitivity, rippleWeight, petalOutline, petalField } = await import('../js/lib/starshade.js');
+  // Kasdin et al. 2012 (JPL D-74384): allocations of Table 2 and the built segments of Table 5
+  assert.deepEqual(SEGMENTS.alloc, { dy: 20e-6, tilt: 20e-6, sin: [15e-6, 15e-6, 10e-6, 10e-6, 10e-6, 10e-6] });
+  assert.deepEqual(SEGMENTS.built, { dy: 15.2e-6, tilt: 25.3e-6, sin: [11e-6, 14e-6, 5e-6, 5e-6, 3e-6, 3e-6] });
+  const o = { a: 12.5, b: 12.5, n: 6 }, N = 16, z = 8e7, lam = 550e-9, px = [0.3, 1.9], py = [0.1, 0.2], k = Math.PI / (lam * z), S = segmentsOf(o), opts = { lam, z, rhoMax: 2 };
+  const f0 = petalField(petalOutline(o, N, null, opts), lam, z, px, py), change = (e) => petalField(petalOutline(o, N, e, opts), lam, z, px, py).map((v, i) => v - f0[i]);
+  // δE = (i/λz) ∫ e^{iks²} δ w √(1 + g²) dr over every edge, by the midpoint rule
+  const err = { kind: 'segments', spec: 'built', scale: 0.01, seed: 3 }, f = change(err), g = [0, 0, 0, 0], A = (r) => OCCULTERS.hyper.A(r, o), M = 400, dr = S.L / M;
+  for (let i = 0; i < S.n * M; i++) {
+    const r = S.r0 + (i + 0.5) * dr, psi = (Math.PI * A(r)) / N, sl = (r * Math.PI * (A(r + 1e-5) - A(r - 1e-5))) / 2e-5 / N, w = (rippleWeight(r, o, N)[0] * Math.sqrt(1 + sl * sl) * dr) / (lam * z);
+    for (let e = 0; e < 2 * N; e++) {
+      const th = (2 * Math.PI * (e >> 1)) / N + (e & 1 ? psi : -psi), d = segmentError(err, o, N, e >> 1, e & 1, r)[0] * w;
+      for (let p = 0; p < 2; p++) { const ph = k * ((px[p] - r * Math.cos(th)) ** 2 + (py[p] - r * Math.sin(th)) ** 2); g[2 * p] -= d * Math.sin(ph); g[2 * p + 1] += d * Math.cos(ph); }
+    }
+  }
+  for (let p = 0; p < 2; p++) assert.ok(Math.hypot(f[2 * p] - g[2 * p], f[2 * p + 1] - g[2 * p + 1]) < 2e-3 * Math.hypot(g[2 * p], g[2 * p + 1]), `point ${p}: ${f} vs ${g}`);
+  // 24 draws against Σ σ_t² S_t (each draw is a sum of ~100 effective terms: ± 10 %, 3 σ allowed)
+  const T = segmentSensitivity(o, N, lam, z, px, py), want = segmentSigmas('built').reduce((a, s, i) => a + s * s * T[i], 0);
+  let got = 0;
+  for (let s = 1; s <= 24; s++) got += change({ kind: 'segments', spec: 'built', seed: s }).reduce((a, v) => a + (v * v) / 2, 0) / 24;
+  assert.ok(Math.abs(got / want - 1) < 0.4, `${got} vs ${want}`);
+  // the terms rank as in the report's Table 1 (100 µm of each): 1 cycle first, falling to 3 cycles
+  assert.ok(T[2] > 5 * T[3] && T[3] > T[4], T.join());
+});

@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Edge errors from a published budget** on the starshade page: the optical edge of a real full-scale petal is made of separate segments about 1 m long (Kasdin et al. 2012, JPL D-74384). Two new petal errors give every segment its own offset, tilt and waves of 1–6 cycles, with the amplitudes the report budgets (Table 2) or measured on the built petal (Table 5). The page shows the exact shadow and image of one draw, the leak expected over all draws (4 × 10⁻¹¹ budgeted and 2.6 × 10⁻¹¹ built for the default shade at 550 nm) and each term's share of it.
+
+### Fixed
+
+- The exact shadow of petals with a rippled edge is no longer refused for shades with many petals: the points that follow the ripple come on top of the work limit.
+- The leak expected from the random ripple uses the optimised profile when the page's real petals do.
+
 ## [1.106.1] - 2026-12-23
 
 ### Fixed
