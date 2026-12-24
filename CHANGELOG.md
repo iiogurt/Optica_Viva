@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Primary sources for lens design and manufacturing** (13 catalogue entries), among them Petzval's sum (1843), Piper on the telephoto lens and the best lens shape (1901), Chrétien's Hypergonar (1928), Levenberg's damped least squares (1944), Kingslake on zoom lenses (1960) and Rimmer on tolerances (1970).
+
 ## [1.118.0] - 2026-12-24
 
 ### Added

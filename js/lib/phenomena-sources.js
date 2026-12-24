@@ -45,6 +45,8 @@ const EINSTEIN36 = 'A. Einstein, “Lens-like action of a star by the deviation 
 const DARWIN59 = 'C. Darwin, “The gravity field of a particle”, <em>Proc. R. Soc. Lond. A</em> 249, 180–194 (1959)', DARWIN59_L = doi('10.1098/rspa.1959.0015');
 const GUYON06 = 'O. Guyon et al., “Theoretical limits on extrasolar terrestrial planet detection with coronagraphs”, <em>Astrophys. J. Suppl. Ser.</em> 167, 81–99 (2006)', GUYON06_L = doi('10.1086/507630');
 const CASH = 'W. Cash, “Detection of Earth-like planets around nearby stars using a petal-shaped occulter”, <em>Nature</em> 442, 51–53 (2006)', CASH_L = doi('10.1038/nature04930');
+const KINGSLAKE85 = 'R. Kingslake, “Development of the photographic objective”, <em>Proc. SPIE</em> 531, 60–67 (1985)', KINGSLAKE85_L = doi('10.1117/12.946503');
+const KINGSLAKE60 = 'R. Kingslake, “The development of the zoom lens”, <em>J. SMPTE</em> 69, 534–544 (1960)', KINGSLAKE60_L = doi('10.5594/J15571');
 
 export const SOURCES = {
   // ── Geometrical image formation ─────────────────────────────────────────────────────────
@@ -838,5 +840,50 @@ export const SOURCES = {
   'Airglow & zodiacal light': [
     ['P. J. van Rhijn, “On the brightness of the sky at night and the total amount of starlight”, <em>Astrophys. J.</em> 50, 356 (1919)', doi('10.1086/142513'), 'an early study by the astronomer whose name the airglow formula carries'],
     [LEINERT, LEINERT_L, 'every part of the night sky’s light, in tables'],
+  ],
+
+  // ── Lens design and manufacturing ───────────────────────────────────────────────────────
+  'Retrofocus & telephoto designs': [
+    [PIPER + ', §101, pp. 148–150', PIPER_L, 'why a 36-inch telephoto lens needs only about 16 inches of camera'],
+    [KINGSLAKE85, KINGSLAKE85_L, 'the main types of photographic lens and how they arose'],
+  ],
+  'Double-Gauss symmetry': [
+    [ROHR + ', ch. V, §182, pp. 337–341', ROHR_L, 'coma and distortion cancel between two like halves at equal size'],
+  ],
+  'Bending & shape factor': [
+    [PIPER + ', §§52–54', PIPER_L, 'the “crossed lens”: one surface curved a sixth as much as the other gives the least spherical aberration, and almost no coma'],
+  ],
+  'ED & fluorite elements': [
+    ['N. v. d. W. Lessing, “Selection of optical glasses in apochromats”, <em>J. Opt. Soc. Am.</em> 47, 955–958 (1957)', doi('10.1364/JOSA.47.000955'), 'how to choose the glasses that bring three colours together'],
+  ],
+  'Floating elements': [
+    ['Y. Horikawa, T. Imai &amp; Y. Ogata, “Lens system having aberrations corrected at near distance focusing”, US patent 4,747,677, Olympus (1988)', '', 'groups that move by different amounts while focusing'],
+  ],
+  'Thermal focus shift': [
+    ['T. H. Jamieson, “Thermal effects in optical systems”, <em>Opt. Eng.</em> 20, 156–160 (1981)', doi('10.1117/12.7972683'), 'what temperature does to a lens, and how to choose materials against it'],
+  ],
+  'Athermal chart': [
+    ['Y. Tamagawa, S. Wakabayashi, T. Tajime &amp; T. Hashimoto, “Multilens system design with an athermal chart”, <em>Appl. Opt.</em> 33, 8009–8013 (1994)', doi('10.1364/AO.33.008009'), 'the chart, and how to pick glasses with it'],
+  ],
+  'Anamorphic lenses': [
+    ['H. Chrétien, “Photographic apparatus ‘The Hypergonar’”, <em>Int. Hydrogr. Rev.</em> (1928), from a note to the Paris Academy of Sciences of 30 May 1927', 'https://journals.lib.unb.ca/index.php/ihr/article/view/28101', 'the attachment that squeezed a wide picture onto normal film'],
+    [ROHR + ', ch. IV, §§110–113, pp. 196–210', ROHR_L, 'Abbe’s theory, and patents back to 1862'],
+  ],
+  'Parfocal zooms': [
+    [KINGSLAKE60, KINGSLAKE60_L, 'the history of the zoom lens'],
+    ['K. Tanaka, “Paraxial analysis of mechanically compensated zoom lenses. 1: Four-component type”, <em>Appl. Opt.</em> 21, 2174–2183 (1982)', doi('10.1364/AO.21.002174'), 'how the groups must move to hold the focus'],
+  ],
+  'Constant-aperture zooms': [
+    [KINGSLAKE60, KINGSLAKE60_L, 'the history of the zoom lens'],
+  ],
+  'Tolerancing & yield': [
+    ['M. P. Rimmer, “Analysis of perturbed lens systems”, <em>Appl. Opt.</em> 9, 533–537 (1970)', doi('10.1364/AO.9.000533'), 'the wavefront error that each small manufacturing error adds, and its variance'],
+  ],
+  'Merit function & optimisation': [
+    ['K. Levenberg, “A method for the solution of certain non-linear problems in least squares”, <em>Q. Appl. Math.</em> 2, 164–168 (1944)', doi('10.1090/qam/10666'), 'damped least squares'],
+    ['M. J. Kidger, “Use of the Levenberg-Marquardt (damped least-squares) optimization method in lens design”, <em>Opt. Eng.</em> 32, 1731–1739 (1993)', doi('10.1117/12.145076'), 'the method applied to lenses, with its limits'],
+  ],
+  'Field flatteners': [
+    ['J. Petzval, <em>Bericht über die Ergebnisse einiger dioptrischer Untersuchungen</em>, Hartleben (1843), pp. 26–27', scan('1843Bericht_Ergebnisse-BP66-5'), 'the sum that a field flattener brings to zero'],
   ],
 };
